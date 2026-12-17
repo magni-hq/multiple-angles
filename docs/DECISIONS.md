@@ -76,3 +76,8 @@ epilogue): FP8 linears 5.86 ms; NVFP4 MLP 5.60 ms (-4.5 %), NVFP4 all 5.48 ms (-
 vs BF16 rises from 9 % to 16 % / 30 %. Inductor `max-autotune-no-cudagraphs`: BF16 block 7.94 -> 7.96 ms (none),
 FP8 block 6.04-6.19 -> 5.85 ms (inside the ~3 % container-to-container spread); not worth the compile time.
 Hosted APIs (fal, WaveSpeed, Replicate) were not measured.
+
+**D-015 (2026-12-17) Persistent compile cache on a Modal volume rejected.** TORCHINDUCTOR/TRITON cache dirs on the
+data volume, committed after warm-up: second container's turbo start-up was load 74.7 s + warm 115.4 s vs 84.8 +
+88.7 s for the first (cold) one, i.e. no gain (Dynamo still re-traces; many small files on a network volume).
+Cold start stays ~3 min per container (load + compile + pre-warm of every pose length).
