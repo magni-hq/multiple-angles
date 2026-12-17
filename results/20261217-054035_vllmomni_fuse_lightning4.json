@@ -1,0 +1,36 @@
+{
+ "model_dir": "/data/fused/qie2511_angles_lightning4",
+ "adapters": [
+  "angles",
+  "lightning"
+ ],
+ "scales": [
+  1.0,
+  1.0
+ ],
+ "leftover_lora_params": 0,
+ "loaded": {
+  "angles": {
+   "keys": 1680,
+   "lora_params_added": 1680
+  },
+  "lightning": {
+   "keys": 1440,
+   "lora_params_added": 1440
+  }
+ },
+ "seconds": 78.9,
+ "transformer_files": [
+  "config.json",
+  "diffusion_pytorch_model-00001-of-00005.safetensors",
+  "diffusion_pytorch_model-00002-of-00005.safetensors",
+  "diffusion_pytorch_model-00003-of-00005.safetensors",
+  "diffusion_pytorch_model-00004-of-00005.safetensors",
+  "diffusion_pytorch_model-00005-of-00005.safetensors",
+  "diffusion_pytorch_model.safetensors.index.json"
+ ],
+ "prep": {
+  "snapshot": "/hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
+ },
+ "diffusers": "0.42.0"
+}

@@ -8,7 +8,25 @@ subjects/poses/seeds (`bench/quality.py`).
 |---|---|---:|---:|---:|---:|---|
 | 2026-12-17 | (probe) per block at 8.4k tokens: linears BF16 4.9 ms / FP8 2.7 / NVFP4 1.5; attention as diffusers runs it (mask → mem-efficient kernel) 8.4 ms vs cuDNN without mask 2.6 ms | - | - | - | - | `results/20261217-044820_kprobe_RTXPRO6000.json` |
 | 2026-12-17 | reference: stock diffusers BF16, LoRA fused (text encoder 80 ms, VAE 185 ms, transformer 99 %) | 36.84 | 651 | 0 | - | `results/20261217-045249_ref_fal_RTXPRO6000_base1.json` |
-| 2026-12-17 | fast v1: drop all-true text mask + cuDNN attention, FP8 e4m3 block linears (per-channel W, per-token A, `_scaled_mm`), per-block `torch.compile` | **22.29** | 392 | 0.0087 | 36.7 | `results/20261217-045438_fast_fal_RTXPRO6000_v1.json` |
+| 2026-12-17 | fast v1: cuDNN attention (mask dropped; no measurable effect), FP8 e4m3 block linears (per-channel W, per-token A, `_scaled_mm`), per-block `torch.compile` | **22.29** | 392 | 0.0087 | 36.7 | `results/20261217-045438_fast_fal_RTXPRO6000_v1.json` |
+
+### std set (6 subjects x 4 poses = 24 images; gate vs BF16 reference, see `bench/quality.py`)
+
+| date | change | s / image | ms / forward | LPIPS mean / median | DINO cos | result |
+|---|---|---:|---:|---:|---:|---|
+| 2026-12-17 | reference: stock diffusers BF16 | 36.96 | 653 | 0 | 1 | `results/20261217-051957_ref_fal_RTXPRO6000_std.json` |
+| 2026-12-17 | noise floor: same BF16 math, cuDNN kernel, mask dropped, no compile (no speed change: the stock path was already flash-class) | 36.82 | 650 | 0.029 / 0.006 | 0.992 | `results/20261217-054028_fast_fal_RTXPRO6000_std_bf16cudnn.json` |
+
+### smoke-set experiments (2 x 3 images; quality numbers indicative only)
+
+| date | change | s / image | ms / forward | LPIPS mean | DINO cos | result |
+|---|---|---:|---:|---:|---:|---|
+| 2026-12-17 | NVFP4 MLP linears, no activation global scale: activations > 6x448 clipped, images washed out | 33.43 | 591 | 0.251 | 0.669 | `results/20261217-051620_fast_fal_RTXPRO6000_fp4mlp.json` |
+| 2026-12-17 | NVFP4 all block linears, same bug | 28.75 | 507 | 0.242 | 0.603 | `results/20261217-051641_fast_fal_RTXPRO6000_fp4all.json` |
+| 2026-12-17 | NVFP4 MLP with per-row global scale (unfused fp32 rescale) | 39.28 | 696 | 0.129 | 0.962 | `results/20261217-052450_fast_fal_RTXPRO6000_fp4mlp2.json` |
+| 2026-12-17 | fused QKV processor (bug: list of SDPA backends picked mem-efficient) | 35.65 | 630 | 0.065 | 0.990 | `results/20261217-051844_fast_fal_RTXPRO6000_fused.json` |
+| 2026-12-17 | fused QKV processor, cuDNN only | 22.05 | 387 | 0.064 | 0.991 | `results/20261217-053554_fast_fal_RTXPRO6000_fusedcudnn.json` |
+| 2026-12-17 | fused QKV + SageAttention 2 (INT8 QK, FP8 PV) | 20.12 | 353 | 0.106 | 0.981 | `results/20261217-053637_fast_fal_RTXPRO6000_sage2.json` |
 
 ## Fast track (few-step, not the fal preset; separate rows by D-003)
 

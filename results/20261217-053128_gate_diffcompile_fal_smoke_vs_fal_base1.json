@@ -1,0 +1,57 @@
+{
+ "ref": "fal_base1",
+ "cand": "diffcompile_fal_smoke",
+ "summary": {
+  "n": 6,
+  "lpips_mean": 0.0399,
+  "psnr_mean": 39.43,
+  "dino_cos_mean": 0.9941,
+  "pass": true
+ },
+ "gate": {
+  "lpips_mean_max": 0.1,
+  "dino_cos_mean_min": 0.95
+ },
+ "rows": [
+  {
+   "file": "sneaker_00.png",
+   "lpips": 0.0006,
+   "psnr": 49.67,
+   "dino_cos": 0.9998
+  },
+  {
+   "file": "sneaker_01.png",
+   "lpips": 0.003,
+   "psnr": 37.97,
+   "dino_cos": 0.9996
+  },
+  {
+   "file": "sneaker_02.png",
+   "lpips": 0.2306,
+   "psnr": 16.73,
+   "dino_cos": 0.9674
+  },
+  {
+   "file": "teapot_00.png",
+   "lpips": 0.0004,
+   "psnr": 52.76,
+   "dino_cos": 0.9997
+  },
+  {
+   "file": "teapot_01.png",
+   "lpips": 0.002,
+   "psnr": 39.46,
+   "dino_cos": 0.9996
+  },
+  {
+   "file": "teapot_02.png",
+   "lpips": 0.0025,
+   "psnr": 40.01,
+   "dino_cos": 0.9983
+  }
+ ],
+ "git": {
+  "commit": "cc2b1da7bc701184a8779450b7ff87232823b6da",
+  "dirty": true
+ }
+}

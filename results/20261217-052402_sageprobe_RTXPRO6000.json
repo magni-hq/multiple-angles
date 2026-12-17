@@ -1,0 +1,57 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:23:41.578338Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "triton_version": "3.9.0"
+ },
+ "attn": {
+  "cudnn_bf16": {
+   "ms": 2.531,
+   "tflops": 346.5,
+   "rel_err": 0.00173,
+   "cos": 0.999999
+  },
+  "sage2_auto": {
+   "ms": 1.794,
+   "tflops": 488.8,
+   "rel_err": 0.04349,
+   "cos": 0.999054
+  },
+  "sageattn_qk_int8_pv_fp8_cuda": {
+   "ms": 1.684,
+   "tflops": 520.7,
+   "rel_err": 0.04056,
+   "cos": 0.999177
+  },
+  "sageattn_qk_int8_pv_fp16_cuda": {
+   "ms": 2.129,
+   "tflops": 412.0,
+   "rel_err": 0.02962,
+   "cos": 0.999561
+  },
+  "sageattn_qk_int8_pv_fp16_triton": {
+   "ms": 2.378,
+   "tflops": 368.8,
+   "rel_err": 0.03561,
+   "cos": 0.999366
+  },
+  "sage3_fp4": {
+   "ms": 1.519,
+   "tflops": 577.2,
+   "rel_err": 0.3738,
+   "cos": 0.930475
+  }
+ },
+ "sage_version": "src",
+ "git": {
+  "commit": "cc2b1da7bc701184a8779450b7ff87232823b6da",
+  "dirty": true
+ }
+}

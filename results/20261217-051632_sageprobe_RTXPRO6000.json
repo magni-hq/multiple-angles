@@ -1,0 +1,33 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:16:03.763048Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "triton_version": "3.9.0"
+ },
+ "attn": {
+  "cudnn_bf16": {
+   "ms": 2.64,
+   "tflops": 332.1,
+   "rel_err": 0.00173,
+   "cos": 0.999999
+  },
+  "sage3_fp4": {
+   "ms": 1.543,
+   "tflops": 568.3,
+   "rel_err": 0.3738,
+   "cos": 0.930475
+  }
+ },
+ "sage2_import": "ModuleNotFoundError(\"No module named 'sageattention'\")",
+ "git": {
+  "commit": "cc2b1da7bc701184a8779450b7ff87232823b6da",
+  "dirty": true
+ }
+}

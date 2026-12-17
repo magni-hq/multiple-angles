@@ -1,0 +1,87 @@
+"""Attention processor for QwenImageTransformerBlock with fused QKV projections and a pluggable attention kernel.
+
+Same math as diffusers' QwenDoubleStreamAttnProcessor2_0 (QK RMS-norm, complex RoPE, joint [text, image]
+attention, separate output projections); differences are only in how the work is launched:
+  * img q/k/v -> one GEMM (N = 3 * 3072), txt q/k/v -> one GEMM: the shared input is quantized once.
+  * attention: torch SDPA (cuDNN) on [B, H, S, D], or an alternative kernel set via ATTN_IMPL.
+"""
+
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from diffusers.models.transformers.transformer_qwenimage import apply_rotary_emb_qwen
+from torch.nn.attention import SDPBackend, sdpa_kernel
+
+ATTN_IMPL = {"name": "cudnn"}   # module-level switch: "cudnn", "flash", "sage2", "sage3"
+
+
+def fuse_linears(lins: list[nn.Linear]) -> nn.Linear:
+    out = sum(l.out_features for l in lins)
+    f = nn.Linear(lins[0].in_features, out, bias=lins[0].bias is not None,
+                  device=lins[0].weight.device, dtype=lins[0].weight.dtype)
+    with torch.no_grad():
+        f.weight.copy_(torch.cat([l.weight for l in lins], 0))
+        if f.bias is not None:
+            f.bias.copy_(torch.cat([l.bias for l in lins], 0))
+    return f
+
+
+def attention(q, k, v, mask):
+    """q, k, v: [B, H, S, D] bf16. mask: None or [B, 1, 1, S] bool."""
+    name = ATTN_IMPL["name"]
+    if mask is None and name == "sage2":
+        import sageattention
+        return sageattention.sageattn(q, k, v, tensor_layout="HND", is_causal=False)
+    if mask is None and name == "sage3":
+        from sageattn3 import sageattn3_blackwell
+        return sageattn3_blackwell(q, k, v, is_causal=False)
+    be = {"cudnn": SDPBackend.CUDNN_ATTENTION, "flash": SDPBackend.FLASH_ATTENTION}.get(name, SDPBackend.CUDNN_ATTENTION)
+    if mask is not None:
+        be = SDPBackend.EFFICIENT_ATTENTION
+    with sdpa_kernel(be):                  # exactly one backend: given a list, torch prefers mem-efficient over cuDNN
+        return F.scaled_dot_product_attention(q, k, v, attn_mask=mask)
+
+
+class FusedQwenAttnProcessor:
+    def __call__(self, attn, hidden_states, encoder_hidden_states=None, encoder_hidden_states_mask=None,
+                 attention_mask=None, image_rotary_emb=None):
+        b, s_img, _ = hidden_states.shape
+        s_txt = encoder_hidden_states.shape[1]
+        hd = attn.inner_dim // attn.heads
+        h = attn.heads
+
+        img = attn.img_qkv(hidden_states).view(b, s_img, 3, h, hd)
+        txt = attn.txt_qkv(encoder_hidden_states).view(b, s_txt, 3, h, hd)
+        iq, ik, iv = img.unbind(2)
+        tq, tk, tv = txt.unbind(2)
+        iq, ik = attn.norm_q(iq), attn.norm_k(ik)
+        tq, tk = attn.norm_added_q(tq), attn.norm_added_k(tk)
+        if image_rotary_emb is not None:
+            img_freqs, txt_freqs = image_rotary_emb
+            iq = apply_rotary_emb_qwen(iq, img_freqs, use_real=False)
+            ik = apply_rotary_emb_qwen(ik, img_freqs, use_real=False)
+            tq = apply_rotary_emb_qwen(tq, txt_freqs, use_real=False)
+            tk = apply_rotary_emb_qwen(tk, txt_freqs, use_real=False)
+        q = torch.cat([tq, iq], 1).transpose(1, 2)
+        k = torch.cat([tk, ik], 1).transpose(1, 2)
+        v = torch.cat([tv, iv], 1).transpose(1, 2)
+        mask = None
+        if encoder_hidden_states_mask is not None:
+            im = torch.ones((b, s_img), dtype=torch.bool, device=hidden_states.device)
+            mask = torch.cat([encoder_hidden_states_mask, im], 1)[:, None, None, :]
+        o = attention(q, k, v, mask).transpose(1, 2).flatten(2, 3).to(q.dtype)
+        txt_o, img_o = o[:, :s_txt], o[:, s_txt:]
+        return attn.to_out[0](img_o.contiguous()), attn.to_add_out(txt_o.contiguous())
+
+
+def install(transformer):
+    """Fuse q/k/v (img) and add_q/k/v (txt) of every block (BF16, before quantization) and swap the processor."""
+    for blk in transformer.transformer_blocks:
+        a = blk.attn
+        a.img_qkv = fuse_linears([a.to_q, a.to_k, a.to_v])
+        a.txt_qkv = fuse_linears([a.add_q_proj, a.add_k_proj, a.add_v_proj])
+        del a.to_q, a.to_k, a.to_v, a.add_q_proj, a.add_k_proj, a.add_v_proj
+        a.set_processor(FusedQwenAttnProcessor())
+    torch.cuda.empty_cache()

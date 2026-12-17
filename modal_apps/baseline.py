@@ -13,10 +13,11 @@ from pathlib import Path
 import modal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import DATA, GPU, VOLUMES, Timer, base, git_state, hf_secret, remote_env, with_repo, write_result  # noqa: E402
+from common import DATA, GPU, VOLUMES, Timer, base, sage, git_state, hf_secret, remote_env, with_repo, write_result  # noqa: E402
 
 app = modal.App("angles-baseline")
 image = with_repo(base)
+sage_image = with_repo(sage)
 
 
 @app.function(image=image, volumes=VOLUMES, secrets=[hf_secret], timeout=3600, cpu=4, memory=8192)
@@ -59,8 +60,7 @@ def make_inputs() -> list[str]:
     return done
 
 
-@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
-def bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "", engine: str = "ref",
+def _bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "", engine: str = "ref",
           fast_cfg: str = "") -> dict:
     sys.path.insert(0, "/root/repo")
     import os
@@ -98,8 +98,11 @@ def bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "
     imgs = {s: Image.open(f"{DATA}/inputs/{s}.png").convert("RGB") for s in subj}
     # Warm-up (not timed): first call pays cuBLAS heuristics / allocator growth.
     out["warmup"] = []
-    for _ in range(2 if engine == "fast" else 1):   # compile needs a second call to settle
-        _, w = ref.timed_generate(pipe, timer, p, imgs[subj[0]], pose_prompt(*BENCH_POSES[0]), seed=0)
+    # Compiled graphs are specialised per text length (pose phrases tokenize to different lengths); a server
+    # pre-warms every length of the 96-pose grammar once at start-up, so the bench warms every pose it times.
+    warm = [BENCH_POSES[0]] + (list(BENCH_POSES[:n_poses]) if engine == "fast" else [])
+    for pose in warm:
+        _, w = ref.timed_generate(pipe, timer, p, imgs[subj[0]], pose_prompt(*pose), seed=0)
         out["warmup"].append(w["wall_s"])
     runs = []
     for s in subj:
@@ -119,6 +122,16 @@ def bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "
     return out
 
 
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
+def bench(*a, **k) -> dict:
+    return _bench(*a, **k)
+
+
+@app.function(image=sage_image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
+def bench_sage(*a, **k) -> dict:
+    return _bench(*a, **k)
+
+
 @app.function(image=image, gpu="L40S", volumes=VOLUMES, timeout=1800)
 def quality(ref_dir: str, cand_dir: str) -> dict:
     sys.path.insert(0, "/root/repo")
@@ -130,7 +143,8 @@ def quality(ref_dir: str, cand_dir: str) -> dict:
 def main(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "", engine: str = "ref",
          fast_cfg: str = "", ref_dir: str = ""):
     with Timer() as t:
-        r = bench.remote(preset, n_inputs, n_poses, tag, engine, fast_cfg)
+        fn = bench_sage if "sage" in fast_cfg else bench
+        r = fn.remote(preset, n_inputs, n_poses, tag, engine, fast_cfg)
         if ref_dir:
             r["quality"] = quality.remote(f"{DATA}/out/{ref_dir}", r["out_dir"])
             print("quality:", r["quality"]["summary"])

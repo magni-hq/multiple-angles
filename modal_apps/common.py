@@ -36,6 +36,29 @@ base = (
 )
 
 
+# CUDA devel image with SageAttention 2 (+3) built from source for sm_120, plus the pipeline stack.
+SAGE_COMMIT_NOTE = "thu-ml/SageAttention main @ build time (setup.py patched to C++20 for torch 2.15 headers)"
+sage = (
+    modal.Image.from_registry("nvidia/cuda:13.0.1-devel-ubuntu24.04", add_python="3.12")
+    .apt_install("git", "build-essential", "ninja-build", "libgl1", "libglib2.0-0")
+    .pip_install("torch", "torchvision", "numpy", "packaging", "wheel", "setuptools", "ninja", "triton")
+    .env({"TORCH_CUDA_ARCH_LIST": "12.0", "CC": "gcc", "CXX": "g++", "MAX_JOBS": "16", "EXT_PARALLEL": "4",
+          "NVCC_APPEND_FLAGS": "--threads 4"})
+    .run_commands(
+        "git clone --depth 1 https://github.com/thu-ml/SageAttention /opt/sage",
+        "cd /opt/sage && sed -i s/c++17/c++20/g setup.py && pip install --no-build-isolation .",
+        "cd /opt/sage/sageattention3_blackwell && (pip install --no-build-isolation . || echo SAGE3_BUILD_FAILED)",
+        gpu=GPU,
+    )
+    .pip_install(
+        "diffusers @ git+https://github.com/huggingface/diffusers",
+        "transformers", "accelerate", "peft", "safetensors", "sentencepiece",
+        "huggingface_hub[hf_transfer]", "pillow", "lpips",
+    )
+    .env({"HF_HOME": HF_HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1", "PYTHONUNBUFFERED": "1"})
+)
+
+
 def with_repo(img: modal.Image) -> modal.Image:
     """Mount the repo's Python sources (must be the last image step)."""
     return (img.add_local_dir(REPO / "engine", "/root/repo/engine")

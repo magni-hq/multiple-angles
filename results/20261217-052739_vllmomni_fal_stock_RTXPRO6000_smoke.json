@@ -1,0 +1,188 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:22:07.995126Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.06, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.42.0",
+  "transformers_version": "5.22.2",
+  "triton_version": "3.8.0",
+  "peft_version": "0.22.0"
+ },
+ "variant": "stock",
+ "preset": "fal",
+ "omni_kwargs": {},
+ "env_vars": {},
+ "lora_mode": "runtime",
+ "lora_dir": "/data/vllm_omni/lora/angles",
+ "model": "Qwen/Qwen-Image-Edit-2511",
+ "prep": {
+  "angles": {
+   "dir": "/data/vllm_omni/lora/angles",
+   "n_modules": 840,
+   "r": 16,
+   "targets": [
+    "attn.add_k_proj",
+    "attn.add_q_proj",
+    "attn.add_v_proj",
+    "attn.to_add_out",
+    "attn.to_k",
+    "attn.to_out",
+    "attn.to_q",
+    "attn.to_v",
+    "img_mlp.net.0.proj",
+    "img_mlp.net.2",
+    "img_mod.1",
+    "txt_mlp.net.0.proj",
+    "txt_mlp.net.2",
+    "txt_mod.1"
+   ]
+  },
+  "lightning_rank": 64,
+  "lightning_modules_not_in_angles": [],
+  "angles_lightning4": {
+   "dir": "/data/vllm_omni/lora/angles_lightning4",
+   "n_modules": 840,
+   "r": 80,
+   "targets": [
+    "attn.add_k_proj",
+    "attn.add_q_proj",
+    "attn.add_v_proj",
+    "attn.to_add_out",
+    "attn.to_k",
+    "attn.to_out",
+    "attn.to_q",
+    "attn.to_v",
+    "img_mlp.net.0.proj",
+    "img_mlp.net.2",
+    "img_mod.1",
+    "txt_mlp.net.0.proj",
+    "txt_mlp.net.2",
+    "txt_mod.1"
+   ]
+  },
+  "snapshot": "/hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
+ },
+ "versions": {
+  "vllm": "0.34.0",
+  "vllm-omni": "0.34.0",
+  "torch": "2.14.0",
+  "diffusers": "0.42.0",
+  "cache-dit": "1.5.0",
+  "transformers": "5.22.2"
+ },
+ "load_s": 53.0,
+ "warmup": [
+  44.836,
+  31.868
+ ],
+ "warmup_s": 76.7,
+ "runs": [
+  {
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 31.98,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 32.047,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 32.089,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 32.06,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 32.054,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 32.046,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "out_dir": "/data/out/vllmomni_fal_stock_smoke",
+ "median_wall_s": 32.054,
+ "p90_wall_s": 32.06,
+ "mean_wall_s": 32.046,
+ "container_s": 364.2,
+ "nvidia_smi_mem_used": "62023 MiB",
+ "git": {
+  "commit": "cc2b1da7bc701184a8779450b7ff87232823b6da",
+  "dirty": true
+ },
+ "wall_clock_local_s": 377.0
+}

@@ -1,0 +1,91 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:12:13.636046Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.12.1+cu130",
+  "torch_cuda": "13.0",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.7.1",
+  "peft_version": "0.22.0"
+ },
+ "nunchaku": "1.3.0.dev20260306+cu13.0torch2.12",
+ "torch": "2.12.1+cu130",
+ "diffusers": "0.44.0.dev0",
+ "load_info": {
+  "checkpoint": "QuantFunc/Nunchaku-Qwen-Image-EDIT-2511/nunchaku_qwen_image_edit_2511_balance_fp4.safetensors",
+  "precision": "fp4",
+  "quantization_config": {
+   "method": "svdquant",
+   "weight": {
+    "dtype": "fp4_e2m1_all",
+    "scale_dtype": [
+     null,
+     "fp8_e4m3_nan"
+    ],
+    "group_size": 16
+   },
+   "activation": {
+    "dtype": "fp4_e2m1_all",
+    "scale_dtype": "fp8_e4m3_nan",
+    "group_size": 16
+   },
+   "rank": 128
+  },
+  "ckpt_config": {
+   "_class_name": "QwenImageTransformer2DModel",
+   "_diffusers_version": "0.36.0.dev0",
+   "attention_head_dim": 128,
+   "axes_dims_rope": [
+    16,
+    56,
+    56
+   ],
+   "guidance_embeds": false,
+   "in_channels": 64,
+   "joint_attention_dim": 3584,
+   "num_attention_heads": 24,
+   "num_layers": 60,
+   "out_channels": 16,
+   "patch_size": 2,
+   "zero_cond_t": true
+  },
+  "zero_cond_t": true,
+  "lora": {
+   "svdq_layers": 480,
+   "py_layers": 120,
+   "unmatched": [],
+   "ranks_added": [
+    16
+   ],
+   "py_types": [
+    "AWQW4A16Linear"
+   ],
+   "n_modules_per_lora": [
+    840
+   ],
+   "sample_keys": [
+    [
+     "transformer_blocks.0.attn.add_k_proj",
+     "transformer_blocks.0.attn.add_q_proj",
+     "transformer_blocks.0.attn.add_v_proj",
+     "transformer_blocks.0.attn.to_add_out"
+    ]
+   ]
+  }
+ },
+ "cos_vs_bf16_lora": {
+  "zc1_lora1": 0.99771,
+  "zc0_lora1": 0.99209,
+  "zc1_lora0": 0.99568
+ },
+ "git": {
+  "commit": "cc2b1da7bc701184a8779450b7ff87232823b6da",
+  "dirty": true
+ }
+}

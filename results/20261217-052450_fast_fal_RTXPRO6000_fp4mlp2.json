@@ -1,0 +1,357 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:17:51.193471Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "preset": "fal",
+ "engine": "fast",
+ "fast_cfg": {
+  "nomask": true,
+  "attn": "_native_cudnn",
+  "fp8": true,
+  "compile": true,
+  "fp4": "mlp",
+  "fused": false
+ },
+ "load_s": 50.2,
+ "peak_mem_gb_after_load": 54.54,
+ "warmup": [
+  69.837,
+  38.33
+ ],
+ "runs": [
+  {
+   "wall_s": 38.352,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 82.39,
+     "mean_ms": 41.19
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 38039.87,
+     "mean_ms": 679.28
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.65,
+     "mean_ms": 79.65
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.76,
+     "mean_ms": 105.76
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 39.288,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 81.88,
+     "mean_ms": 40.94
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 38976.0,
+     "mean_ms": 696.0
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.45,
+     "mean_ms": 79.45
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.72,
+     "mean_ms": 105.72
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 39.293,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 81.64,
+     "mean_ms": 40.82
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 38979.34,
+     "mean_ms": 696.06
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.7,
+     "mean_ms": 79.7
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.79,
+     "mean_ms": 105.79
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "sneaker",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 38.365,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 81.92,
+     "mean_ms": 40.96
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 38053.67,
+     "mean_ms": 679.53
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.48,
+     "mean_ms": 79.48
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.69,
+     "mean_ms": 105.69
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "teapot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 39.272,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 81.51,
+     "mean_ms": 40.75
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 38963.39,
+     "mean_ms": 695.77
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.37,
+     "mean_ms": 79.37
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.83,
+     "mean_ms": 105.83
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "teapot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 39.275,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 82.44,
+     "mean_ms": 41.22
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 38963.63,
+     "mean_ms": 695.78
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.47,
+     "mean_ms": 79.47
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.73,
+     "mean_ms": 105.73
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "teapot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "peak_mem_gb": 54.54,
+ "median_wall_s": 39.275,
+ "out_dir": "/data/out/fast_fal_fp4mlp2",
+ "quality": {
+  "summary": {
+   "n": 6,
+   "lpips_mean": 0.1288,
+   "psnr_mean": 24.58,
+   "dino_cos_mean": 0.9615,
+   "pass": false
+  },
+  "gate": {
+   "lpips_mean_max": 0.1,
+   "dino_cos_mean_min": 0.95
+  },
+  "rows": [
+   {
+    "file": "sneaker_00.png",
+    "lpips": 0.0474,
+    "psnr": 28.43,
+    "dino_cos": 0.958
+   },
+   {
+    "file": "sneaker_01.png",
+    "lpips": 0.3414,
+    "psnr": 14.13,
+    "dino_cos": 0.9565
+   },
+   {
+    "file": "sneaker_02.png",
+    "lpips": 0.248,
+    "psnr": 16.85,
+    "dino_cos": 0.9356
+   },
+   {
+    "file": "teapot_00.png",
+    "lpips": 0.0343,
+    "psnr": 34.74,
+    "dino_cos": 0.9739
+   },
+   {
+    "file": "teapot_01.png",
+    "lpips": 0.0448,
+    "psnr": 25.57,
+    "dino_cos": 0.9807
+   },
+   {
+    "file": "teapot_02.png",
+    "lpips": 0.057,
+    "psnr": 27.76,
+    "dino_cos": 0.9645
+   }
+  ]
+ },
+ "git": {
+  "commit": "cc2b1da7bc701184a8779450b7ff87232823b6da",
+  "dirty": true
+ }
+}

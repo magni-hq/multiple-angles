@@ -9,9 +9,11 @@ from __future__ import annotations
 import math
 import os
 
-# Provisional thresholds; tightened once the seed-to-seed spread of the reference itself is measured
-# (two BF16 runs differing only in kernel choice give the noise floor).
-GATE = {"lpips_mean_max": 0.10, "dino_cos_mean_min": 0.95}
+# Calibrated on the std set (24 images) against the noise floor: the *same* BF16 math through a different attention
+# kernel scores LPIPS mean 0.029 (median 0.006, 3/24 images > 0.1: some seeds bifurcate), DINO 0.992
+# (results/20261217-054028_fast_fal_RTXPRO6000_std_bf16cudnn.json). Gate = within ~2x of that floor.
+# Decisions are taken on the std set only; 6-image smoke sets are too noisy for the mean.
+GATE = {"lpips_mean_max": 0.06, "dino_cos_mean_min": 0.985}
 
 
 def compare(ref_dir: str, cand_dir: str) -> dict:
@@ -54,6 +56,7 @@ def compare(ref_dir: str, cand_dir: str) -> dict:
     summ = {"n": n}
     if n:
         summ["lpips_mean"] = round(sum(r["lpips"] for r in rows) / n, 4)
+        summ["lpips_median"] = sorted(r["lpips"] for r in rows)[n // 2]
         summ["psnr_mean"] = round(sum(r["psnr"] for r in rows if r["psnr"] != float("inf")) / n, 2)
         summ["dino_cos_mean"] = round(sum(r["dino_cos"] for r in rows) / n, 4)
         summ["pass"] = summ["lpips_mean"] <= GATE["lpips_mean_max"] and summ["dino_cos_mean"] >= GATE["dino_cos_mean_min"]

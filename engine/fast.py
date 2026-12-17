@@ -28,6 +28,8 @@ class FastCfg:
     attn: str = "_native_cudnn"
     fp8: bool = True
     compile: bool = True
+    fp4: str = ""          # "", "mlp" (MLP linears NVFP4, rest FP8) or "all" (every block linear NVFP4)
+    fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
 
 class FP8Linear(nn.Module):
@@ -63,11 +65,14 @@ BLOCK_LINEARS = ("attn.to_q", "attn.to_k", "attn.to_v", "attn.to_out.0", "attn.a
                  "txt_mlp.net.0.proj", "txt_mlp.net.2")
 
 
-def _swap(block: nn.Module, path: str):
+MLP_LINEARS = ("img_mlp.net.0.proj", "img_mlp.net.2", "txt_mlp.net.0.proj", "txt_mlp.net.2")
+
+
+def _swap(block: nn.Module, path: str, cls=None):
     parent_path, _, leaf = path.rpartition(".")
     parent = block.get_submodule(parent_path)
     old = getattr(parent, leaf) if not leaf.isdigit() else parent[int(leaf)]
-    new = FP8Linear(old)
+    new = (cls or FP8Linear)(old)
     if leaf.isdigit():
         parent[int(leaf)] = new
     else:
@@ -75,10 +80,15 @@ def _swap(block: nn.Module, path: str):
     del old
 
 
-def quantize_fp8(transformer):
+FUSED_LINEARS = ("attn.img_qkv", "attn.txt_qkv", "attn.to_out.0", "attn.to_add_out") + MLP_LINEARS
+
+
+def quantize_fp8(transformer, fp4: str = "", fused: bool = False):
+    from engine.kernels.nvfp4 import NVFP4Linear
     for blk in transformer.transformer_blocks:
-        for p in BLOCK_LINEARS:
-            _swap(blk, p)
+        for p in (FUSED_LINEARS if fused else BLOCK_LINEARS):
+            use4 = fp4 == "all" or (fp4 == "mlp" and p in MLP_LINEARS)
+            _swap(blk, p, NVFP4Linear if use4 else None)
     torch.cuda.empty_cache()
 
 
@@ -96,9 +106,13 @@ def _patch_nomask(transformer):
 def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
     pipe = ref.load(preset)
     tr = pipe.transformer
-    if cfg.fp8:
-        quantize_fp8(tr)
-    if cfg.attn:
+    if cfg.fused:
+        from engine import processor
+        processor.install(tr)
+        processor.ATTN_IMPL["name"] = {"_native_cudnn": "cudnn", "_native_flash": "flash"}.get(cfg.attn, cfg.attn)
+    if cfg.fp8 or cfg.fp4:
+        quantize_fp8(tr, cfg.fp4, cfg.fused)
+    if cfg.attn and not cfg.fused:
         tr.set_attention_backend(cfg.attn)
     if cfg.nomask:
         _patch_nomask(tr)
