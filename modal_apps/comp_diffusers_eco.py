@@ -660,7 +660,7 @@ def probe():
 @app.local_entrypoint()
 def main(system: str = "diffcompile", preset: str = "fal", tag: str = "smoke", attn: str = "_native_cudnn",
          mode: str = "max-autotune-no-cudagraphs", cache_cfg: str = "", nk_file: str = ""):
-    n_inputs, n_poses = (6, 4) if tag.startswith("std") else (2, 3)
+    n_inputs, n_poses = (6, 12) if tag.startswith("x72") else (6, 4) if tag.startswith("std") else (2, 3)
     with Timer() as t:
         if system.startswith("nunchaku"):
             r = bench_nk.remote(system, preset, tag, n_inputs, n_poses, nk_file)

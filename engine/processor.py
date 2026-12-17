@@ -19,6 +19,21 @@ from engine.state import PREC
 ATTN_IMPL = {"name": "cudnn"}   # module-level switch: "cudnn", "flash", "sage2", "sage3"
 
 
+ROPE = {"real": True}
+
+
+def rope(x: torch.Tensor, freqs: torch.Tensor) -> torch.Tensor:
+    """Same math as diffusers' apply_rotary_emb_qwen(use_real=False) (adjacent channel pairs as complex numbers),
+    written with real cos/sin so torch.compile fuses it (the complex view lowers to unfused aten kernels)."""
+    if not ROPE["real"]:
+        return apply_rotary_emb_qwen(x, freqs, use_real=False)
+    xf = x.float()
+    x0, x1 = xf[..., 0::2], xf[..., 1::2]
+    c = freqs.real[None, :, None, :]
+    s_ = freqs.imag[None, :, None, :]
+    return torch.stack([x0 * c - x1 * s_, x0 * s_ + x1 * c], -1).flatten(-2).to(x.dtype)
+
+
 def fuse_linears(lins: list[nn.Linear]) -> nn.Linear:
     out = sum(l.out_features for l in lins)
     f = nn.Linear(lins[0].in_features, out, bias=lins[0].bias is not None,
@@ -64,10 +79,8 @@ class FusedQwenAttnProcessor:
         tq, tk = attn.norm_added_q(tq), attn.norm_added_k(tk)
         if image_rotary_emb is not None:
             img_freqs, txt_freqs = image_rotary_emb
-            iq = apply_rotary_emb_qwen(iq, img_freqs, use_real=False)
-            ik = apply_rotary_emb_qwen(ik, img_freqs, use_real=False)
-            tq = apply_rotary_emb_qwen(tq, txt_freqs, use_real=False)
-            tk = apply_rotary_emb_qwen(tk, txt_freqs, use_real=False)
+            iq, ik = rope(iq, img_freqs), rope(ik, img_freqs)
+            tq, tk = rope(tq, txt_freqs), rope(tk, txt_freqs)
         q = torch.cat([tq, iq], 1).transpose(1, 2)
         k = torch.cat([tk, ik], 1).transpose(1, 2)
         v = torch.cat([tv, iv], 1).transpose(1, 2)

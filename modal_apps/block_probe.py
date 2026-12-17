@@ -33,7 +33,7 @@ def _bench(fn, iters=10):
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=1800)
-def run(attn: str = "cudnn") -> dict:
+def run(attn: str = "cudnn", quant: str = "") -> dict:
     import copy
 
     import torch
@@ -66,6 +66,10 @@ def run(attn: str = "cudnn") -> dict:
     a.txt_qkv = processor.fuse_linears([a.add_q_proj, a.add_k_proj, a.add_v_proj])
     a.set_processor(processor.FusedQwenAttnProcessor())
     processor.ATTN_IMPL["name"] = attn
+    if quant == "fp8":
+        from engine.fast import FUSED_LINEARS, FP8Linear, _swap
+        for pth in FUSED_LINEARS:
+            _swap(fused, pth, FP8Linear)
     with torch.no_grad():
         e0, h0 = call(blk)
         e1, h1 = call(fused)
@@ -76,11 +80,24 @@ def run(attn: str = "cudnn") -> dict:
         cb, cf = torch.compile(blk), torch.compile(fused)
         out["stock_compiled_ms"] = _bench(lambda: call(cb))
         out["fused_compiled_ms"] = _bench(lambda: call(cf))
+        processor.ROPE["real"] = False
+        e2, h2 = call(fused)
+        processor.ROPE["real"] = True
+        e3, h3 = call(fused)
+        out["rope_real_vs_complex_rel"] = ((h3.float() - h2.float()).norm() / h2.float().norm()).item()
+        torch._dynamo.reset()
+        processor.ROPE["real"] = False
+        cf2 = torch.compile(fused)
+        out["fused_compiled_complex_rope_ms"] = _bench(lambda: call(cf2))
+        processor.ROPE["real"] = True
+        torch._dynamo.reset()
+        cf = torch.compile(fused)
+        out["fused_compiled_real_rope_ms"] = _bench(lambda: call(cf))
         from torch.profiler import ProfilerActivity, profile
         with profile(activities=[ProfilerActivity.CUDA]) as prof:
             call(cf)
             torch.cuda.synchronize()
-        out["fused_compiled_top_kernels"] = prof.key_averages().table(sort_by="cuda_time_total", row_limit=12)
+        out["fused_compiled_top_kernels"] = prof.key_averages().table(sort_by="cuda_time_total", row_limit=30)
         with profile(activities=[ProfilerActivity.CUDA]) as prof:
             call(cb)
             torch.cuda.synchronize()
@@ -91,8 +108,8 @@ def run(attn: str = "cudnn") -> dict:
 
 
 @app.local_entrypoint()
-def main(attn: str = "cudnn"):
+def main(attn: str = "cudnn", quant: str = ""):
     with Timer() as t:
-        r = run.remote(attn)
+        r = run.remote(attn, quant)
     r["git"] = git_state()
-    print(write_result(f"blockprobe_{attn}_RTXPRO6000", r))
+    print(write_result(f"blockprobe_{attn}{quant}_RTXPRO6000", r))
