@@ -33,7 +33,7 @@ image = with_repo(
     .env({"HF_HOME": "/hf", "PYTHONUNBUFFERED": "1", "CUDA_HOME": "/usr/local/cuda"})
 )
 
-SETS = {"smoke": (2, 3), "std": (6, 4)}
+SETS = {"mini": (1, 2), "smoke": (2, 3), "std": (6, 4)}   # mini: config search only
 
 
 @app.function(image=image, timeout=900, cpu=2, memory=4096)

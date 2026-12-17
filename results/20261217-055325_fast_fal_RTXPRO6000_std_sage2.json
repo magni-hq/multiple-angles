@@ -1,0 +1,1261 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:41:49.579832Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "preset": "fal",
+ "engine": "fast",
+ "fast_cfg": {
+  "nomask": true,
+  "attn": "sage2",
+  "fp8": true,
+  "compile": true,
+  "fp4": "",
+  "fused": true
+ },
+ "load_s": 46.4,
+ "peak_mem_gb_after_load": 54.04,
+ "warmup": [
+  42.934,
+  20.079,
+  24.349,
+  24.93,
+  20.106
+ ],
+ "runs": [
+  {
+   "wall_s": 20.087,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.85,
+     "mean_ms": 39.43
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19787.0,
+     "mean_ms": 353.34
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.66,
+     "mean_ms": 79.66
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.97,
+     "mean_ms": 105.97
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.105,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 79.18,
+     "mean_ms": 39.59
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19803.84,
+     "mean_ms": 353.64
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.59,
+     "mean_ms": 79.59
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 106.01,
+     "mean_ms": 106.01
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.106,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 79.5,
+     "mean_ms": 39.75
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19803.81,
+     "mean_ms": 353.64
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.46,
+     "mean_ms": 79.46
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.8,
+     "mean_ms": 105.8
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "sneaker",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.095,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.35,
+     "mean_ms": 39.17
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19794.25,
+     "mean_ms": 353.47
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.57,
+     "mean_ms": 79.57
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 106.1,
+     "mean_ms": 106.1
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "sneaker",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.101,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.62,
+     "mean_ms": 39.31
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19801.31,
+     "mean_ms": 353.59
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.48,
+     "mean_ms": 79.48
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 106.07,
+     "mean_ms": 106.07
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "teapot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.102,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.93,
+     "mean_ms": 39.46
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19797.69,
+     "mean_ms": 353.53
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.63,
+     "mean_ms": 79.63
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 106.1,
+     "mean_ms": 106.1
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "teapot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.109,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.72,
+     "mean_ms": 39.36
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19804.6,
+     "mean_ms": 353.65
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.73,
+     "mean_ms": 79.73
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.82,
+     "mean_ms": 105.82
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "teapot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.105,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.71,
+     "mean_ms": 39.36
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19801.45,
+     "mean_ms": 353.6
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.69,
+     "mean_ms": 79.69
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 106.01,
+     "mean_ms": 106.01
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "teapot",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.101,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 81.28,
+     "mean_ms": 40.64
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19793.95,
+     "mean_ms": 353.46
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.78,
+     "mean_ms": 79.78
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.85,
+     "mean_ms": 105.85
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "robot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.094,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.92,
+     "mean_ms": 39.46
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19793.44,
+     "mean_ms": 353.45
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.76,
+     "mean_ms": 79.76
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.83,
+     "mean_ms": 105.83
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "robot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.1,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 79.15,
+     "mean_ms": 39.58
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19799.59,
+     "mean_ms": 353.56
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.55,
+     "mean_ms": 79.55
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.85,
+     "mean_ms": 105.85
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "robot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.091,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.97,
+     "mean_ms": 39.48
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19790.27,
+     "mean_ms": 353.4
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.57,
+     "mean_ms": 79.57
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.76,
+     "mean_ms": 105.76
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "robot",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.116,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.35,
+     "mean_ms": 39.17
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19815.46,
+     "mean_ms": 353.85
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.7,
+     "mean_ms": 79.7
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.96,
+     "mean_ms": 105.96
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "chair",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.118,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 82.9,
+     "mean_ms": 41.45
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19810.08,
+     "mean_ms": 353.75
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.57,
+     "mean_ms": 79.57
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.79,
+     "mean_ms": 105.79
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "chair",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.101,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.2,
+     "mean_ms": 39.1
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19801.85,
+     "mean_ms": 353.6
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.66,
+     "mean_ms": 79.66
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.8,
+     "mean_ms": 105.8
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "chair",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.114,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.54,
+     "mean_ms": 39.27
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19815.12,
+     "mean_ms": 353.84
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.5,
+     "mean_ms": 79.5
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.88,
+     "mean_ms": 105.88
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "chair",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.119,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.67,
+     "mean_ms": 39.33
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19818.56,
+     "mean_ms": 353.9
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.62,
+     "mean_ms": 79.62
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 106.09,
+     "mean_ms": 106.09
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "person",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.118,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 80.18,
+     "mean_ms": 40.09
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19814.81,
+     "mean_ms": 353.84
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.71,
+     "mean_ms": 79.71
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.81,
+     "mean_ms": 105.81
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "person",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.107,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.89,
+     "mean_ms": 39.45
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19805.5,
+     "mean_ms": 353.67
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.57,
+     "mean_ms": 79.57
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.83,
+     "mean_ms": 105.83
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "person",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.1,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.93,
+     "mean_ms": 39.46
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19797.43,
+     "mean_ms": 353.53
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.72,
+     "mean_ms": 79.72
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 106.11,
+     "mean_ms": 106.11
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "person",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.1,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.76,
+     "mean_ms": 39.38
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19799.64,
+     "mean_ms": 353.56
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.79,
+     "mean_ms": 79.79
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.82,
+     "mean_ms": 105.82
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "car",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.09,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.52,
+     "mean_ms": 39.26
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19790.96,
+     "mean_ms": 353.41
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.87,
+     "mean_ms": 79.87
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.8,
+     "mean_ms": 105.8
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "car",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.099,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.26,
+     "mean_ms": 39.13
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19801.31,
+     "mean_ms": 353.59
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.55,
+     "mean_ms": 79.55
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.78,
+     "mean_ms": 105.78
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "car",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 20.096,
+   "stages": {
+    "text_encoder": {
+     "calls": 2,
+     "total_ms": 78.47,
+     "mean_ms": 39.24
+    },
+    "transformer": {
+     "calls": 56,
+     "total_ms": 19797.42,
+     "mean_ms": 353.53
+    },
+    "vae_encode": {
+     "calls": 1,
+     "total_ms": 79.53,
+     "mean_ms": 79.53
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 105.74,
+     "mean_ms": 105.74
+    }
+   },
+   "preset": {
+    "name": "fal",
+    "steps": 28,
+    "true_cfg": 4.5,
+    "lora_scale": 1.0,
+    "lightning": false
+   },
+   "subject": "car",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "peak_mem_gb": 54.04,
+ "median_wall_s": 20.101,
+ "out_dir": "/data/out/fast_fal_std_sage2",
+ "quality": {
+  "summary": {
+   "n": 24,
+   "lpips_mean": 0.0694,
+   "lpips_median": 0.0297,
+   "psnr_mean": 28.8,
+   "dino_cos_mean": 0.972,
+   "pass": false
+  },
+  "gate": {
+   "lpips_mean_max": 0.06,
+   "dino_cos_mean_min": 0.985
+  },
+  "rows": [
+   {
+    "file": "car_00.png",
+    "lpips": 0.0025,
+    "psnr": 41.94,
+    "dino_cos": 0.9972
+   },
+   {
+    "file": "car_01.png",
+    "lpips": 0.0494,
+    "psnr": 23.02,
+    "dino_cos": 0.9711
+   },
+   {
+    "file": "car_02.png",
+    "lpips": 0.05,
+    "psnr": 22.33,
+    "dino_cos": 0.979
+   },
+   {
+    "file": "car_03.png",
+    "lpips": 0.283,
+    "psnr": 14.56,
+    "dino_cos": 0.824
+   },
+   {
+    "file": "chair_00.png",
+    "lpips": 0.0175,
+    "psnr": 39.06,
+    "dino_cos": 0.9928
+   },
+   {
+    "file": "chair_01.png",
+    "lpips": 0.0297,
+    "psnr": 29.31,
+    "dino_cos": 0.9903
+   },
+   {
+    "file": "chair_02.png",
+    "lpips": 0.0335,
+    "psnr": 29.96,
+    "dino_cos": 0.9907
+   },
+   {
+    "file": "chair_03.png",
+    "lpips": 0.1714,
+    "psnr": 19.43,
+    "dino_cos": 0.9705
+   },
+   {
+    "file": "person_00.png",
+    "lpips": 0.0028,
+    "psnr": 44.25,
+    "dino_cos": 0.9959
+   },
+   {
+    "file": "person_01.png",
+    "lpips": 0.0705,
+    "psnr": 22.7,
+    "dino_cos": 0.9809
+   },
+   {
+    "file": "person_02.png",
+    "lpips": 0.0103,
+    "psnr": 32.7,
+    "dino_cos": 0.9845
+   },
+   {
+    "file": "person_03.png",
+    "lpips": 0.0309,
+    "psnr": 27.14,
+    "dino_cos": 0.9784
+   },
+   {
+    "file": "robot_00.png",
+    "lpips": 0.0057,
+    "psnr": 42.44,
+    "dino_cos": 0.9971
+   },
+   {
+    "file": "robot_01.png",
+    "lpips": 0.0122,
+    "psnr": 33.31,
+    "dino_cos": 0.9958
+   },
+   {
+    "file": "robot_02.png",
+    "lpips": 0.0288,
+    "psnr": 28.67,
+    "dino_cos": 0.9625
+   },
+   {
+    "file": "robot_03.png",
+    "lpips": 0.1499,
+    "psnr": 18.67,
+    "dino_cos": 0.8801
+   },
+   {
+    "file": "sneaker_00.png",
+    "lpips": 0.0099,
+    "psnr": 32.32,
+    "dino_cos": 0.9941
+   },
+   {
+    "file": "sneaker_01.png",
+    "lpips": 0.3315,
+    "psnr": 13.99,
+    "dino_cos": 0.9758
+   },
+   {
+    "file": "sneaker_02.png",
+    "lpips": 0.2348,
+    "psnr": 16.63,
+    "dino_cos": 0.9631
+   },
+   {
+    "file": "sneaker_03.png",
+    "lpips": 0.0864,
+    "psnr": 21.83,
+    "dino_cos": 0.951
+   },
+   {
+    "file": "teapot_00.png",
+    "lpips": 0.0021,
+    "psnr": 45.86,
+    "dino_cos": 0.996
+   },
+   {
+    "file": "teapot_01.png",
+    "lpips": 0.0089,
+    "psnr": 33.52,
+    "dino_cos": 0.9941
+   },
+   {
+    "file": "teapot_02.png",
+    "lpips": 0.0296,
+    "psnr": 26.9,
+    "dino_cos": 0.979
+   },
+   {
+    "file": "teapot_03.png",
+    "lpips": 0.0144,
+    "psnr": 30.68,
+    "dino_cos": 0.985
+   }
+  ]
+ },
+ "git": {
+  "commit": "a6d285ce507ca1a901b6dbb06a7856e3fafb3172",
+  "dirty": true
+ }
+}

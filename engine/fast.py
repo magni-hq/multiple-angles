@@ -29,6 +29,9 @@ class FastCfg:
     fp8: bool = True
     compile: bool = True
     fp4: str = ""          # "", "mlp" (MLP linears NVFP4, rest FP8) or "all" (every block linear NVFP4)
+    vae_compile: bool = False  # torch.compile the VAE encoder/decoder
+    te_compile: bool = False   # torch.compile the Qwen2.5-VL language model (dynamic shapes)
+    bf16_blocks: str = ""  # dot-separated block indices kept in BF16 (e.g. "0.1.58.59"); the error-sensitive ends
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
 
@@ -83,9 +86,11 @@ def _swap(block: nn.Module, path: str, cls=None):
 FUSED_LINEARS = ("attn.img_qkv", "attn.txt_qkv", "attn.to_out.0", "attn.to_add_out") + MLP_LINEARS
 
 
-def quantize_fp8(transformer, fp4: str = "", fused: bool = False):
+def quantize_fp8(transformer, fp4: str = "", fused: bool = False, keep: frozenset = frozenset()):
     from engine.kernels.nvfp4 import NVFP4Linear
-    for blk in transformer.transformer_blocks:
+    for bi, blk in enumerate(transformer.transformer_blocks):
+        if bi in keep:
+            continue
         for p in (FUSED_LINEARS if fused else BLOCK_LINEARS):
             use4 = fp4 == "all" or (fp4 == "mlp" and p in MLP_LINEARS)
             _swap(blk, p, NVFP4Linear if use4 else None)
@@ -111,11 +116,19 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
         processor.install(tr)
         processor.ATTN_IMPL["name"] = {"_native_cudnn": "cudnn", "_native_flash": "flash"}.get(cfg.attn, cfg.attn)
     if cfg.fp8 or cfg.fp4:
-        quantize_fp8(tr, cfg.fp4, cfg.fused)
+        keep = frozenset(int(i) for i in cfg.bf16_blocks.split(".") if i)
+        quantize_fp8(tr, cfg.fp4, cfg.fused, keep)
     if cfg.attn and not cfg.fused:
         tr.set_attention_backend(cfg.attn)
     if cfg.nomask:
         _patch_nomask(tr)
+    if cfg.vae_compile:
+        v = pipe.vae
+        v.encoder = torch.compile(v.encoder, dynamic=False)
+        v.decoder = torch.compile(v.decoder, dynamic=False)
+    if cfg.te_compile:
+        lm = pipe.text_encoder.model.language_model
+        pipe.text_encoder.model.language_model = torch.compile(lm, dynamic=True)
     if cfg.compile:
         for i, blk in enumerate(tr.transformer_blocks):
             tr.transformer_blocks[i] = torch.compile(blk, dynamic=False, fullgraph=False)

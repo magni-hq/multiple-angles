@@ -36,9 +36,17 @@ image = (
     .env({"HF_HOME": HF_HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1", "PYTHONUNBUFFERED": "1"})
 )
 REPO = Path(__file__).resolve().parent.parent
-image = (image.add_local_dir(REPO / "engine", "/root/repo/engine")
-         .add_local_dir(REPO / "bench", "/root/repo/bench")
-         .add_local_file(Path(__file__).resolve().parent / "common.py", "/root/common.py"))
+# vllm-omni[fa4] extra: CuTe FlashAttention-4, the only FLASH_ATTN path vLLM-Omni accepts on Blackwell.
+image_fa4 = image.pip_install("flash-attn-4[cu13]==4.0.0b18")
+
+
+def _with_repo(img: modal.Image) -> modal.Image:
+    return (img.add_local_dir(REPO / "engine", "/root/repo/engine")
+            .add_local_dir(REPO / "bench", "/root/repo/bench")
+            .add_local_file(Path(__file__).resolve().parent / "common.py", "/root/common.py"))
+
+
+image, image_fa4 = _with_repo(image), _with_repo(image_fa4)
 
 
 # Omni(...) kwargs / env / LoRA mode per variant. "runtime" = per-request LoRARequest (vLLM-Omni default),
@@ -61,6 +69,10 @@ VARIANTS: dict[str, dict] = {
     "fused_cfgbatch": {"lora": "fused", "omni": {"enable_cfg_batching": True}, "env": {}},
     "fused_full": {"lora": "fused", "omni": {"diffusion_compile_granularity": "full"}, "env": {}},
     "fused_graph": {"lora": "fused", "omni": {"diffusion_use_graph": True}, "env": {}},
+    "fused_fa4": {"lora": "fused", "omni": {}, "env": {"DIFFUSION_ATTENTION_BACKEND": "FLASH_ATTN"}},
+    "fused_eager": {"lora": "fused", "omni": {"enforce_eager": True}, "env": {}},
+    "fused_graph_cfgbatch": {"lora": "fused", "omni": {"diffusion_use_graph": True, "enable_cfg_batching": True},
+                             "env": {}},
     "cachedit": {"lora": "fused", "omni": {"cache_backend": "cache_dit", "cache_config": {
         "Fn_compute_blocks": 1, "Bn_compute_blocks": 0, "max_warmup_steps": 4, "residual_diff_threshold": 0.24,
         "max_continuous_cached_steps": 3, "enable_taylorseer": False, "taylorseer_order": 1,
@@ -68,6 +80,11 @@ VARIANTS: dict[str, dict] = {
     "teacache": {"lora": "fused", "omni": {"cache_backend": "tea_cache", "cache_config": {"rel_l1_thresh": 0.2}},
                  "env": {}},
 }
+
+# Fastest exact config from the fal sweep (1 subject x 2 poses, RTX PRO 6000): fused 28.72 s, +CUDA graph 28.29,
+# +cfg batching 28.69, graph+cfg batching 29.03, full-graph compile 28.86, eager 29.09, TORCH_SDPA 29.40;
+# FLASH_ATTN needs FA4 on Blackwell, FLASHINFER_ATTN needs nvcc (JIT) -> both refuse to start.
+VARIANTS["best"] = VARIANTS["fused_graph"]
 
 LORA_ROOT = f"{DATA}/vllm_omni/lora"
 
@@ -270,6 +287,16 @@ def fuse_main(preset: str = "fal"):
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=2 * 3600)
 def bench(variant: str = "stock", preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "smoke",
           n_warmup: int = 2) -> dict:
+    return _bench(variant, preset, n_inputs, n_poses, tag, n_warmup)
+
+
+@app.function(image=image_fa4, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=2 * 3600)
+def bench_fa4(variant: str = "fused_fa4", preset: str = "fal", n_inputs: int = 2, n_poses: int = 3,
+              tag: str = "smoke", n_warmup: int = 2) -> dict:
+    return _bench(variant, preset, n_inputs, n_poses, tag, n_warmup)
+
+
+def _bench(variant: str, preset: str, n_inputs: int, n_poses: int, tag: str, n_warmup: int) -> dict:
     import os
     import time
 
@@ -372,7 +399,8 @@ def bench(variant: str = "stock", preset: str = "fal", n_inputs: int = 2, n_pose
 def main(variant: str = "stock", preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "smoke",
          n_warmup: int = 2):
     with Timer() as t:
-        r = bench.remote(variant, preset, n_inputs, n_poses, tag, n_warmup)
+        fn = bench_fa4 if "fa4" in variant else bench
+        r = fn.remote(variant, preset, n_inputs, n_poses, tag, n_warmup)
     r["git"] = git_state()
     r["wall_clock_local_s"] = round(t.s, 1)
     name = f"vllmomni_{preset}_{variant}_RTXPRO6000_{tag}"

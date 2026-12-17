@@ -1,0 +1,221 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:57:41.676462Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "torch_cuda": "13.0",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.37.0",
+  "transformers_version": "5.19.0",
+  "triton_version": "3.8.0",
+  "sglang_version": "1.0.0",
+  "cache_dit_version": "1.5.1",
+  "flashinfer_version": "0.7.4"
+ },
+ "system": "sglang",
+ "preset": "fal",
+ "variant": "search",
+ "set": "mini",
+ "raw_lora": false,
+ "lora_keys_angles": {
+  "n": 1680,
+  "sample": [
+   "transformer.transformer_blocks.0.attn.add_k_proj.lora_A.weight",
+   "transformer.transformer_blocks.0.attn.add_k_proj.lora_B.weight",
+   "transformer.transformer_blocks.0.attn.add_q_proj.lora_A.weight"
+  ]
+ },
+ "server_cmd": "sglang serve --model-type diffusion --model-path Qwen/Qwen-Image-Edit-2511 --port 30000 --host 127.0.0.1 --output-path '' --input-save-path '' --log-level info --enable-attention-backend-autotune",
+ "server_env": "",
+ "server_ready_s": 93.1,
+ "set_lora": {
+  "status": 200,
+  "resp": "{\"status\":\"ok\",\"message\":\"Successfully set LoRA adapter(s): angles (target: all, strength: 1.00)\"}",
+  "s": 7.0,
+  "body": {
+   "lora_nickname": [
+    "angles"
+   ],
+   "lora_path": [
+    "/tmp/angles_lora.safetensors"
+   ],
+   "strength": [
+    1.0
+   ],
+   "target": [
+    "all"
+   ]
+  }
+ },
+ "lora_applied_log": [
+  "[12-17 10:59:31] Rank 0: LoRA adapter(s) /tmp/angles_lora.safetensors applied to 720 layers (targets: all, strengths: 1.00, merge_mode=auto)"
+ ],
+ "list_loras": {
+  "loaded_adapters": [
+   {
+    "nickname": "angles",
+    "path": "/tmp/angles_lora.safetensors"
+   }
+  ],
+  "active": {
+   "transformer": [
+    {
+     "nickname": "angles",
+     "nicknames": [
+      "angles"
+     ],
+     "path": "/tmp/angles_lora.safetensors",
+     "merged": true,
+     "mode": "merged",
+     "strength": 1.0,
+     "strengths": [
+      1.0
+     ]
+    }
+   ]
+  }
+ },
+ "warmup": [
+  30.381,
+  29.044,
+  29.088
+ ],
+ "warmup_s": 188.6,
+ "server_log_highlights": [
+  "[12-17 10:58:06] Auto memory policy for QwenImageEditPlus_2511_PipelineConfig: 94.5 GiB of free device memory selects layerwise offload for text_encoder, image_encoder. Explicit placement flags always win, and the per-component lines below say where each one's weights landed -- see the model's cookbook page for what to expect from your memory budget.",
+  "[12-17 10:58:06] server_args: {\"model_path\": \"Qwen/Qwen-Image-Edit-2511\", \"model_subfolder\": null, \"model_variant\": null, \"model_id\": null, \"served_model_name\": \"Qwen/Qwen-Image-Edit-2511\", \"backend\": \"auto\", \"attention_backend\": null, \"enable_attention_backend_autotune\": true, \"attention_backend_config\": {}, \"component_attention_backends\": {}, \"component_attention_backend_roles\": {}, \"cache_dit_c",
+  "[12-17 10:58:15] Scheduler (dp replica 0) bind at endpoint: tcp://127.0.0.1:5558",
+  "[12-17 10:58:15] torch.compile cache: TORCHINDUCTOR_CACHE_DIR=/root/.cache/sgl_diffusion/torch_compile_cache/inductor TRITON_CACHE_DIR=/root/.cache/sgl_diffusion/torch_compile_cache/triton",
+  "[12-17 10:58:16] No pipeline_class_name specified, using model_index.json",
+  "[12-17 10:58:17] Using pipeline from model_index.json: QwenImageEditPlusPipeline",
+  "[12-17 10:58:17] Checking for cached model in Hugging Face Hub cache for Qwen/Qwen-Image-Edit-2511...",
+  "[12-17 10:58:17] Found complete model in cache at /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "[12-17 10:58:17] Model path: /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "[12-17 10:58:17] Loading pipeline modules from config: {'_class_name': 'QwenImageEditPlusPipeline', '_diffusers_version': '0.36.0.dev0', 'processor': ['transformers', 'Qwen2VLProcessor'], 'scheduler': ['diffusers', 'FlowMatchEulerDiscreteScheduler'], 'text_encoder': ['transformers', 'Qwen2_5_VLForConditionalGeneration'], 'tokenizer': ['transformers', 'Qwen2Tokenizer'], 'transformer': ['diffusers',",
+  "[12-17 10:58:17] Loading required components: ['processor', 'scheduler', 'text_encoder', 'tokenizer', 'transformer', 'vae']",
+  "[12-17 10:58:17] Memory-aware component load order: ['transformer', 'text_encoder', 'vae', 'processor', 'scheduler', 'tokenizer']",
+  "Loading required modules:   0%|          | 0/6 [00:00<?, ?it/s][12-17 10:58:17] Loading transformer from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/transformer. avail mem: 93.26 GB",
+  "[12-17 10:58:17] Defaulting to Torch SDPA backend on SM12.x",
+  "[12-17 10:58:27] Attention backends for transformer: torch_sdpa",
+  "[12-17 10:58:27] Loaded transformer: QwenImageTransformer2DModel (sgl-diffusion version). model size: 38.05 GB, vram: 38.05 GB. avail GPU mem: 55.12 GB",
+  "Loading required modules:  17%|\u2588\u258b        | 1/6 [00:09<00:49,  9.85s/it][12-17 10:58:27] Loading text_encoder from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/text_encoder. avail mem: 55.12 GB",
+  "[12-17 10:58:27] Defaulting to Torch SDPA backend on SM12.x",
+  "[12-17 10:58:27] Defaulting to Torch SDPA backend on SM12.x",
+  "[12-17 10:58:31] Attention backends for text_encoder: torch_sdpa",
+  "[12-17 10:58:31] Loaded text_encoder: Qwen2_5_VLForConditionalGeneration (sgl-diffusion version). model size: 15.51 GB, host pageable: 15.51 GB. avail GPU mem: 55.12 GB",
+  "Loading required modules:  33%|\u2588\u2588\u2588\u258e      | 2/6 [00:13<00:25,  6.28s/it][12-17 10:58:31] Loading vae from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/vae. avail mem: 55.12 GB",
+  "/usr/local/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+  "[12-17 10:58:32] Loaded vae: AutoencoderKLQwenImage (sgl-diffusion version). model size: 0.24 GB, vram: 0.24 GB. avail GPU mem: 54.75 GB",
+  "Loading required modules:  50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:14<00:11,  3.78s/it][12-17 10:58:32] Loading processor from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/processor. avail mem: 54.75 GB",
+  "[12-17 10:58:33] Loaded processor: Qwen2VLProcessor (sgl-diffusion version). model size: NA GB, weights: none. avail GPU mem: 54.75 GB",
+  "Loading required modules:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:15<00:05,  2.67s/it][12-17 10:58:33] Loading scheduler from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/scheduler. avail mem: 54.75 GB",
+  "[12-17 10:58:33] Loaded scheduler: FlowMatchEulerDiscreteScheduler (sgl-diffusion version). model size: NA GB, weights: none. avail GPU mem: 54.75 GB",
+  "[12-17 10:58:33] Loading tokenizer from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/tokenizer. avail mem: 54.75 GB",
+  "[12-17 10:58:33] Loaded tokenizer: Qwen2Tokenizer (sgl-diffusion version). model size: NA GB, weights: none. avail GPU mem: 54.75 GB",
+  "[12-17 10:58:33] Using torch_sdpa attention backend",
+  "[12-17 10:58:33] Layerwise offload host memory: 1001.8 GiB available (cgroup cap 1024.0 GiB, in use 22.2 GiB of which 0.0 GiB reclaimable cache)",
+  "[12-17 10:58:33] Configuring layerwise offload for text_encoder (Qwen2_5_VLForConditionalGeneration): model.language_model.layers (28 layers), model.visual.blocks (32 layers)",
+  "[12-17 10:58:38] Worker 0: Initialized device, model, and distributed environment.",
+  "[12-17 10:58:39] Worker 0: Scheduler loop started.",
+  "[12-17 10:59:08] Using fa attention backend",
+  "[12-17 10:59:08] Sage Attention backend is not installed (To install it, run `pip install git+https://github.com/thu-ml/SageAttention.git@d9704247a5139ab4c03bf7fc6b35cc0e2cbb5ea4 --no-build-isolation`). Falling back to Flash Attention.",
+  "[12-17 10:59:08] Sage Attention 3 backend is not installed (To install it, see https://github.com/thu-ml/SageAttention/tree/main/sageattention3_blackwell#installation). Falling back to Torch SDPA.",
+  "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2300: UserWarning: Argument aux_data (position 17) cannot be converted to a JitArgument for function 'cutlass___call___sglangkernelsopsattentionfa4_sm120flash_fwdFlashAttentionForwardSm120_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i6'. Its type `<class 's",
+  "[12-17 10:59:09] attention autotune: torch_sdpa (current) -> torch_sdpa(cudnn=True), 10.6% faster (torch_sdpa (current) 2.637ms, torch_sdpa(cudnn=True) 2.357ms, fa 2.789ms)",
+  "\u001b[91m[12-17 10:59:18] Error executing request None: CUDA out of memory. Tried to allocate 580.00 MiB. GPU 0 has a total capacity of 95.03 GiB of which 343.25 MiB is free. Process 1 has 94.65 GiB memory in use. Process 1 has 94.65 GiB memory in use. Of the allocated memory 88.10 GiB is allocated by PyTorch, and 4.78 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is l",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/vaes/autoencoder_kl_qwenimage.py\", line 1148, in decode",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/vaes/autoencoder_kl_qwenimage.py\", line 1096, in _decode_with_parallel_dispatch",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/vaes/autoencoder_kl_qwenimage.py\", line 1111, in _decode",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/vaes/autoencoder_kl_qwenimage.py\", line 863, in forward",
+  "    x = up_block(x, feat_cache, feat_idx)",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/vaes/autoencoder_kl_qwenimage.py\", line 717, in forward",
+  "    x = resnet(x, feat_cache, feat_idx)",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/vaes/autoencoder_kl_qwenimage.py\", line 395, in forward",
+  "    x = _run_cached_causal_conv(self.conv1, x, feat_cache, idx)",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/vaes/autoencoder_kl_qwenimage.py\", line 103, in _run_cached_causal_conv",
+  "    pair = cat_pad_channels_last_3d(x, payload, conv._padding, keep_cache_t=keep_t)",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/kernels/ops/diffusion/layout/wan_causal_cache_triton.py\", line 156, in cat_pad_channels_last_3d",
+  "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 580.00 MiB. GPU 0 has a total capacity of 95.03 GiB of which 343.25 MiB is free. Process 1 has 94.65 GiB memory in use. Process 1 has 94.65 GiB memory in use. Of the allocated memory 88.10 GiB is allocated by PyTorch, and 4.78 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUD",
+  "       `--dit-layerwise-offload` streams only the DiT, and `--performance-mode memory`",
+  "       streams the DiT only for models that validate it. Component CPU offload helps",
+  "    2. Use `--performance-mode memory` for lower memory usage.",
+  "    5. Use a lower-memory attention backend or quantization when available.",
+  "  Tested launch commands per model: https://docs.sglang.io/cookbook",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:38<00:00, 38.89s/req, server warmup req (512x512, 2/40 steps)]",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:38<00:00, 38.89s/req, server warmup req (512x512, 2/40 steps)]",
+  "\u001b[93m[12-17 10:59:19] server warmup req (1024x1024, 2/40 steps) processing failed: Error executing request None: CUDA out of memory. Tried to allocate 580.00 MiB. GPU 0 has a total capacity of 95.03 GiB of which 343.25 MiB is free. Process 1 has 94.65 GiB memory in use. Process 1 has 94.65 GiB memory in use. Of the allocated memory 88.10 GiB is allocated by PyTorch, and 4.78 GiB is reserved by PyT",
+  "\u001b[93m[12-17 10:59:19] server warmup req (512x512, 2/40 steps) ran out of memory; retrying warmup at server warmup req (352x352, 2/40 steps)\u001b[0;0m",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:03<00:00,  3.63s/req, server warmup req (1024x1024, 2/40 steps), last=2.69s]",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:03<00:00,  3.63s/req, server warmup req (1024x1024, 2/40 steps), last=2.69s]",
+  "[12-17 10:59:30] Converted 726 layers to LoRA layers",
+  "[12-17 10:59:30] [LoRAFormatAdapter] normalize_lora_state_dict called, #keys=1680",
+  "[12-17 10:59:30] [LoRAFormatAdapter] before convert, sample keys (<=20): transformer_blocks.0.attn.add_k_proj.lora_A.weight, transformer_blocks.0.attn.add_k_proj.lora_B.weight, transformer_blocks.0.attn.add_q_proj.lora_A.weight, transformer_blocks.0.attn.add_q_proj.lora_B.weight, transformer_blocks.0.attn.add_v_proj.lora_A.weight, transformer_blocks.0.attn.add_v_proj.lora_B.weight, transformer_blo",
+  "[12-17 10:59:30] [LoRAFormatAdapter] detected format: LoRAFormat.STANDARD",
+  "[12-17 10:59:30] [LoRAFormatAdapter] diffusers.lora_conversion_utils converted keys, sample keys (<=20): transformer_blocks.0.attn.add_k_proj.lora_A.weight, transformer_blocks.0.attn.add_k_proj.lora_B.weight, transformer_blocks.0.attn.add_q_proj.lora_A.weight, transformer_blocks.0.attn.add_q_proj.lora_B.weight, transformer_blocks.0.attn.add_v_proj.lora_A.weight, transformer_blocks.0.attn.add_v_pro",
+  "[12-17 10:59:30] [LoRAFormatAdapter] after convert, sample keys (<=20): transformer_blocks.0.attn.add_k_proj.lora_A.weight, transformer_blocks.0.attn.add_k_proj.lora_B.weight, transformer_blocks.0.attn.add_q_proj.lora_A.weight, transformer_blocks.0.attn.add_q_proj.lora_B.weight, transformer_blocks.0.attn.add_v_proj.lora_A.weight, transformer_blocks.0.attn.add_v_proj.lora_B.weight, transformer_bloc",
+  "[12-17 10:59:30] Rank 0: loaded LoRA adapter /tmp/angles_lora.safetensors",
+  "[12-17 10:59:30] LoRA adapter /tmp/angles_lora.safetensors covers 720/726 LoRA layers; 6 layers use base weights. Examples: time_text_embed.timestep_embedder.linear_1, time_text_embed.timestep_embedder.linear_2, img_in, txt_in, norm_out.linear, proj_out",
+  "[12-17 10:59:31] LoRA adapter /tmp/angles_lora.safetensors covers 720/726 LoRA layers; 6 layers use base weights. Examples: time_text_embed.timestep_embedder.linear_1, time_text_embed.timestep_embedder.linear_2, img_in, txt_in, norm_out.linear, proj_out",
+  "[12-17 10:59:31] Rank 0: LoRA adapter(s) /tmp/angles_lora.safetensors applied to 720 layers (targets: all, strengths: 1.00, merge_mode=auto)",
+  "[2026-12-17 10:59:31] \u001b[32mINFO\u001b[0m:     127.0.0.1:51068 - \"\u001b[1mPOST /v1/set_lora HTTP/1.1\u001b[0m\" \u001b[32m200 OK\u001b[0m",
+  "[2026-12-17 10:59:32] \u001b[32mINFO\u001b[0m:     127.0.0.1:58985 - \"\u001b[1mGET /v1/list_loras HTTP/1.1\u001b[0m\" \u001b[32m200 OK\u001b[0m",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None"
+ ],
+ "runs": [
+  {
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 29.099,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 29.353,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "median_wall_s": 29.353,
+ "p90_wall_s": 29.353,
+ "peak_gpu_mem_used_gb_nvidia_smi": 94.89,
+ "out_dir": "/data/out/sglang_fal_autotune_mini",
+ "preset_cfg": {
+  "steps": 28,
+  "true_cfg": 4.5,
+  "lora_scale": 1.0,
+  "lightning": false,
+  "negative_prompt": " ",
+  "size": "1024x1024"
+ },
+ "git": {
+  "commit": "a6d285ce507ca1a901b6dbb06a7856e3fafb3172",
+  "dirty": true
+ },
+ "wall_clock_container_s": 276.9
+}

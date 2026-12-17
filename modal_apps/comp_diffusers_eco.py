@@ -162,6 +162,17 @@ def _load_eco(preset, system: str, attn: str, mode: str, cache_cfg: str):
         from torchao.quantization import Float8DynamicActivationFloat8WeightConfig, PerRow, quantize_
         quantize_(tr, Float8DynamicActivationFloat8WeightConfig(granularity=PerRow()))
         info["quant"] = "torchao Float8DynamicActivationFloat8WeightConfig(PerRow) on all transformer Linears"
+    if system == "diffcompile_fp8img":
+        # The stock all-Linear FP8 recipe gives NaN (black images): the text-stream linears (add_*_proj,
+        # to_add_out, txt_mlp, txt_mod) overflow. Quantize only the image-stream linears of the blocks.
+        from torchao.quantization import Float8DynamicActivationFloat8WeightConfig, PerRow, quantize_
+
+        def keep(m, fqn):
+            return (isinstance(m, torch.nn.Linear) and fqn.startswith("transformer_blocks.")
+                    and ".txt_" not in fqn and "add_" not in fqn and "to_add_out" not in fqn)
+        quantize_(tr, Float8DynamicActivationFloat8WeightConfig(granularity=PerRow()), filter_fn=keep)
+        info["quant"] = ("torchao Float8DynamicActivationFloat8WeightConfig(PerRow) on image-stream block Linears "
+                         "(to_qkv/to_out, img_mlp, img_mod); text stream BF16")
     if attn:
         tr.set_attention_backend(attn)
         info["attn_backend"] = attn
@@ -561,7 +572,68 @@ def prof_nk(nk_file: str = NK_DEFAULT) -> str:
     return pr.key_averages().table(sort_by="cuda_time_total", row_limit=25, max_name_column_width=90)
 
 
+@app.function(image=eco_image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3600)
+def debug_fp8() -> dict:
+    """torchao FP8 produced NaN/black images: find which layers. Transformer-level cos vs BF16, eager."""
+    sys.path.insert(0, "/root/repo")
+    import copy
+
+    import torch
+    from PIL import Image
+    from torchao.quantization import Float8DynamicActivationFloat8WeightConfig, PerRow, quantize_
+
+    from engine import ref
+    from engine.prompts import BENCH_POSES, pose_prompt
+    p = ref.PRESETS["fal"]
+    pipe = ref.load(p)
+    cap = {}
+
+    def pre(_m, args, kwargs):
+        cap["n"] = cap.get("n", 0) + 1
+        if cap["n"] == 21:
+            cap["kw"] = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in kwargs.items()}
+    h = pipe.transformer.register_forward_pre_hook(pre, with_kwargs=True)
+    ref.generate(pipe, p, Image.open(f"{DATA}/inputs/sneaker.png").convert("RGB"), pose_prompt(*BENCH_POSES[2]), 2)
+    h.remove()
+    kw = cap["kw"]
+    import gc
+    pipe.to("cpu")
+    tr0 = pipe.transformer
+    del pipe
+    gc.collect()
+    torch.cuda.empty_cache()
+    with torch.no_grad():
+        y0 = copy.deepcopy(tr0).cuda()(**kw)[0].float()
+    torch.cuda.empty_cache()
+    stats = {}
+    for name, fn in {
+        "all_linears": None,
+        "blocks_only": lambda m, fqn: isinstance(m, torch.nn.Linear) and fqn.startswith("transformer_blocks."),
+        "blocks_no_txt": lambda m, fqn: (isinstance(m, torch.nn.Linear) and fqn.startswith("transformer_blocks.")
+                                         and ".txt_" not in fqn and "add_" not in fqn and "to_add_out" not in fqn),
+        "blocks_no_mod": lambda m, fqn: (isinstance(m, torch.nn.Linear) and fqn.startswith("transformer_blocks.")
+                                         and "_mod." not in fqn),
+    }.items():
+        tr = copy.deepcopy(tr0).cuda()
+        quantize_(tr, Float8DynamicActivationFloat8WeightConfig(granularity=PerRow()), filter_fn=fn)
+        with torch.no_grad():
+            y = tr(**kw)[0].float()
+        stats[name] = {"nan": bool(torch.isnan(y).any()), "inf": bool(torch.isinf(y).any()),
+                       "cos": torch.nn.functional.cosine_similarity(torch.nan_to_num(y).flatten(), y0.flatten(), dim=0).item()}
+        print(name, stats[name], flush=True)
+        del tr, y
+        gc.collect()
+        torch.cuda.empty_cache()
+    return stats
+
+
 # ------------------------------------------------------------------------------------------------ entrypoints
+@app.local_entrypoint()
+def fp8debug():
+    with Timer() as t:
+        print(debug_fp8.remote())
+
+
 @app.local_entrypoint()
 def nkprof(nk_file: str = NK_DEFAULT):
     with Timer() as t:

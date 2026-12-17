@@ -15,6 +15,8 @@ subjects/poses/seeds (`bench/quality.py`).
 | date | change | s / image | ms / forward | LPIPS mean / median | DINO cos | result |
 |---|---|---:|---:|---:|---:|---|
 | 2026-12-17 | reference: stock diffusers BF16 | 36.96 | 653 | 0 | 1 | `results/20261217-051957_ref_fal_RTXPRO6000_std.json` |
+| 2026-12-17 | fused QKV + FP8 linears + cuDNN + compile (fails gate on DINO: FP8 is visible above the noise floor) | 21.85 | 387 | 0.056 / 0.022 | 0.978 | `results/20261217-055411_fast_fal_RTXPRO6000_std_fused.json` |
+| 2026-12-17 | same + SageAttention 2 (fails gate) | 20.10 | 353 | 0.069 / 0.030 | 0.972 | `results/20261217-055325_fast_fal_RTXPRO6000_std_sage2.json` |
 | 2026-12-17 | noise floor: same BF16 math, cuDNN kernel, mask dropped, no compile (no speed change: the stock path was already flash-class) | 36.82 | 650 | 0.029 / 0.006 | 0.992 | `results/20261217-054028_fast_fal_RTXPRO6000_std_bf16cudnn.json` |
 
 ### smoke-set experiments (2 x 3 images; quality numbers indicative only)
@@ -32,4 +34,8 @@ subjects/poses/seeds (`bench/quality.py`).
 
 | date | change | s / image | ms / forward | forwards | LPIPS vs 28-step ref | DINO cos | result |
 |---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-17 | reference: stock diffusers BF16, lightning4 preset (std set, 24 images) | 2.86 | 651 | 4 | - | - | `results/20261217-050605_ref_lightning4_RTXPRO6000_std.json` |
+| 2026-12-17 | fused QKV + FP8 + cuDNN + compile, std set; quality vs the BF16 lightning4 reference: LPIPS 0.025 / median 0.027, DINO 0.989 (pass) | 1.78 | 385 | 4 | - | - | `results/20261217-054445_fast_lightning4_RTXPRO6000_std_fused.json` |
+| 2026-12-17 | same + SageAttention 2, std set: LPIPS 0.029, DINO 0.987 (pass) | 1.72 | ~370 | 4 | - | - | `results/20261217-054610_fast_lightning4_RTXPRO6000_std_sage2.json` |
+| 2026-12-17 | fused + compiled VAE encoder/decoder (81->44 / 107->70 ms) + compiled text encoder (56->41 ms), smoke set: LPIPS 0.016 vs BF16 lightning ref | 1.73 | 384 | 4 | - | - | `results/20261217-054536_fast_lightning4_RTXPRO6000_vtc.json` |
 | 2026-12-17 | fast v1 + lightx2v 4-step Lightning LoRA stacked with the angles LoRA, CFG-free (text encoder 56 ms, VAE 188 ms) | **1.87** | 387 | 4 | 0.081 (max 0.149) | 0.985 | `results/20261217-045813_fast_lightning4_RTXPRO6000_v1.json` |

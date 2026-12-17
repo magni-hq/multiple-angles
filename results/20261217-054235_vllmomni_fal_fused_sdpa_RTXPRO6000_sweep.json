@@ -1,0 +1,86 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:39:33.094245Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.42.0",
+  "transformers_version": "5.22.2",
+  "triton_version": "3.8.0",
+  "peft_version": "0.22.0"
+ },
+ "variant": "fused_sdpa",
+ "preset": "fal",
+ "omni_kwargs": {},
+ "env_vars": {
+  "DIFFUSION_ATTENTION_BACKEND": "TORCH_SDPA"
+ },
+ "lora_mode": "fused",
+ "lora_dir": null,
+ "model": "/tmp/models/fused",
+ "prep": {
+  "snapshot": "/hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
+ },
+ "versions": {
+  "vllm": "0.34.0",
+  "vllm-omni": "0.34.0",
+  "torch": "2.14.0",
+  "diffusers": "0.42.0",
+  "cache-dit": "1.5.0",
+  "transformers": "5.22.2"
+ },
+ "load_s": 52.9,
+ "warmup": [
+  30.024,
+  29.256
+ ],
+ "warmup_s": 59.28,
+ "runs": [
+  {
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 29.38,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 29.399,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "out_dir": "/data/out/vllmomni_fal_fused_sdpa_sweep",
+ "median_wall_s": 29.399,
+ "p90_wall_s": 29.399,
+ "mean_wall_s": 29.389,
+ "container_s": 189.2,
+ "nvidia_smi_mem_used": "61731 MiB",
+ "git": {
+  "commit": "a6d285ce507ca1a901b6dbb06a7856e3fafb3172",
+  "dirty": true
+ },
+ "wall_clock_local_s": 205.8
+}

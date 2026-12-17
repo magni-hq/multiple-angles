@@ -1,0 +1,58 @@
+{
+ "ref": "fal_std",
+ "cand": "sglang_fal_stock_smoke",
+ "summary": {
+  "n": 6,
+  "lpips_mean": 0.0583,
+  "lpips_median": 0.0485,
+  "psnr_mean": 29.7,
+  "dino_cos_mean": 0.9901,
+  "pass": true
+ },
+ "gate": {
+  "lpips_mean_max": 0.06,
+  "dino_cos_mean_min": 0.985
+ },
+ "rows": [
+  {
+   "file": "sneaker_00.png",
+   "lpips": 0.0081,
+   "psnr": 32.54,
+   "dino_cos": 0.9988
+  },
+  {
+   "file": "sneaker_01.png",
+   "lpips": 0.01,
+   "psnr": 30.47,
+   "dino_cos": 0.9991
+  },
+  {
+   "file": "sneaker_02.png",
+   "lpips": 0.2273,
+   "psnr": 16.7,
+   "dino_cos": 0.9724
+  },
+  {
+   "file": "teapot_00.png",
+   "lpips": 0.0005,
+   "psnr": 50.89,
+   "dino_cos": 0.9996
+  },
+  {
+   "file": "teapot_01.png",
+   "lpips": 0.0485,
+   "psnr": 22.95,
+   "dino_cos": 0.9949
+  },
+  {
+   "file": "teapot_02.png",
+   "lpips": 0.0552,
+   "psnr": 24.66,
+   "dino_cos": 0.9761
+  }
+ ],
+ "git": {
+  "commit": "a6d285ce507ca1a901b6dbb06a7856e3fafb3172",
+  "dirty": true
+ }
+}

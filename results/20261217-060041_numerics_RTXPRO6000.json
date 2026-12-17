@@ -1,0 +1,141 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T10:58:26.230209Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "n_inputs": 20,
+ "steps": [
+  0,
+  7,
+  14,
+  21,
+  27
+ ],
+ "variants": {
+  "bf16_rerun": {
+   "mean_rel_err": 0.0,
+   "max_rel_err": 0.0,
+   "per_step_mean": {
+    "0": 0.0,
+    "7": 0.0,
+    "14": 0.0,
+    "21": 0.0,
+    "27": 0.0
+   }
+  },
+  "bf16_sage2": {
+   "mean_rel_err": 0.03623,
+   "max_rel_err": 0.09119,
+   "per_step_mean": {
+    "0": 0.01083,
+    "7": 0.03183,
+    "14": 0.03917,
+    "21": 0.03718,
+    "27": 0.06215
+   }
+  },
+  "fp8_all": {
+   "mean_rel_err": 0.06011,
+   "max_rel_err": 0.11328,
+   "per_step_mean": {
+    "0": 0.01887,
+    "7": 0.05064,
+    "14": 0.05997,
+    "21": 0.0611,
+    "27": 0.10996
+   }
+  },
+  "fp8_all_sage2": {
+   "mean_rel_err": 0.06341,
+   "max_rel_err": 0.12866,
+   "per_step_mean": {
+    "0": 0.02121,
+    "7": 0.05543,
+    "14": 0.0614,
+    "21": 0.05997,
+    "27": 0.11904
+   }
+  },
+  "fp8_no_mlp_down": {
+   "mean_rel_err": 0.05806,
+   "max_rel_err": 0.10812,
+   "per_step_mean": {
+    "0": 0.01755,
+    "7": 0.05051,
+    "14": 0.05786,
+    "21": 0.05935,
+    "27": 0.10505
+   }
+  },
+  "fp8_no_attn_out": {
+   "mean_rel_err": 0.05644,
+   "max_rel_err": 0.10972,
+   "per_step_mean": {
+    "0": 0.01891,
+    "7": 0.04706,
+    "14": 0.05603,
+    "21": 0.05573,
+    "27": 0.10445
+   }
+  },
+  "fp8_no_txt": {
+   "mean_rel_err": 0.0601,
+   "max_rel_err": 0.11444,
+   "per_step_mean": {
+    "0": 0.01899,
+    "7": 0.05199,
+    "14": 0.05999,
+    "21": 0.0597,
+    "27": 0.10982
+   }
+  },
+  "fp8_bf16_first2_last2": {
+   "mean_rel_err": 0.04446,
+   "max_rel_err": 0.06856,
+   "per_step_mean": {
+    "0": 0.01453,
+    "7": 0.04235,
+    "14": 0.05253,
+    "21": 0.04849,
+    "27": 0.06438
+   }
+  },
+  "fp8_bf16_first4_last4": {
+   "mean_rel_err": 0.04246,
+   "max_rel_err": 0.0647,
+   "per_step_mean": {
+    "0": 0.01356,
+    "7": 0.0419,
+    "14": 0.05024,
+    "21": 0.04428,
+    "27": 0.06231
+   }
+  },
+  "fp4_mlp": {
+   "mean_rel_err": 0.1185,
+   "max_rel_err": 0.27405,
+   "per_step_mean": {
+    "0": 0.05084,
+    "7": 0.07828,
+    "14": 0.09465,
+    "21": 0.09718,
+    "27": 0.27157
+   }
+  }
+ },
+ "git": {
+  "commit": "a6d285ce507ca1a901b6dbb06a7856e3fafb3172",
+  "dirty": true
+ }
+}

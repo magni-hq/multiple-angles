@@ -32,3 +32,13 @@ but cos 0.93: rejected without end-to-end evidence.
 
 **D-006 (2026-12-17) Attention processor pitfall.** Passing a *list* of SDPA backends lets torch pick the
 memory-efficient kernel over cuDNN (6.9 vs 2.45 ms per block); the engine always passes exactly one backend.
+
+**D-007 (2026-12-17) MXFP8 rejected.** Own MXFP8 path (E8M0 scale per 32, Triton activation quant, scale layout
+validated: `_scaled_mm` == dequantized matmul to 7e-8) is ~30 % slower than row-wise FP8 in cuBLAS on sm_120
+(mlp_up 1.26 vs 0.95 ms) and, with the OCP scale rule (amax/s in [256, 512) saturating at 448), not more
+accurate (4.9 % vs 3.5 % relative error with outlier channels). `results/20261217-055635_mxfp8test_RTXPRO6000.json`.
+
+**D-008 (2026-12-17) Gate decisions on the std set only.** The noise floor (same math, different attention
+kernel) has a heavy per-image tail (3/24 images LPIPS > 0.1), so 6-image smoke means are not decision-grade.
+Per-layer numerics choices are made with `modal_apps/numerics_probe.py` (replayed real transformer inputs,
+relative error of the noise prediction vs BF16), which has no chaotic divergence.

@@ -1,0 +1,119 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T11:05:28.063439Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "n_inputs": 20,
+ "steps": [
+  0,
+  7,
+  14,
+  21,
+  27
+ ],
+ "variants": {
+  "bf16_rerun": {
+   "mean_rel_err": 0.0,
+   "max_rel_err": 0.0,
+   "per_step_mean": {
+    "0": 0.0,
+    "7": 0.0,
+    "14": 0.0,
+    "21": 0.0,
+    "27": 0.0
+   }
+  },
+  "fp8_all": {
+   "mean_rel_err": 0.06011,
+   "max_rel_err": 0.11328,
+   "per_step_mean": {
+    "0": 0.01887,
+    "7": 0.05064,
+    "14": 0.05997,
+    "21": 0.0611,
+    "27": 0.10996
+   }
+  },
+  "fp8_bf16_first2": {
+   "mean_rel_err": 0.04599,
+   "max_rel_err": 0.07469,
+   "per_step_mean": {
+    "0": 0.015,
+    "7": 0.04263,
+    "14": 0.05286,
+    "21": 0.04885,
+    "27": 0.07062
+   }
+  },
+  "fp8_bf16_last2": {
+   "mean_rel_err": 0.05901,
+   "max_rel_err": 0.10939,
+   "per_step_mean": {
+    "0": 0.01827,
+    "7": 0.05021,
+    "14": 0.05969,
+    "21": 0.06074,
+    "27": 0.10613
+   }
+  },
+  "fp8_bf16_last1": {
+   "mean_rel_err": 0.05944,
+   "max_rel_err": 0.11097,
+   "per_step_mean": {
+    "0": 0.01842,
+    "7": 0.05026,
+    "14": 0.05985,
+    "21": 0.06086,
+    "27": 0.10779
+   }
+  },
+  "fp8s_all": {
+   "mean_rel_err": 0.0588,
+   "max_rel_err": 0.11615,
+   "per_step_mean": {
+    "0": 0.01988,
+    "7": 0.04955,
+    "14": 0.05863,
+    "21": 0.0552,
+    "27": 0.11077
+   }
+  },
+  "fp8s_bf16_first2_last2": {
+   "mean_rel_err": 0.04439,
+   "max_rel_err": 0.07486,
+   "per_step_mean": {
+    "0": 0.01196,
+    "7": 0.04448,
+    "14": 0.05154,
+    "21": 0.04692,
+    "27": 0.06706
+   }
+  },
+  "fp8s_bf16_ends_sage2": {
+   "mean_rel_err": 0.04896,
+   "max_rel_err": 0.09985,
+   "per_step_mean": {
+    "0": 0.01492,
+    "7": 0.04561,
+    "14": 0.0533,
+    "21": 0.05191,
+    "27": 0.07906
+   }
+  }
+ },
+ "git": {
+  "commit": "a6d285ce507ca1a901b6dbb06a7856e3fafb3172",
+  "dirty": true
+ }
+}

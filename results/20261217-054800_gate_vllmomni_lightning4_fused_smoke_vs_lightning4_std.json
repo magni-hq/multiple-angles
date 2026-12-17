@@ -1,0 +1,58 @@
+{
+ "ref": "lightning4_std",
+ "cand": "vllmomni_lightning4_fused_smoke",
+ "summary": {
+  "n": 6,
+  "lpips_mean": 0.0113,
+  "lpips_median": 0.0145,
+  "psnr_mean": 38.44,
+  "dino_cos_mean": 0.9966,
+  "pass": true
+ },
+ "gate": {
+  "lpips_mean_max": 0.06,
+  "dino_cos_mean_min": 0.985
+ },
+ "rows": [
+  {
+   "file": "sneaker_00.png",
+   "lpips": 0.0005,
+   "psnr": 52.07,
+   "dino_cos": 0.9997
+  },
+  {
+   "file": "sneaker_01.png",
+   "lpips": 0.0145,
+   "psnr": 27.67,
+   "dino_cos": 0.9976
+  },
+  {
+   "file": "sneaker_02.png",
+   "lpips": 0.0207,
+   "psnr": 28.14,
+   "dino_cos": 0.9947
+  },
+  {
+   "file": "teapot_00.png",
+   "lpips": 0.0003,
+   "psnr": 53.13,
+   "dino_cos": 0.9998
+  },
+  {
+   "file": "teapot_01.png",
+   "lpips": 0.0023,
+   "psnr": 41.26,
+   "dino_cos": 0.9997
+  },
+  {
+   "file": "teapot_02.png",
+   "lpips": 0.0296,
+   "psnr": 28.36,
+   "dino_cos": 0.9881
+  }
+ ],
+ "git": {
+  "commit": "a6d285ce507ca1a901b6dbb06a7856e3fafb3172",
+  "dirty": true
+ }
+}
