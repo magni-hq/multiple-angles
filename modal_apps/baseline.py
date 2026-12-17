@@ -149,3 +149,12 @@ def download():
 def inputs():
     with Timer() as t:
         print(make_inputs.remote())
+
+
+@app.local_entrypoint()
+def gate(ref: str, cand: str):
+    """Score /data/out/<cand> against /data/out/<ref> (D-003 quality gate)."""
+    with Timer() as t:
+        q = quality.remote(f"{DATA}/out/{ref}", f"{DATA}/out/{cand}")
+    print(q["summary"])
+    print(write_result(f"gate_{cand}_vs_{ref}", {"ref": ref, "cand": cand, **q, "git": git_state()}))
