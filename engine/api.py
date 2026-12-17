@@ -11,7 +11,7 @@ Modes (settings and measured numbers in README.md / CHANGELOG.md):
   fast  : as balanced with a more aggressive cache (F1B0, rdt 0.24, warm-up 4, <= 3 consecutive, no TaylorSeer).
   turbo : 4-step Lightning LoRA stacked with the angles LoRA, CFG off; step 1 in BF16 (composition/pose), steps 2-4
           FP8 linears + SageAttention 2; compiled VAE + text encoder.
-  turbo-max : as turbo but all 4 steps FP8 + SageAttention 2 (faster, lower fidelity on hard poses).
+  turbo-max : turbo + cache-dit's Lightning preset (F16B16, rdt 0.8, one cached step).
 
 Compiled graphs are specialised per text length; every prompt length of the 96-pose grammar is warmed at start-up,
 so no request pays a compile. A new input aspect ratio (other than the warmed one) compiles once on first use.
@@ -35,8 +35,8 @@ MODES = {
     "fast": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", cache="dbc_v", vae_compile=True)),
     "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
                                          late_attn="sage2", vae_compile=True, te_compile=True)),
-    "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, attn="sage2", vae_compile=True,
-                                             te_compile=True)),
+    "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
+                                             late_attn="sage2", vae_compile=True, te_compile=True, cache="dbc_l")),
 }
 
 
