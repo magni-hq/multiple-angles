@@ -39,3 +39,26 @@ subjects/poses/seeds (`bench/quality.py`).
 | 2026-12-17 | same + SageAttention 2, std set: LPIPS 0.029, DINO 0.987 (pass) | 1.72 | ~370 | 4 | - | - | `results/20261217-054610_fast_lightning4_RTXPRO6000_std_sage2.json` |
 | 2026-12-17 | fused + compiled VAE encoder/decoder (81->44 / 107->70 ms) + compiled text encoder (56->41 ms), smoke set: LPIPS 0.016 vs BF16 lightning ref | 1.73 | 384 | 4 | - | - | `results/20261217-054536_fast_lightning4_RTXPRO6000_vtc.json` |
 | 2026-12-17 | fast v1 + lightx2v 4-step Lightning LoRA stacked with the angles LoRA, CFG-free (text encoder 56 ms, VAE 188 ms) | **1.87** | 387 | 4 | 0.081 (max 0.149) | 0.985 | `results/20261217-045813_fast_lightning4_RTXPRO6000_v1.json` |
+
+## 72-image set (6 subjects x 12 poses), pose agreement by VLM judge (see README)
+
+| date | mode / change | preset | s / image | pose agree | LPIPS mean | DINO | result |
+|---|---|---|---:|---:|---:|---:|---|
+| 2026-12-17 | exact BF16: fused QKV + cuDNN + compile | fal | 29.60 | 94.4 % | 0.037 | 0.983 | `results/20261217-081634_fast_fal_RTXPRO6000_x72_exact.json` |
+| 2026-12-17 | + fused joint-QKV norm/RoPE/cat kernel + cuBLASLt GELU epilogue (`exact`) | fal | **27.99** | 97.2 % | 0.034 | 0.985 | `results/20261217-091932_fast_fal_RTXPRO6000_x72_exact_k.json` |
+| 2026-12-17 | BF16 + DBCache (rdt .12, TaylorSeer) | fal | 17.12 | 95.8 % | 0.043 | 0.978 | `results/20261217-075829_fast_fal_RTXPRO6000_x72_bf16_dbc.json` |
+| 2026-12-17 | BF16 steps 1-12 then FP8, DBCache rdt .12 | fal | 15.44 | 97.2 % | 0.047 | 0.974 | `results/20261217-070400_fast_fal_RTXPRO6000_x72_mix12_dbc.json` |
+| 2026-12-17 | same, rdt .16 | fal | 14.35 | 97.2 % | 0.049 | 0.972 | `results/20261217-082732_fast_fal_RTXPRO6000_x72_mix12_dbc16.json` |
+| 2026-12-17 | same + new kernels (`balanced`) | fal | **13.71** | 95.8 % | 0.050 | 0.970 | `results/20261217-090538_fast_fal_RTXPRO6000_x72_balanced_k.json` |
+| 2026-12-17 | BF16 steps 1-12 then FP8, cache F1B0 rdt .24 warm-up 4 (`fast`) | fal | **10.55** | 97.2 % | 0.061 | 0.963 | `results/20261217-083724_fast_fal_RTXPRO6000_x72_mix12_dbcv.json` |
+| 2026-12-17 | same + new kernels: fewer cache hits on these inputs, slower | fal | 11.17 | 97.2 % | 0.064 | 0.960 | `results/20261217-090136_fast_fal_RTXPRO6000_x72_fastv_k.json` |
+| 2026-12-17 | FP8 from step 6, cache rdt .24 | fal | 9.76 | 97.2 % | 0.071 | 0.954 | `results/20261217-083610_fast_fal_RTXPRO6000_x72_mix6_dbcv.json` |
+| 2026-12-17 | FP8 all steps + DBCache | fal | 12.43 | 95.8 % | 0.069 | 0.969 | `results/20261217-075213_fast_fal_RTXPRO6000_x72_fp8_dbc.json` |
+| 2026-12-17 | FP8 + Sage2 all steps + DBCache | fal | 11.37 | 91.7 % | 0.091 | 0.963 | `results/20261217-075103_fast_fal_RTXPRO6000_x72_fp8sage_dbc.json` |
+| 2026-12-17 | all FP8 + Sage2 (old turbo) | lightning4 | 1.59 | 97.2 % | 0.073 | 0.973 | `results/20261217-073715_fast_lightning4_RTXPRO6000_x72_turbo.json` |
+| 2026-12-17 | all FP8, cuDNN | lightning4 | 1.69 | 98.6 % | 0.055 | 0.980 | `results/20261217-080013_fast_lightning4_RTXPRO6000_x72_turbo_cudnn.json` |
+| 2026-12-17 | step 1 BF16, FP8 + Sage2 after | lightning4 | 1.72 | 97.2 % | 0.037 | 0.986 | `results/20261217-075927_fast_lightning4_RTXPRO6000_x72_turbo_mix1.json` |
+| 2026-12-17 | same + new kernels (`turbo`) | lightning4 | **1.67** | 98.6 % | 0.037 | 0.985 | `results/20261217-084331_fast_lightning4_RTXPRO6000_x72_turbo_k.json` |
+| 2026-12-17 | `turbo` + Lightning cache preset (`turbo-max`) | lightning4 | **1.55** | 97.2 % | 0.045 | 0.982 | `results/20261217-091427_fast_lightning4_RTXPRO6000_x72_turbo_k_dbcl.json` |
+| 2026-12-17 | NVFP4 MLP (fused row-scaled quant) in turbo: slower in-model | lightning4 | 1.98 | - | - | - | `results/20261217-074839_fast_lightning4_RTXPRO6000_x72_turbo_fp4mlp.json` |
+| 2026-12-17 | exact single-frame Conv2d VAE path (`vae2d`): encode 44 -> 17 ms, decode 70 -> 25 ms (smoke) | lightning4 | 1.58 | - | 0.012 vs turbo | 0.997 | `results/20261217-092557_fast_lightning4_RTXPRO6000_smk_vae2d.json` |

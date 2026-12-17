@@ -42,6 +42,7 @@ class FastCfg:
     late_attn: str = ""      # attention kernel for the FP8 steps only (e.g. "sage2"); needs fused=1
     qkv_kernel: bool = False # engine/kernels/joint_qkv.py fused norm+RoPE+cat (needs fused=1)
     gelu_epi: bool = False   # BF16 MLP up-proj with cuBLASLt GELU epilogue (torch._addmm_activation)
+    vae2d: bool = False      # single-frame VAE: causal Conv3d -> exact Conv2d on the last temporal kernel slice
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
 
@@ -126,6 +127,29 @@ class GeluProj(nn.Module):
         return torch.nn.functional.gelu(p(x), approximate="tanh")
 
 
+def install_vae2d():
+    """The Qwen-Image VAE is a causal 3D (video) VAE run on one frame. For a single frame with no temporal cache the
+    causal front padding (kt - 1 zero frames) means only the last temporal kernel slice touches data, so the Conv3d
+    equals a Conv2d with weight[:, :, -1] (same math, summation order aside). Temporal resample convs are already
+    skipped by diffusers on the first frame."""
+    import torch.nn.functional as F
+    from diffusers.models.autoencoders import autoencoder_kl_qwenimage as q
+    C = q.QwenImageCausalConv3d
+    if getattr(C, "_angles_2d", False):
+        return
+    orig = C.forward
+
+    def fwd(self, x, cache_x=None):
+        kt = self.kernel_size[0]
+        if x.shape[2] == 1 and cache_x is None and self._padding[4] == kt - 1 and self.stride[0] == 1:
+            y = F.conv2d(x[:, :, 0], self.weight[:, :, -1], self.bias, stride=self.stride[1:],
+                         padding=(self._padding[2], self._padding[0]), dilation=self.dilation[1:])
+            return y.unsqueeze(2)
+        return orig(self, x, cache_x)
+    C.forward = fwd
+    C._angles_2d = True
+
+
 def install_gelu_epilogue(transformer):
     for blk in transformer.transformer_blocks:
         for mlp in (blk.img_mlp, blk.txt_mlp):
@@ -186,6 +210,8 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
         tr.set_attention_backend(cfg.attn)
     if cfg.nomask:
         _patch_nomask(tr)
+    if cfg.vae2d:
+        install_vae2d()
     if cfg.vae_compile:
         v = pipe.vae
         v.encoder = torch.compile(v.encoder, dynamic=False)
