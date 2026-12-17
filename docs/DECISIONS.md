@@ -96,3 +96,10 @@ outlier, which this explains.
 BF16 first step (removes the cuDNN/Sage alternation): 1.56 s vs 1.62 s, but paired vs `turbo` LPIPS +0.041
 [+0.024, +0.060] and pose P(same) -0.052 [-0.105, -0.011] (both significant). Not adopted: step 1 keeps BF16 linears
 and cuDNN attention (`results/20261217-123455_fast_lightning4_RTXPRO6000_x72_turbo_sageall.json`).
+
+**D-018 (2026-12-17) Fewer steps: yes for Lightning, no for the fal preset.** The 4-step Lightning LoRA at 3 steps
+(`turbo-3`, experimental): 1.27 s, statistically equal to torchao FP8 at 4 steps vs the 4-step reference (LPIPS
+-0.007 [-0.016, +0.004], pose 0.000 [-0.010, +0.010]); visibly weaker high-angle elevation on the person subject.
+The fal preset at 20 instead of 28 steps (fast recipe, FP8 from step 9): 8.56 s but LPIPS 0.139, pose 91.7 %
+(vs vLLM-Omni + cache-dit: LPIPS +0.076 [+0.042, +0.115]); step caching removes redundant steps far more gracefully
+than a shorter schedule (`results/20261217-133446_fast_fal20_RTXPRO6000_x72_fast20.json`).

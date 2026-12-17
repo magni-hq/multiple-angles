@@ -33,6 +33,8 @@ PRESETS = {
     "card": Preset("card", steps=40, true_cfg=4.0),
     # Few-step: lightx2v 4-step Lightning LoRA stacked with the angles LoRA, CFG-free. Quality to be gated.
     "lightning4": Preset("lightning4", steps=4, true_cfg=1.0, lightning=True),
+    # Experimental: fal preset with 20 instead of 28 steps (judged against the 28-step reference).
+    "fal20": Preset("fal20", steps=20, true_cfg=4.5),
     # Experimental: the 4-step Lightning LoRA run for 3 steps (judged against the 4-step reference).
     "lightning3": Preset("lightning3", steps=3, true_cfg=1.0, lightning=True),
 }
