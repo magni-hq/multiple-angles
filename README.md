@@ -7,7 +7,7 @@ NVIDIA RTX PRO 6000 Blackwell (sm_120, 96 GB). Input: one image and a camera pos
 
 ```python
 from engine.api import Engine
-eng = Engine("fast")   # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max"
+eng = Engine("fast")   # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max" | "turbo-3"
 img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 ```
 
@@ -53,6 +53,7 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | diffusers + torchao FP8 | image-stream FP8 + compile | 1.87 | 1.55x | 98.6 % | 0.060 | 0.980 |
 | **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels, 2D VAE, static-shape text encoder | **1.58** | **1.83x** | 98.6 % | 0.036 | 0.986 |
 | **this engine, `turbo-max`** | `turbo` + one cached step | **1.45** | **2.00x** | 95.8 % | 0.045 | 0.981 |
+| this engine, `turbo-3` (experimental) | `turbo` config, 3 steps of the 4-step LoRA | **1.27** | **2.28x** | 98.6 % | 0.054 | 0.979 |
 
 ### Is the quality difference real? Paired comparisons on the same 72 images
 
@@ -119,6 +120,7 @@ cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end bloc
 | `fast-max` | fal | 10.06 | `fast` + SageAttention 2 in the FP8 steps |
 | `turbo` | lightning4 | 1.58 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
 | `turbo-max` | lightning4 | 1.45 | `turbo` + one cached step (trades some fidelity for speed) |
+| `turbo-3` (experimental) | lightning4 LoRA, 3 steps | 1.27 | `turbo` with 3 instead of 4 steps; crisp, but weaker high-angle elevation on some subjects |
 
 ## Serving
 

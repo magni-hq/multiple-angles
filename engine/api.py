@@ -1,7 +1,7 @@
 """Public engine API.
 
     from engine.api import Engine
-    eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max"; loads, compiles, pre-warms
+    eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max" | "turbo-3"; loads, compiles, pre-warms
     img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 
 Modes (settings and measured numbers in README.md / CHANGELOG.md):
@@ -42,6 +42,10 @@ MODES = {
                                      vae_compile=True, vae2d=True)),
     "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
                                          late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True)),
+    # experimental: the 4-step Lightning LoRA run for 3 steps (weaker high-angle elevation on some subjects)
+    "turbo-3": ("lightning3", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
+                                           late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True,
+                                           te_static=True)),
     "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
                                              late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True, cache="dbc_l")),
 }
