@@ -157,7 +157,7 @@ ratio compiles once on first use.
 ```
 modal run modal_apps/baseline.py::download            # weights into the HF cache volume
 modal run modal_apps/baseline.py::inputs              # benchmark inputs
-modal run modal_apps/serve.py --mode fast             # engine smoke: load, pre-warm, 4 timed requests
+modal run modal_apps/serve.py::main --mode fast       # engine smoke: load, pre-warm, 4 timed requests
 modal run modal_apps/baseline.py::main --preset fal --n-inputs 6 --n-poses 12 --tag x72   # BF16 reference -> fal_x72
 modal run modal_apps/baseline.py::main --engine fast --preset fal --n-inputs 6 --n-poses 12 --tag x72_fast \
     --fast-cfg fused=1,fp8_from_step=12,cache=dbc_v,vae_compile=1,vae2d=1 --ref-dir fal_x72      # = Engine("fast")
