@@ -130,7 +130,9 @@ volume, CFG batching (+2.5 % only).
 by default). Start-up per container is ~1 min model load plus ~1-3 min compile and warm-up: the engine runs every
 encoded text length the 96-pose grammar produces, and repeats warm rounds until no length is slower than 1.25x the
 best, so no user request pays a `torch.compile` recompile (measured through `serve.py` after warm-up, every request:
-turbo 1.600-1.610 s before the static text-encoder compile, turbo-3 1.273-1.282 s, fast 10.34-10.38 s). Compiled graphs are specialised on image size: inputs are resized to ~1 MP keeping
+turbo 1.600-1.610 s before the static text-encoder compile, turbo-3 1.273-1.282 s, fast 10.34-10.38 s; all 96 poses
+of the grammar through one warmed turbo container: min 1.593 s, median 1.600 s, max 1.610 s,
+`modal run modal_apps/serve.py::grammar`). Compiled graphs are specialised on image size: inputs are resized to ~1 MP keeping
 aspect, so warm the aspect ratios you expect with `Engine(mode, warm_sizes=Engine.COMMON_SIZES)`; an unwarmed
 ratio compiles once on first use.
 

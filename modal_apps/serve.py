@@ -84,3 +84,18 @@ def main(mode: str = "fast"):
             print(pose, round(r["seconds"], 3))
     print(info["load_s"], info["warm_s"])
     print(write_result(f"serve_{mode}_RTXPRO6000_smoke", {"info": info, "runs": runs, "git": git_state()}))
+
+
+@app.local_entrypoint()
+def grammar(mode: str = "turbo"):
+    """Every one of the 96 poses once through a warmed container: checks that no request recompiles."""
+    from engine.prompts import all_poses
+    with Timer() as t:
+        e = AnglesEngine(mode=mode)
+        info = e.info.remote()
+        vol = modal.Volume.from_name("angles-data")
+        png = b"".join(vol.read_file("inputs/chair.png"))
+        secs = [round(e.generate.remote(png, *pose, seed=k)["seconds"], 3) for k, pose in enumerate(all_poses())]
+    s = sorted(secs)
+    print("n", len(s), "min", s[0], "median", s[len(s) // 2], "p99", s[int(0.99 * len(s)) - 1], "max", s[-1])
+    print(write_result(f"serve_grammar_{mode}_RTXPRO6000", {"info": info, "seconds": secs, "git": git_state()}))
