@@ -107,7 +107,9 @@ SGLang's own B200 cookbook 35 s); we did not call hosted APIs.
 
 What did not work on this GPU (details in [`docs/DECISIONS.md`](docs/DECISIONS.md)): plain NVFP4 W4A4 (own
 bit-exact kernels; 13 % per-layer error, washes images or flips poses), MXFP8 (30 % slower than row-wise FP8 in
-cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end blocks.
+cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end blocks, static step-skipping masks,
+SageAttention in the composition step, 20 instead of 28 steps, Inductor max-autotune, a compile cache on a network
+volume, CFG batching (+2.5 % only).
 
 ## Modes
 
@@ -127,9 +129,8 @@ cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end bloc
 `modal_apps/serve.py` wraps `Engine` in a Modal class (one RTX PRO 6000 per container, `POST /generate`; not deployed
 by default). Start-up per container is ~1 min model load plus ~1-3 min compile and warm-up: the engine runs every
 encoded text length the 96-pose grammar produces, and repeats warm rounds until no length is slower than 1.25x the
-best, so no user request pays a `torch.compile` recompile (measured after warm-up, before the static text-encoder
-compile: turbo 1.600-1.610 s, fast
-10.34-10.38 s on every request). Compiled graphs are specialised on image size: inputs are resized to ~1 MP keeping
+best, so no user request pays a `torch.compile` recompile (measured through `serve.py` after warm-up, every request:
+turbo 1.600-1.610 s before the static text-encoder compile, turbo-3 1.273-1.282 s, fast 10.34-10.38 s). Compiled graphs are specialised on image size: inputs are resized to ~1 MP keeping
 aspect, so warm the aspect ratios you expect with `Engine(mode, warm_sizes=Engine.COMMON_SIZES)`; an unwarmed
 ratio compiles once on first use.
 
@@ -140,9 +141,12 @@ ratio compiles once on first use.
 | `engine/api.py` | `Engine(mode)`: load, compile, pre-warm, `generate(image, azimuth, elevation, distance, seed)` |
 | `engine/fast.py` | engine configuration: FP8 linears, per-step precision switch, caching, compile |
 | `engine/processor.py` | fused-QKV attention processor, pluggable attention kernel |
-| `engine/kernels/` | NVFP4 / MXFP8 quantization kernels (Triton) for `torch._scaled_mm` |
+| `engine/kernels/joint_qkv.py` | fused QK-RMSNorm + RoPE + joint-concat Triton kernel (used by every mode) |
+| `engine/kernels/nvfp4.py`, `mxfp8.py` | NVFP4 / MXFP8 quantization kernels for `torch._scaled_mm` (measured, not used by default) |
 | `engine/ref.py` | stock diffusers reference pipeline (correctness oracle) |
-| `bench/` | inputs, LPIPS/DINO gate, VLM pose judge |
+| `bench/` | inputs, LPIPS/DINO gate, VLM pose-agreement and azimuth judges |
+| `scripts/` | `paired_compare.py` (bootstrap CIs), `plot_frontier.py` (chart) |
+| `tests/` | CPU tests: pose grammar, kernel reference quantizers (`python -m pytest -q tests`) |
 | `modal_apps/` | every GPU job (Modal `RTX-PRO-6000`), incl. competitor harnesses `comp_*.py` and `serve.py` |
 
 ## Running
@@ -151,7 +155,9 @@ ratio compiles once on first use.
 modal run modal_apps/baseline.py::download            # weights into the HF cache volume
 modal run modal_apps/baseline.py::inputs              # benchmark inputs
 modal run modal_apps/serve.py --mode fast             # engine smoke: load, pre-warm, 4 timed requests
-modal run modal_apps/baseline.py::main --engine fast --preset fal --n-inputs 6 --n-poses 12 --tag x72 \
-    --fast-cfg fused=1,fp8_from_step=12,cache=dbc,vae_compile=1 --ref-dir fal_x72
-modal run modal_apps/judge.py::score --ref fal_x72 --cands fast_fal_x72
+modal run modal_apps/baseline.py::main --preset fal --n-inputs 6 --n-poses 12 --tag x72   # BF16 reference -> fal_x72
+modal run modal_apps/baseline.py::main --engine fast --preset fal --n-inputs 6 --n-poses 12 --tag x72_fast \
+    --fast-cfg fused=1,fp8_from_step=12,cache=dbc_v,vae_compile=1,vae2d=1 --ref-dir fal_x72      # = Engine("fast")
+modal run modal_apps/judge.py::score --ref fal_x72 --cands fast_fal_x72_fast
+python scripts/paired_compare.py fast_fal_x72_fast vllmomni_fal_cachedit_x72
 ```
