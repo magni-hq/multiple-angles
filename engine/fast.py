@@ -226,6 +226,7 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
         d = {"dbc_l": dict(Fn=16, Bn=16, rdt=0.8, warmup=2, mc=1, mcc=1, ts=0, sep=False),
              # vLLM-Omni's image_edit example config (warm-up 4, rdt 0.24, no TaylorSeer)
              "dbc_v": dict(Fn=1, Bn=0, rdt=0.24, warmup=4, mc=-1, mcc=3, ts=0, sep=True),
+             "dbc_vt": dict(Fn=1, Bn=0, rdt=0.24, warmup=4, mc=-1, mcc=3, ts=1, sep=True),   # + TaylorSeer o1
              "dbc": dict(Fn=1, Bn=0, rdt=0.12, warmup=8, mc=-1, mcc=3, ts=1, sep=True)}.get(
             cfg.cache, dict(Fn=1, Bn=0, rdt=0.12, warmup=0, mc=-1, mcc=-1, ts=1, sep=True))   # scm_* presets
         if cfg.cache_rdt:

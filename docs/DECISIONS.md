@@ -103,3 +103,9 @@ and cuDNN attention (`results/20261217-123455_fast_lightning4_RTXPRO6000_x72_tur
 The fal preset at 20 instead of 28 steps (fast recipe, FP8 from step 9): 8.56 s but LPIPS 0.139, pose 91.7 %
 (vs vLLM-Omni + cache-dit: LPIPS +0.076 [+0.042, +0.115]); step caching removes redundant steps far more gracefully
 than a shorter schedule (`results/20261217-133446_fast_fal20_RTXPRO6000_x72_fast20.json`).
+
+**D-019 (2026-12-17) Cache tuning.** `quality` (BF16 + DBCache, TaylorSeer o1): residual threshold 0.12 -> 0.14 gives
+16.15 -> 15.20 s at unchanged quality vs cache-dit (LPIPS +0.001 [-0.008, +0.010]); 0.16 is no faster (15.36 s) and
+worse (+0.013 [+0.005, +0.022]). TaylorSeer on top of the aggressive `fast` cache (rdt 0.24, warm-up 4): same speed
+(10.44 s) but LPIPS 0.109 (+0.047 [+0.031, +0.065] vs vLLM-Omni + cache-dit): extrapolating across long cached runs
+amplifies errors; `fast` keeps TaylorSeer off.
