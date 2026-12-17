@@ -1,0 +1,276 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T17:15:59.018397Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "times": [
+  1.617,
+  1.622,
+  2.329,
+  1.625
+ ],
+ "slow_pose": [
+  90,
+  0,
+  1.0
+ ],
+ "top_cpu_us_diff": [
+  [
+   150138,
+   0,
+   2,
+   "async_compile.wait (dynamo_timed)"
+  ],
+  [
+   103978,
+   0,
+   2,
+   "bytecode_tracing (dynamo_timed)"
+  ],
+  [
+   90300,
+   0,
+   1926,
+   "PythonDispatchMode"
+  ],
+  [
+   46018,
+   0,
+   2,
+   "Scheduler.codegen (dynamo_timed)"
+  ],
+  [
+   43484,
+   0,
+   2,
+   "GraphLowering.run (dynamo_timed)"
+  ],
+  [
+   34360,
+   0,
+   2,
+   "build_guards (dynamo_timed)"
+  ],
+  [
+   25984,
+   0,
+   2,
+   "fx_codegen_and_compile (dynamo_timed)"
+  ],
+  [
+   25915,
+   0,
+   2,
+   "create_aot_dispatcher_function (dynamo_timed)"
+  ],
+  [
+   25509,
+   0,
+   2,
+   "OutputGraph.call_user_compiler (dynamo_timed)"
+  ],
+  [
+   16676,
+   0,
+   2,
+   "Scheduler.__init__ (dynamo_timed)"
+  ],
+  [
+   14015,
+   0,
+   8,
+   "cudaDeviceSynchronize"
+  ],
+  [
+   13264,
+   0,
+   2,
+   "compile_attempt_0 (dynamo_timed)"
+  ],
+  [
+   9670,
+   0,
+   2,
+   "pass.joint_graph_passes.pass_pattern_0 (dynamo_timed)"
+  ],
+  [
+   8373,
+   0,
+   2,
+   "Scheduler.fused_nodes (dynamo_timed)"
+  ],
+  [
+   6989,
+   0,
+   1,
+   "CachingAutotuner.benchmark_all_configs (dynamo_timed)"
+  ],
+  [
+   5320,
+   0,
+   2,
+   "PythonWrapperCodegen.generate (dynamo_timed)"
+  ],
+  [
+   5036,
+   0,
+   2,
+   "insert_deferred_runtime_asserts (dynamo_timed)"
+  ],
+  [
+   4932,
+   0,
+   0,
+   "TorchDynamo Cache Lookup"
+  ],
+  [
+   4816,
+   0,
+   2,
+   "aot_collect_metadata (dynamo_timed)"
+  ],
+  [
+   4343,
+   0,
+   2,
+   "PyCodeCache.load_by_key_path (dynamo_timed)"
+  ],
+  [
+   3569,
+   0,
+   2,
+   "_recursive_post_grad_passes (dynamo_timed)"
+  ],
+  [
+   3376,
+   0,
+   2,
+   "additional_fake_tensor_prop (dynamo_timed)"
+  ],
+  [
+   3280,
+   0,
+   2,
+   "_compile.compile_inner (dynamo_timed)"
+  ],
+  [
+   2857,
+   0,
+   2,
+   "pass.post_grad_passes.reinplace_inplaceable_ops (dynamo_timed)"
+  ],
+  [
+   2712,
+   0,
+   0,
+   "cudaStreamSynchronize"
+  ]
+ ],
+ "top_gpu_us_diff": [
+  [
+   0,
+   34243,
+   412,
+   "Memset (Device)"
+  ],
+  [
+   825,
+   34242,
+   890,
+   "aten::zero_"
+  ],
+  [
+   4,
+   1765,
+   246,
+   "aten::copy_"
+  ],
+  [
+   0,
+   1192,
+   212,
+   "Memcpy DtoD (Device -> Device)"
+  ],
+  [
+   576,
+   1185,
+   48,
+   "aten::addmm"
+  ],
+  [
+   0,
+   1018,
+   0,
+   "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16"
+  ],
+  [
+   0,
+   951,
+   212,
+   "triton_poi_fused__unsafe_view_add_mul_split_unsqueeze_2"
+  ],
+  [
+   61,
+   931,
+   0,
+   "aten::_cudnn_attention_forward"
+  ],
+  [
+   0,
+   931,
+   0,
+   "cudnn_generated_fort_native_sdpa_sm120_flash_fprop_f16_knob_1_64x64x128_4x1x1_cga1x1x1_kernel0_0"
+  ],
+  [
+   0,
+   680,
+   0,
+   "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_gelu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16"
+  ],
+  [
+   89,
+   680,
+   18,
+   "aten::_addmm_activation"
+  ],
+  [
+   0,
+   576,
+   0,
+   "Memcpy DtoH (Device -> Pageable)"
+  ],
+  [
+   0,
+   143,
+   0,
+   "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_128x256_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16"
+  ],
+  [
+   235,
+   16,
+   0,
+   "Torch-Compiled Region: 19/3"
+  ],
+  [
+   0,
+   16,
+   0,
+   "void QuantInt8Kernel<128u, 32u, 1u, false, false, __nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, signed char*, float*, f"
+  ]
+ ],
+ "git": {
+  "commit": "20a02801f351bcc98816cb3ddc7e552aac5f01be",
+  "dirty": true
+ }
+}

@@ -61,15 +61,14 @@ class Engine:
                 self.prewarm(sz)
 
     def prewarm(self, size: tuple[int, int] = (1024, 1024)) -> list[str]:
-        """Run one request per distinct tokenized prompt length of the 96-pose grammar."""
-        tok = self.pipe.tokenizer
-        by_len: dict[int, str] = {}
-        for pose in all_poses():
-            p = pose_prompt(*pose)
-            by_len.setdefault(len(tok(p).input_ids), p)
+        """Run one request per distinct *encoded* text length of the 96-pose grammar. The length that matters is the
+        text encoder's output (prompt inside the chat template, with the condition image): BPE merges at the
+        template boundary make it differ from the raw prompt's token count."""
         # A textured synthetic subject (a flat image never triggers step-cache hits, so the cached-step code path
         # would compile on the first real request).
         import numpy as np
+        import torch
+        from diffusers.pipelines.qwenimage.pipeline_qwenimage_edit_plus import CONDITION_IMAGE_SIZE, calculate_dimensions
         rng = np.random.default_rng(0)
         h, w = size[1], size[0]
         yy, xx = np.mgrid[0:h, 0:w] / max(h, w)
@@ -77,11 +76,38 @@ class Engine:
         blob = np.exp(-(((xx - 0.5) ** 2 + (yy - 0.5) ** 2) / 0.05))[..., None]
         arr = (0.5 + 0.25 * base * blob + 0.05 * rng.standard_normal((h, w, 3))) * 255
         img = Image.fromarray(np.clip(arr, 0, 255).astype("uint8"))
+        cw, ch = calculate_dimensions(CONDITION_IMAGE_SIZE, w / h)
+        cond = self.pipe.image_processor.resize(img, ch, cw)
+        by_len: dict[int, str] = {}
+        with torch.no_grad():
+            for pose in all_poses():
+                p = pose_prompt(*pose)
+                emb, _ = self.pipe.encode_prompt(image=[cond], prompt=p, device="cuda")
+                by_len.setdefault(int(emb.shape[1]), p)
+        self.warm_lengths = sorted(by_len)
         t0 = time.perf_counter()
         for p in by_len.values():
             ref.generate(self.pipe, self.preset, img, p, seed=0)
-        for k, p in enumerate(list(by_len.values())[:3]):     # a few more seeds: exercise cached-step paths
-            ref.generate(self.pipe, self.preset, img, p, seed=k + 1)
+        # Self-validating warm-up: torch.compile's guards on the per-step precision flag do not always produce every
+        # (text length x precision) variant on the first pass, so re-run each length until none is slow.
+        prompts = list(by_len.values())
+        self.warm_rounds = []
+        for rnd in range(4):
+            times = {}
+            for k, p in enumerate(prompts):
+                torch.cuda.synchronize()
+                t = time.perf_counter()
+                ref.generate(self.pipe, self.preset, img, p, seed=rnd * 100 + k + 1)
+                torch.cuda.synchronize()
+                times[p] = time.perf_counter() - t
+            best = min(times.values())
+            slow = [p for p, v in times.items() if v > 1.25 * best]
+            self.warm_rounds.append({"best_s": round(best, 3), "max_s": round(max(times.values()), 3),
+                                     "slow": len(slow)})
+            if rnd >= 1 and not slow:          # at least two full rounds: round 1 can be uniformly slow
+                break
+            if rnd >= 1:
+                prompts = slow + [prompts[0]]
         self.warm_s += time.perf_counter() - t0
         import gc                                   # keep compiled-graph objects out of future GC passes
         gc.collect()

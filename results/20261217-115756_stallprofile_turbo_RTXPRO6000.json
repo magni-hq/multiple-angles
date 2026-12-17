@@ -1,0 +1,280 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T16:57:54.383885Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "times": [
+  1.599,
+  1.599,
+  2.296,
+  1.594,
+  1.592,
+  1.608,
+  1.608,
+  1.597
+ ],
+ "slow_pose": [
+  90,
+  0,
+  1.0
+ ],
+ "top_cpu_us_diff": [
+  [
+   155195,
+   0,
+   2,
+   "async_compile.wait (dynamo_timed)"
+  ],
+  [
+   104441,
+   0,
+   2,
+   "bytecode_tracing (dynamo_timed)"
+  ],
+  [
+   92839,
+   0,
+   1926,
+   "PythonDispatchMode"
+  ],
+  [
+   49387,
+   0,
+   2,
+   "Scheduler.codegen (dynamo_timed)"
+  ],
+  [
+   43683,
+   0,
+   2,
+   "GraphLowering.run (dynamo_timed)"
+  ],
+  [
+   30197,
+   0,
+   2,
+   "create_aot_dispatcher_function (dynamo_timed)"
+  ],
+  [
+   27034,
+   0,
+   2,
+   "fx_codegen_and_compile (dynamo_timed)"
+  ],
+  [
+   21208,
+   0,
+   2,
+   "build_guards (dynamo_timed)"
+  ],
+  [
+   20679,
+   0,
+   2,
+   "OutputGraph.call_user_compiler (dynamo_timed)"
+  ],
+  [
+   17302,
+   0,
+   2,
+   "Scheduler.__init__ (dynamo_timed)"
+  ],
+  [
+   16345,
+   0,
+   8,
+   "cudaDeviceSynchronize"
+  ],
+  [
+   16011,
+   0,
+   180,
+   "## Call CompiledFxGraph fbl4a3lgdo3j2nyn7hvox6s32lqm3tmimzc5r72tovy4twhpce2d ##"
+  ],
+  [
+   15014,
+   0,
+   240,
+   "## Call CompiledFxGraph fbsm6dnd4wyf4n2nzvnkt24sw5u6py5erh4hyk5g7muo5vvgxnq5 ##"
+  ],
+  [
+   12872,
+   0,
+   2,
+   "compile_attempt_0 (dynamo_timed)"
+  ],
+  [
+   10467,
+   0,
+   180,
+   "## Call CompiledFxGraph fl3ae6mg5uvdeb34fhpjs4yp33idvhd5cq272jqy43zpfzuvw5m2 ##"
+  ],
+  [
+   10259,
+   0,
+   2,
+   "pass.joint_graph_passes.pass_pattern_0 (dynamo_timed)"
+  ],
+  [
+   9957,
+   0,
+   240,
+   "Torch-Compiled Region: 9/7"
+  ],
+  [
+   8543,
+   0,
+   2,
+   "Scheduler.fused_nodes (dynamo_timed)"
+  ],
+  [
+   7315,
+   0,
+   180,
+   "## Call CompiledFxGraph fqbvqdifrb74e65qylvhwqrt6yyhvovsmwvboabslqp3ispojzyr ##"
+  ],
+  [
+   6979,
+   0,
+   180,
+   "Torch-Compiled Region: 11/3"
+  ],
+  [
+   6539,
+   0,
+   1,
+   "CachingAutotuner.benchmark_all_configs (dynamo_timed)"
+  ],
+  [
+   5687,
+   0,
+   2,
+   "PythonWrapperCodegen.generate (dynamo_timed)"
+  ],
+  [
+   5084,
+   0,
+   2,
+   "insert_deferred_runtime_asserts (dynamo_timed)"
+  ],
+  [
+   4930,
+   0,
+   2,
+   "aot_collect_metadata (dynamo_timed)"
+  ],
+  [
+   4909,
+   0,
+   60,
+   "## Call CompiledFxGraph flioor5xad5tmdq5v2uwmuzs6emq7t3x6swfxlvhoouu4ha242u2 ##"
+  ]
+ ],
+ "top_gpu_us_diff": [
+  [
+   774,
+   34175,
+   890,
+   "aten::zero_"
+  ],
+  [
+   0,
+   34172,
+   412,
+   "Memset (Device)"
+  ],
+  [
+   2560,
+   17078,
+   180,
+   "Torch-Compiled Region: 23/3"
+  ],
+  [
+   4217,
+   9995,
+   180,
+   "Torch-Compiled Region: 20/3"
+  ],
+  [
+   3538,
+   6781,
+   180,
+   "Torch-Compiled Region: 19/3"
+  ],
+  [
+   2279,
+   3485,
+   180,
+   "Torch-Compiled Region: 24/3"
+  ],
+  [
+   365,
+   1420,
+   246,
+   "aten::copy_"
+  ],
+  [
+   0,
+   1405,
+   212,
+   "Memcpy DtoD (Device -> Device)"
+  ],
+  [
+   0,
+   880,
+   212,
+   "triton_poi_fused__unsafe_view_add_mul_split_unsqueeze_2"
+  ],
+  [
+   -62,
+   845,
+   0,
+   "sageattention_sm89::qk_int8_sv_f8_accum_f16_fuse_v_scale_attn_inst_buf"
+  ],
+  [
+   0,
+   845,
+   0,
+   "void qk_int_sv_f8_attn_kernel<128u, 64u, 32u, 64u, 128u, (DataType)1, (QuantGranularity)2, (QuantGranularity)2, float, t"
+  ],
+  [
+   0,
+   370,
+   0,
+   "triton_red_fused_add_mul_native_layer_norm_split_unsqueeze_3"
+  ],
+  [
+   0,
+   156,
+   0,
+   "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_constant_pad_nd_div_gelu_slice_t_view_4"
+  ],
+  [
+   0,
+   49,
+   0,
+   "_joint_qkv_kernel"
+  ],
+  [
+   1956,
+   49,
+   9,
+   "angles::joint_qkv"
+  ]
+ ],
+ "git": {
+  "commit": "20a02801f351bcc98816cb3ddc7e552aac5f01be",
+  "dirty": false
+ }
+}

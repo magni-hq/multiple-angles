@@ -1,0 +1,284 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T17:21:34.077741Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "times": [
+  1.62,
+  1.628,
+  1.61,
+  1.606,
+  1.606,
+  1.608,
+  1.604,
+  1.623,
+  1.609,
+  1.606,
+  1.609,
+  1.605
+ ],
+ "slow_pose": [
+  45,
+  0,
+  1.0
+ ],
+ "top_cpu_us_diff": [
+  [
+   26306,
+   0,
+   186,
+   "Command Buffer Full"
+  ],
+  [
+   14757,
+   0,
+   180,
+   "## Call CompiledFxGraph fd5oa3il3ti5br45oqiu74c4mft2umnx4omnfmu2wa5t5zzwo7oi ##"
+  ],
+  [
+   12292,
+   0,
+   240,
+   "## Call CompiledFxGraph fjmphakdmuqlmdn4jggraqca4objewh66apczqp4km3vowisf2gf ##"
+  ],
+  [
+   8726,
+   0,
+   0,
+   "aten::transpose"
+  ],
+  [
+   8645,
+   0,
+   180,
+   "## Call CompiledFxGraph f6lh3vdocuvnq6rfp6gmmexndhg4qch4n2qrqbw4l36nzwhkufl4 ##"
+  ],
+  [
+   8338,
+   0,
+   240,
+   "Torch-Compiled Region: 9/5"
+  ],
+  [
+   7009,
+   0,
+   180,
+   "## Call CompiledFxGraph f5yj5vosaqc4dwswghwxm44oml5n6pxnfaar54tc6rv34r4hjfv3 ##"
+  ],
+  [
+   4901,
+   0,
+   180,
+   "Torch-Compiled Region: 11/2"
+  ],
+  [
+   4077,
+   0,
+   180,
+   "## Call CompiledFxGraph fcobm5jciixk2d2ogp7d3sbdwtnk63kvzd4cscxgm3azcaqdhek7 ##"
+  ],
+  [
+   3757,
+   10019,
+   180,
+   "Torch-Compiled Region: 20/2"
+  ],
+  [
+   3756,
+   0,
+   60,
+   "## Call CompiledFxGraph fytswearawyl5zh5kc3mitrgvync6ztbhduwfkqxe5aqwrrvymgc ##"
+  ],
+  [
+   3527,
+   0,
+   180,
+   "Torch-Compiled Region: 18/2"
+  ],
+  [
+   3170,
+   6726,
+   180,
+   "Torch-Compiled Region: 19/2"
+  ],
+  [
+   2865,
+   0,
+   180,
+   "Torch-Compiled Region: 22/2"
+  ],
+  [
+   2816,
+   0,
+   60,
+   "## Call CompiledFxGraph fiivihfqneh4y5vetuq7h6jhx5ni5kotgjt4uqkiiisepgmpwk5x ##"
+  ],
+  [
+   2777,
+   0,
+   180,
+   "Torch-Compiled Region: 28/2"
+  ],
+  [
+   2578,
+   0,
+   180,
+   "Torch-Compiled Region: 26/2"
+  ],
+  [
+   2562,
+   0,
+   180,
+   "Torch-Compiled Region: 27/2"
+  ],
+  [
+   2483,
+   17040,
+   180,
+   "Torch-Compiled Region: 23/2"
+  ],
+  [
+   2031,
+   0,
+   180,
+   "## Call CompiledFxGraph fgwpfdnmn5iy5dl4md6k4gorraqxdtdxpu5r4rjkbnxglml7eumf ##"
+  ],
+  [
+   2028,
+   3486,
+   180,
+   "Torch-Compiled Region: 24/2"
+  ],
+  [
+   1859,
+   0,
+   180,
+   "Torch-Compiled Region: 17/2"
+  ],
+  [
+   1572,
+   7,
+   0,
+   "aten::copy_"
+  ],
+  [
+   1567,
+   0,
+   180,
+   "## Call CompiledFxGraph foxoq36opcqd5ao5m2dmfk3dcwnavidqzztqmzyruth5gxcb63ag ##"
+  ],
+  [
+   1335,
+   0,
+   60,
+   "Torch-Compiled Region: 28/6"
+  ]
+ ],
+ "top_gpu_us_diff": [
+  [
+   2483,
+   17040,
+   180,
+   "Torch-Compiled Region: 23/2"
+  ],
+  [
+   3757,
+   10019,
+   180,
+   "Torch-Compiled Region: 20/2"
+  ],
+  [
+   3170,
+   6726,
+   180,
+   "Torch-Compiled Region: 19/2"
+  ],
+  [
+   2028,
+   3486,
+   180,
+   "Torch-Compiled Region: 24/2"
+  ],
+  [
+   0,
+   1627,
+   0,
+   "triton_red_fused__scaled_mm__to_copy__unsafe_view_abs_amax_clamp_clone_div_slice_t_transpose_view_0"
+  ],
+  [
+   0,
+   337,
+   0,
+   "triton_red_fused_add_mul_native_layer_norm_split_unsqueeze_3"
+  ],
+  [
+   0,
+   33,
+   0,
+   "triton_red_fused_add_eq_mul_native_layer_norm_slice_split_unsqueeze_where_0"
+  ],
+  [
+   0,
+   31,
+   0,
+   "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_bf16_s16816fprop_optimized_bf16_128x128_32x3_nhwc_align8>(cutlass_tensor"
+  ],
+  [
+   0,
+   29,
+   0,
+   "triton_red_fused_add_mul_native_layer_norm_1"
+  ],
+  [
+   0,
+   25,
+   0,
+   "_ZN7cutlass13device_kernelIN2at4cuda6detail34enable_3x_kernel_for_sm10_or_laterINS_4gemm6kernel13GemmUniversalIN4cute5tu"
+  ],
+  [
+   0,
+   24,
+   0,
+   "triton_red_fused_mean_0"
+  ],
+  [
+   0,
+   23,
+   0,
+   "nvjet_sm120_tst_mma_128x144x64_2_32x72x64_tmaAB_alignCD4_splitK_TNNN"
+  ],
+  [
+   0,
+   22,
+   0,
+   "triton_poi_fused_add_mul_slice_split_unsqueeze_view_6"
+  ],
+  [
+   0,
+   16,
+   0,
+   "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_div_gelu_t_view_3"
+  ],
+  [
+   0,
+   14,
+   0,
+   "triton_red_fused__scaled_mm__to_copy_abs_amax_clamp_constant_pad_nd_div_gelu_slice_t_view_4"
+  ]
+ ],
+ "git": {
+  "commit": "20a02801f351bcc98816cb3ddc7e552aac5f01be",
+  "dirty": true
+ }
+}

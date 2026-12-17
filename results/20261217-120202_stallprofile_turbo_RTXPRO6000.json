@@ -1,0 +1,276 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T17:02:00.586445Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "times": [
+  1.616,
+  1.612,
+  2.34,
+  1.612
+ ],
+ "slow_pose": [
+  90,
+  0,
+  1.0
+ ],
+ "top_cpu_us_diff": [
+  [
+   157815,
+   0,
+   2,
+   "async_compile.wait (dynamo_timed)"
+  ],
+  [
+   115564,
+   0,
+   2,
+   "bytecode_tracing (dynamo_timed)"
+  ],
+  [
+   97229,
+   0,
+   1926,
+   "PythonDispatchMode"
+  ],
+  [
+   45682,
+   0,
+   2,
+   "Scheduler.codegen (dynamo_timed)"
+  ],
+  [
+   43585,
+   0,
+   2,
+   "GraphLowering.run (dynamo_timed)"
+  ],
+  [
+   33307,
+   0,
+   2,
+   "create_aot_dispatcher_function (dynamo_timed)"
+  ],
+  [
+   27303,
+   0,
+   2,
+   "fx_codegen_and_compile (dynamo_timed)"
+  ],
+  [
+   25387,
+   0,
+   2,
+   "build_guards (dynamo_timed)"
+  ],
+  [
+   23447,
+   0,
+   2,
+   "OutputGraph.call_user_compiler (dynamo_timed)"
+  ],
+  [
+   18718,
+   0,
+   180,
+   "## Call CompiledFxGraph fbl4a3lgdo3j2nyn7hvox6s32lqm3tmimzc5r72tovy4twhpce2d ##"
+  ],
+  [
+   17767,
+   0,
+   240,
+   "## Call CompiledFxGraph fbsm6dnd4wyf4n2nzvnkt24sw5u6py5erh4hyk5g7muo5vvgxnq5 ##"
+  ],
+  [
+   16972,
+   0,
+   2,
+   "Scheduler.__init__ (dynamo_timed)"
+  ],
+  [
+   14676,
+   0,
+   8,
+   "cudaDeviceSynchronize"
+  ],
+  [
+   14342,
+   0,
+   2,
+   "compile_attempt_0 (dynamo_timed)"
+  ],
+  [
+   13063,
+   0,
+   240,
+   "Torch-Compiled Region: 9/7"
+  ],
+  [
+   11556,
+   0,
+   180,
+   "## Call CompiledFxGraph fl3ae6mg5uvdeb34fhpjs4yp33idvhd5cq272jqy43zpfzuvw5m2 ##"
+  ],
+  [
+   10294,
+   0,
+   2,
+   "pass.joint_graph_passes.pass_pattern_0 (dynamo_timed)"
+  ],
+  [
+   9853,
+   6772,
+   180,
+   "Torch-Compiled Region: 19/3"
+  ],
+  [
+   8360,
+   0,
+   180,
+   "## Call CompiledFxGraph fqbvqdifrb74e65qylvhwqrt6yyhvovsmwvboabslqp3ispojzyr ##"
+  ],
+  [
+   8314,
+   0,
+   2,
+   "Scheduler.fused_nodes (dynamo_timed)"
+  ],
+  [
+   7980,
+   0,
+   0,
+   "TorchDynamo Cache Lookup"
+  ],
+  [
+   7045,
+   0,
+   180,
+   "Torch-Compiled Region: 11/3"
+  ],
+  [
+   6832,
+   0,
+   1,
+   "CachingAutotuner.benchmark_all_configs (dynamo_timed)"
+  ],
+  [
+   6696,
+   0,
+   2,
+   "insert_deferred_runtime_asserts (dynamo_timed)"
+  ],
+  [
+   5994,
+   0,
+   60,
+   "## Call CompiledFxGraph flioor5xad5tmdq5v2uwmuzs6emq7t3x6swfxlvhoouu4ha242u2 ##"
+  ]
+ ],
+ "top_gpu_us_diff": [
+  [
+   898,
+   34219,
+   890,
+   "aten::zero_"
+  ],
+  [
+   0,
+   34218,
+   412,
+   "Memset (Device)"
+  ],
+  [
+   3022,
+   17005,
+   180,
+   "Torch-Compiled Region: 23/3"
+  ],
+  [
+   4811,
+   10037,
+   180,
+   "Torch-Compiled Region: 20/3"
+  ],
+  [
+   9853,
+   6772,
+   180,
+   "Torch-Compiled Region: 19/3"
+  ],
+  [
+   2561,
+   3582,
+   180,
+   "Torch-Compiled Region: 24/3"
+  ],
+  [
+   0,
+   1277,
+   212,
+   "Memcpy DtoD (Device -> Device)"
+  ],
+  [
+   625,
+   1199,
+   246,
+   "aten::copy_"
+  ],
+  [
+   0,
+   896,
+   212,
+   "triton_poi_fused__unsafe_view_add_mul_split_unsqueeze_2"
+  ],
+  [
+   1239,
+   776,
+   0,
+   "sageattention_sm89::qk_int8_sv_f8_accum_f16_fuse_v_scale_attn_inst_buf"
+  ],
+  [
+   0,
+   776,
+   0,
+   "void qk_int_sv_f8_attn_kernel<128u, 64u, 32u, 64u, 128u, (DataType)1, (QuantGranularity)2, (QuantGranularity)2, float, t"
+  ],
+  [
+   0,
+   90,
+   0,
+   "triton_red_fused__scaled_mm__to_copy_abs_add_amax_clamp_div_eq_mul_native_layer_norm_slice_split_t_unsqueeze_view_where_"
+  ],
+  [
+   0,
+   69,
+   0,
+   "void QuantInt8Kernel<128u, 32u, 1u, false, false, __nv_bfloat16>(__nv_bfloat16*, __nv_bfloat16*, signed char*, float*, f"
+  ],
+  [
+   0,
+   52,
+   0,
+   "triton_red_fused__scaled_mm__to_copy__unsafe_view_abs_amax_clamp_clone_div_slice_t_transpose_view_0"
+  ],
+  [
+   0,
+   49,
+   0,
+   "_joint_qkv_kernel"
+  ]
+ ],
+ "git": {
+  "commit": "20a02801f351bcc98816cb3ddc7e552aac5f01be",
+  "dirty": false
+ }
+}

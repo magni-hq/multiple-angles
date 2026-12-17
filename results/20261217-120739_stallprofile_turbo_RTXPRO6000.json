@@ -1,0 +1,284 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T17:07:37.600146Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "times": [
+  1.616,
+  1.618,
+  2.348,
+  1.62,
+  1.615,
+  1.616,
+  1.624,
+  1.654,
+  1.619,
+  1.636,
+  1.622,
+  1.618
+ ],
+ "slow_pose": [
+  90,
+  0,
+  1.0
+ ],
+ "top_cpu_us_diff": [
+  [
+   156825,
+   0,
+   2,
+   "async_compile.wait (dynamo_timed)"
+  ],
+  [
+   125713,
+   0,
+   2,
+   "bytecode_tracing (dynamo_timed)"
+  ],
+  [
+   95529,
+   0,
+   1926,
+   "PythonDispatchMode"
+  ],
+  [
+   48225,
+   0,
+   2,
+   "Scheduler.codegen (dynamo_timed)"
+  ],
+  [
+   42665,
+   0,
+   2,
+   "GraphLowering.run (dynamo_timed)"
+  ],
+  [
+   42063,
+   0,
+   168,
+   "Command Buffer Full"
+  ],
+  [
+   29386,
+   0,
+   2,
+   "create_aot_dispatcher_function (dynamo_timed)"
+  ],
+  [
+   26867,
+   0,
+   2,
+   "fx_codegen_and_compile (dynamo_timed)"
+  ],
+  [
+   24162,
+   0,
+   2,
+   "OutputGraph.call_user_compiler (dynamo_timed)"
+  ],
+  [
+   23349,
+   0,
+   2,
+   "build_guards (dynamo_timed)"
+  ],
+  [
+   16492,
+   0,
+   2,
+   "Scheduler.__init__ (dynamo_timed)"
+  ],
+  [
+   14835,
+   0,
+   2,
+   "compile_attempt_0 (dynamo_timed)"
+  ],
+  [
+   14607,
+   0,
+   8,
+   "cudaDeviceSynchronize"
+  ],
+  [
+   9453,
+   0,
+   2,
+   "pass.joint_graph_passes.pass_pattern_0 (dynamo_timed)"
+  ],
+  [
+   8236,
+   0,
+   2,
+   "Scheduler.fused_nodes (dynamo_timed)"
+  ],
+  [
+   7007,
+   0,
+   2,
+   "insert_deferred_runtime_asserts (dynamo_timed)"
+  ],
+  [
+   6877,
+   0,
+   1,
+   "CachingAutotuner.benchmark_all_configs (dynamo_timed)"
+  ],
+  [
+   5539,
+   0,
+   2,
+   "PythonWrapperCodegen.generate (dynamo_timed)"
+  ],
+  [
+   5125,
+   0,
+   2,
+   "aot_collect_metadata (dynamo_timed)"
+  ],
+  [
+   4345,
+   0,
+   2,
+   "_recursive_pre_grad_passes (dynamo_timed)"
+  ],
+  [
+   4133,
+   0,
+   2,
+   "PyCodeCache.load_by_key_path (dynamo_timed)"
+  ],
+  [
+   3666,
+   0,
+   2,
+   "_recursive_post_grad_passes (dynamo_timed)"
+  ],
+  [
+   3547,
+   0,
+   2,
+   "additional_fake_tensor_prop (dynamo_timed)"
+  ],
+  [
+   2967,
+   0,
+   2,
+   "gc (dynamo_timed)"
+  ],
+  [
+   2883,
+   0,
+   2,
+   "pass.joint_graph_passes.constant_fold_uniform_value (dynamo_timed)"
+  ]
+ ],
+ "top_gpu_us_diff": [
+  [
+   820,
+   34249,
+   890,
+   "aten::zero_"
+  ],
+  [
+   0,
+   34242,
+   412,
+   "Memset (Device)"
+  ],
+  [
+   0,
+   1194,
+   212,
+   "Memcpy DtoD (Device -> Device)"
+  ],
+  [
+   -715,
+   1156,
+   246,
+   "aten::copy_"
+  ],
+  [
+   0,
+   955,
+   212,
+   "triton_poi_fused__unsafe_view_add_mul_split_unsqueeze_2"
+  ],
+  [
+   -1315,
+   806,
+   48,
+   "aten::addmm"
+  ],
+  [
+   100,
+   737,
+   0,
+   "aten::_cudnn_attention_forward"
+  ],
+  [
+   0,
+   737,
+   0,
+   "cudnn_generated_fort_native_sdpa_sm120_flash_fprop_f16_knob_1_64x64x128_4x1x1_cga1x1x1_kernel0_0"
+  ],
+  [
+   0,
+   736,
+   0,
+   "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16"
+  ],
+  [
+   0,
+   359,
+   0,
+   "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_gelu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16"
+  ],
+  [
+   588,
+   359,
+   18,
+   "aten::_addmm_activation"
+  ],
+  [
+   -230,
+   279,
+   0,
+   "aten::cudnn_convolution"
+  ],
+  [
+   0,
+   147,
+   0,
+   "fmha_cutlassF_bf16_aligned_32x128_gmem_sm80(PyTorchMemEffAttention::AttentionKernel<cutlass::bfloat16_t, cutlass::arch::"
+  ],
+  [
+   -29,
+   146,
+   0,
+   "aten::_efficient_attention_forward"
+  ],
+  [
+   0,
+   121,
+   0,
+   "void cutlass__5x_cudnn::Kernel<cutlass_tensorop_bf16_s16816fprop_optimized_bf16_128x128_32x3_nhwc_align8>(cutlass_tensor"
+  ]
+ ],
+ "git": {
+  "commit": "20a02801f351bcc98816cb3ddc7e552aac5f01be",
+  "dirty": true
+ }
+}

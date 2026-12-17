@@ -1,0 +1,276 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T17:11:47.806619Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "times": [
+  1.598,
+  1.598,
+  2.232,
+  1.595
+ ],
+ "slow_pose": [
+  90,
+  0,
+  1.0
+ ],
+ "top_cpu_us_diff": [
+  [
+   136963,
+   0,
+   2,
+   "async_compile.wait (dynamo_timed)"
+  ],
+  [
+   95885,
+   0,
+   2,
+   "bytecode_tracing (dynamo_timed)"
+  ],
+  [
+   82978,
+   0,
+   1926,
+   "PythonDispatchMode"
+  ],
+  [
+   41599,
+   0,
+   2,
+   "Scheduler.codegen (dynamo_timed)"
+  ],
+  [
+   39377,
+   0,
+   2,
+   "GraphLowering.run (dynamo_timed)"
+  ],
+  [
+   25056,
+   0,
+   2,
+   "OutputGraph.call_user_compiler (dynamo_timed)"
+  ],
+  [
+   24836,
+   0,
+   2,
+   "fx_codegen_and_compile (dynamo_timed)"
+  ],
+  [
+   24454,
+   0,
+   2,
+   "create_aot_dispatcher_function (dynamo_timed)"
+  ],
+  [
+   20913,
+   0,
+   2,
+   "build_guards (dynamo_timed)"
+  ],
+  [
+   17235,
+   0,
+   180,
+   "## Call CompiledFxGraph fbl4a3lgdo3j2nyn7hvox6s32lqm3tmimzc5r72tovy4twhpce2d ##"
+  ],
+  [
+   16782,
+   0,
+   8,
+   "cudaDeviceSynchronize"
+  ],
+  [
+   15434,
+   0,
+   2,
+   "Scheduler.__init__ (dynamo_timed)"
+  ],
+  [
+   15379,
+   0,
+   240,
+   "## Call CompiledFxGraph fbsm6dnd4wyf4n2nzvnkt24sw5u6py5erh4hyk5g7muo5vvgxnq5 ##"
+  ],
+  [
+   12611,
+   0,
+   2,
+   "compile_attempt_0 (dynamo_timed)"
+  ],
+  [
+   11549,
+   0,
+   240,
+   "Torch-Compiled Region: 9/7"
+  ],
+  [
+   10089,
+   0,
+   180,
+   "## Call CompiledFxGraph fl3ae6mg5uvdeb34fhpjs4yp33idvhd5cq272jqy43zpfzuvw5m2 ##"
+  ],
+  [
+   9523,
+   0,
+   0,
+   "TorchDynamo Cache Lookup"
+  ],
+  [
+   8897,
+   0,
+   2,
+   "pass.joint_graph_passes.pass_pattern_0 (dynamo_timed)"
+  ],
+  [
+   7783,
+   0,
+   2,
+   "Scheduler.fused_nodes (dynamo_timed)"
+  ],
+  [
+   7219,
+   0,
+   180,
+   "## Call CompiledFxGraph fqbvqdifrb74e65qylvhwqrt6yyhvovsmwvboabslqp3ispojzyr ##"
+  ],
+  [
+   6282,
+   0,
+   1,
+   "CachingAutotuner.benchmark_all_configs (dynamo_timed)"
+  ],
+  [
+   5886,
+   0,
+   180,
+   "Torch-Compiled Region: 11/3"
+  ],
+  [
+   5678,
+   26,
+   9,
+   "angles::joint_qkv"
+  ],
+  [
+   5169,
+   0,
+   60,
+   "## Call CompiledFxGraph flioor5xad5tmdq5v2uwmuzs6emq7t3x6swfxlvhoouu4ha242u2 ##"
+  ],
+  [
+   4990,
+   0,
+   2,
+   "PythonWrapperCodegen.generate (dynamo_timed)"
+  ]
+ ],
+ "top_gpu_us_diff": [
+  [
+   0,
+   33996,
+   412,
+   "Memset (Device)"
+  ],
+  [
+   737,
+   33976,
+   890,
+   "aten::zero_"
+  ],
+  [
+   2416,
+   17073,
+   180,
+   "Torch-Compiled Region: 23/3"
+  ],
+  [
+   3794,
+   10010,
+   180,
+   "Torch-Compiled Region: 20/3"
+  ],
+  [
+   3176,
+   6730,
+   180,
+   "Torch-Compiled Region: 19/3"
+  ],
+  [
+   2138,
+   3489,
+   180,
+   "Torch-Compiled Region: 24/3"
+  ],
+  [
+   0,
+   1657,
+   0,
+   "triton_red_fused__scaled_mm__to_copy__unsafe_view_abs_amax_clamp_clone_div_slice_t_transpose_view_0"
+  ],
+  [
+   0,
+   1547,
+   212,
+   "Memcpy DtoD (Device -> Device)"
+  ],
+  [
+   1030,
+   1528,
+   246,
+   "aten::copy_"
+  ],
+  [
+   1637,
+   906,
+   0,
+   "sageattention_sm89::qk_int8_sv_f8_accum_f16_fuse_v_scale_attn_inst_buf"
+  ],
+  [
+   0,
+   906,
+   0,
+   "void qk_int_sv_f8_attn_kernel<128u, 64u, 32u, 64u, 128u, (DataType)1, (QuantGranularity)2, (QuantGranularity)2, float, t"
+  ],
+  [
+   0,
+   906,
+   212,
+   "triton_poi_fused__unsafe_view_add_mul_split_unsqueeze_2"
+  ],
+  [
+   39,
+   431,
+   0,
+   "aten::cudnn_convolution"
+  ],
+  [
+   2,
+   368,
+   0,
+   "aten::mm"
+  ],
+  [
+   2395,
+   356,
+   48,
+   "aten::addmm"
+  ]
+ ],
+ "git": {
+  "commit": "20a02801f351bcc98816cb3ddc7e552aac5f01be",
+  "dirty": true
+ }
+}
