@@ -25,7 +25,7 @@ FAL = [
     ("SGLang + cache-dit", 11.98, 0.107, 86.1, False),
     ("exact", 27.70, 0.036, 97.2, True),
     ("quality", 15.20, 0.047, 95.8, True),
-    ("balanced", 13.64, 0.058, 93.1, True),
+    ("balanced", 13.58, 0.049, 95.8, True),
     ("fast", 10.46, 0.064, 95.8, True),
 ]
 L4 = [
