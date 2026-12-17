@@ -60,7 +60,8 @@ def make_inputs() -> list[str]:
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
-def bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "") -> dict:
+def bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "", engine: str = "ref",
+          fast_cfg: str = "") -> dict:
     sys.path.insert(0, "/root/repo")
     import os
     import time
@@ -72,19 +73,34 @@ def bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "
     from engine import ref
     from engine.prompts import BENCH_POSES, pose_prompt
     p = ref.PRESETS[preset]
-    out = {"env": remote_env(), "preset": preset}
+    out = {"env": remote_env(), "preset": preset, "engine": engine}
     t0 = time.perf_counter()
-    pipe = ref.load(p)
+    if engine == "fast":
+        from dataclasses import asdict, fields
+
+        from engine import fast
+        kw = {}
+        for kv in filter(None, fast_cfg.split(",")):
+            a, b = kv.split("=")
+            typ = {f.name: f.type for f in fields(fast.FastCfg)}[a]
+            kw[a] = (b not in ("0", "false", "")) if typ in (bool, "bool") else b
+        cfg = fast.FastCfg(**kw)
+        out["fast_cfg"] = asdict(cfg)
+        pipe = fast.load(p, cfg)
+    else:
+        pipe = ref.load(p)
     out["load_s"] = round(time.perf_counter() - t0, 1)
     out["peak_mem_gb_after_load"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
     timer = ref.StageTimer(pipe)
-    odir = f"{DATA}/out/{preset}{('_' + tag) if tag else ''}"
+    odir = f"{DATA}/out/{'' if engine == 'ref' else engine + '_'}{preset}{('_' + tag) if tag else ''}"
     os.makedirs(odir, exist_ok=True)
     subj = [s for s, _ in SUBJECTS[:n_inputs]]
     imgs = {s: Image.open(f"{DATA}/inputs/{s}.png").convert("RGB") for s in subj}
     # Warm-up (not timed): first call pays cuBLAS heuristics / allocator growth.
-    _, w = ref.timed_generate(pipe, timer, p, imgs[subj[0]], pose_prompt(*BENCH_POSES[0]), seed=0)
-    out["warmup"] = w
+    out["warmup"] = []
+    for _ in range(2 if engine == "fast" else 1):   # compile needs a second call to settle
+        _, w = ref.timed_generate(pipe, timer, p, imgs[subj[0]], pose_prompt(*BENCH_POSES[0]), seed=0)
+        out["warmup"].append(w["wall_s"])
     runs = []
     for s in subj:
         for k, pose in enumerate(BENCH_POSES[:n_poses]):
@@ -103,12 +119,23 @@ def bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "
     return out
 
 
+@app.function(image=image, gpu="L40S", volumes=VOLUMES, timeout=1800)
+def quality(ref_dir: str, cand_dir: str) -> dict:
+    sys.path.insert(0, "/root/repo")
+    from bench.quality import compare
+    return compare(ref_dir, cand_dir)
+
+
 @app.local_entrypoint()
-def main(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = ""):
+def main(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = "", engine: str = "ref",
+         fast_cfg: str = "", ref_dir: str = ""):
     with Timer() as t:
-        r = bench.remote(preset, n_inputs, n_poses, tag)
+        r = bench.remote(preset, n_inputs, n_poses, tag, engine, fast_cfg)
+        if ref_dir:
+            r["quality"] = quality.remote(f"{DATA}/out/{ref_dir}", r["out_dir"])
+            print("quality:", r["quality"]["summary"])
     r["git"] = git_state()
-    name = f"ref_{preset}_RTXPRO6000" + (f"_{tag}" if tag else "")
+    name = f"{engine}_{preset}_RTXPRO6000" + (f"_{tag}" if tag else "")
     print("median wall s:", r["median_wall_s"], "->", write_result(name, r))
 
 

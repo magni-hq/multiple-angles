@@ -1,0 +1,108 @@
+"""Fast path v1 on top of the diffusers pipeline (same scheduler, steps, CFG and RNG as engine/ref.py).
+
+Levers (each switchable, so every one is A/B'd against the reference):
+  * nomask : drop the all-true text mask so SDPA can use a flash-class kernel (diffusers always passes a mask,
+             which pins attention to the memory-efficient kernel: 8.4 ms vs 2.6 ms per block at 8.4k tokens).
+  * attn   : attention backend for diffusers' dispatcher ("_native_cudnn", "_native_flash", "native").
+  * fp8    : transformer-block linears as FP8 e4m3, per-output-channel weight scales, per-token dynamic
+             activation scales, torch._scaled_mm rowwise (LoRA fused into BF16 weights before quantizing).
+  * compile: torch.compile of each transformer block (fuses the activation quant into its producers).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import torch
+import torch.nn as nn
+
+from engine import ref
+
+FP8 = torch.float8_e4m3fn
+FP8_MAX = torch.finfo(FP8).max
+
+
+@dataclass(frozen=True)
+class FastCfg:
+    nomask: bool = True
+    attn: str = "_native_cudnn"
+    fp8: bool = True
+    compile: bool = True
+
+
+class FP8Linear(nn.Module):
+    """y = x @ W^T + b with W in e4m3 (per-out-channel scale) and x quantized per token on the fly."""
+
+    def __init__(self, lin: nn.Linear):
+        super().__init__()
+        w = lin.weight.detach().float()
+        ws = (w.abs().amax(dim=1, keepdim=True) / FP8_MAX).clamp(min=1e-12)       # [N,1]
+        self.register_buffer("w8", (w / ws).to(FP8).contiguous())                 # [N,K] row-major; .t() is col-major
+        self.register_buffer("ws", ws.t().contiguous())                            # [1,N]
+        self.bias = None if lin.bias is None else nn.Parameter(lin.bias.detach().to(torch.bfloat16), requires_grad=False)
+        self.in_features, self.out_features = lin.in_features, lin.out_features
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        shp = x.shape
+        x2 = x.reshape(-1, shp[-1])
+        m = x2.shape[0]
+        pad = (-m) % 16                      # _scaled_mm wants 16-aligned dims (text stream has odd lengths)
+        if pad:
+            x2 = torch.nn.functional.pad(x2, (0, 0, 0, pad))
+        xs = (x2.abs().amax(dim=1, keepdim=True).float() / FP8_MAX).clamp(min=1e-12)  # [M,1]
+        x8 = (x2.float() / xs).to(FP8)
+        y = torch._scaled_mm(x8, self.w8.t(), scale_a=xs, scale_b=self.ws, bias=self.bias,
+                             out_dtype=torch.bfloat16)
+        if pad:
+            y = y[:m]
+        return y.reshape(*shp[:-1], self.out_features)
+
+
+BLOCK_LINEARS = ("attn.to_q", "attn.to_k", "attn.to_v", "attn.to_out.0", "attn.add_q_proj", "attn.add_k_proj",
+                 "attn.add_v_proj", "attn.to_add_out", "img_mlp.net.0.proj", "img_mlp.net.2",
+                 "txt_mlp.net.0.proj", "txt_mlp.net.2")
+
+
+def _swap(block: nn.Module, path: str):
+    parent_path, _, leaf = path.rpartition(".")
+    parent = block.get_submodule(parent_path)
+    old = getattr(parent, leaf) if not leaf.isdigit() else parent[int(leaf)]
+    new = FP8Linear(old)
+    if leaf.isdigit():
+        parent[int(leaf)] = new
+    else:
+        setattr(parent, leaf, new)
+    del old
+
+
+def quantize_fp8(transformer):
+    for blk in transformer.transformer_blocks:
+        for p in BLOCK_LINEARS:
+            _swap(blk, p)
+    torch.cuda.empty_cache()
+
+
+def _patch_nomask(transformer):
+    orig = transformer.forward
+
+    def fwd(*a, **k):
+        m = k.get("encoder_hidden_states_mask")
+        if m is not None and bool(m.all()):
+            k["encoder_hidden_states_mask"] = None
+        return orig(*a, **k)
+    transformer.forward = fwd
+
+
+def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
+    pipe = ref.load(preset)
+    tr = pipe.transformer
+    if cfg.fp8:
+        quantize_fp8(tr)
+    if cfg.attn:
+        tr.set_attention_backend(cfg.attn)
+    if cfg.nomask:
+        _patch_nomask(tr)
+    if cfg.compile:
+        for i, blk in enumerate(tr.transformer_blocks):
+            tr.transformer_blocks[i] = torch.compile(blk, dynamic=False, fullgraph=False)
+    return pipe
