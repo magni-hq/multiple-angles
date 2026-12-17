@@ -1,0 +1,1339 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T12:32:00.144213Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.1+cu130",
+  "torch_cuda": "13.0",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.37.0",
+  "transformers_version": "5.19.0",
+  "triton_version": "3.8.0",
+  "sglang_version": "1.0.0",
+  "cache_dit_version": "1.5.1",
+  "flashinfer_version": "0.7.4"
+ },
+ "system": "sglang",
+ "preset": "fal",
+ "variant": "cachedit",
+ "set": "x72",
+ "raw_lora": false,
+ "lora_keys_angles": {
+  "n": 1680,
+  "sample": [
+   "transformer.transformer_blocks.0.attn.add_k_proj.lora_A.weight",
+   "transformer.transformer_blocks.0.attn.add_k_proj.lora_B.weight",
+   "transformer.transformer_blocks.0.attn.add_q_proj.lora_A.weight"
+  ]
+ },
+ "server_cmd": "sglang serve --model-type diffusion --model-path Qwen/Qwen-Image-Edit-2511 --port 30000 --host 127.0.0.1 --output-path '' --input-save-path '' --log-level info --enable-attention-backend-autotune --performance-mode speed",
+ "server_env": "SGLANG_CACHE_DIT_ENABLED=true",
+ "server_ready_s": 84.1,
+ "set_lora": {
+  "status": 200,
+  "resp": "{\"status\":\"ok\",\"message\":\"Successfully set LoRA adapter(s): angles (target: all, strength: 1.00)\"}",
+  "s": 7.9,
+  "body": {
+   "lora_nickname": [
+    "angles"
+   ],
+   "lora_path": [
+    "/tmp/angles_lora.safetensors"
+   ],
+   "strength": [
+    1.0
+   ],
+   "target": [
+    "all"
+   ]
+  }
+ },
+ "lora_applied_log": [
+  "[12-17 12:33:43] Rank 0: LoRA adapter(s) /tmp/angles_lora.safetensors applied to 720 layers (targets: all, strengths: 1.00, merge_mode=auto)"
+ ],
+ "list_loras": {
+  "loaded_adapters": [
+   {
+    "nickname": "angles",
+    "path": "/tmp/angles_lora.safetensors"
+   }
+  ],
+  "active": {
+   "transformer": [
+    {
+     "nickname": "angles",
+     "nicknames": [
+      "angles"
+     ],
+     "path": "/tmp/angles_lora.safetensors",
+     "merged": true,
+     "mode": "merged",
+     "strength": 1.0,
+     "strengths": [
+      1.0
+     ]
+    }
+   ]
+  }
+ },
+ "warmup": [
+  12.844,
+  11.893,
+  11.951
+ ],
+ "warmup_s": 128.7,
+ "server_log_highlights": [
+  "[12-17 12:32:36] No pipeline_class_name specified, using model_index.json",
+  "[12-17 12:32:37] Using pipeline from model_index.json: QwenImageEditPlusPipeline",
+  "[12-17 12:32:37] Checking for cached model in Hugging Face Hub cache for Qwen/Qwen-Image-Edit-2511...",
+  "[12-17 12:32:37] Found complete model in cache at /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "[12-17 12:32:37] Model path: /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+  "[12-17 12:32:37] Loading pipeline modules from config: {'_class_name': 'QwenImageEditPlusPipeline', '_diffusers_version': '0.36.0.dev0', 'processor': ['transformers', 'Qwen2VLProcessor'], 'scheduler': ['diffusers', 'FlowMatchEulerDiscreteScheduler'], 'text_encoder': ['transformers', 'Qwen2_5_VLForConditionalGeneration'], 'tokenizer': ['transformers', 'Qwen2Tokenizer'], 'transformer': ['diffusers',",
+  "[12-17 12:32:37] Loading required components: ['processor', 'scheduler', 'text_encoder', 'tokenizer', 'transformer', 'vae']",
+  "[12-17 12:32:37] Memory-aware component load order: ['transformer', 'text_encoder', 'vae', 'processor', 'scheduler', 'tokenizer']",
+  "Loading required modules:   0%|          | 0/6 [00:00<?, ?it/s][12-17 12:32:37] Loading transformer from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/transformer. avail mem: 93.80 GB",
+  "[12-17 12:32:37] Defaulting to Torch SDPA backend on SM12.x",
+  "[12-17 12:32:47] Attention backends for transformer: torch_sdpa",
+  "[12-17 12:32:47] Loaded transformer: QwenImageTransformer2DModel (sgl-diffusion version). model size: 38.05 GB, vram: 38.05 GB. avail GPU mem: 55.67 GB",
+  "Loading required modules:  17%|\u2588\u258b        | 1/6 [00:09<00:48,  9.66s/it][12-17 12:32:47] Loading text_encoder from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/text_encoder. avail mem: 55.67 GB",
+  "[12-17 12:32:52] Defaulting to Torch SDPA backend on SM12.x",
+  "[12-17 12:32:52] Defaulting to Torch SDPA backend on SM12.x",
+  "[12-17 12:32:55] Attention backends for text_encoder: torch_sdpa",
+  "[12-17 12:32:55] Loaded text_encoder: Qwen2_5_VLForConditionalGeneration (sgl-diffusion version). model size: 15.51 GB, vram: 15.51 GB. avail GPU mem: 40.01 GB",
+  "Loading required modules:  33%|\u2588\u2588\u2588\u258e      | 2/6 [00:18<00:35,  8.97s/it][12-17 12:32:55] Loading vae from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/vae. avail mem: 40.01 GB",
+  "/usr/local/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+  "[12-17 12:32:56] Loaded vae: AutoencoderKLQwenImage (sgl-diffusion version). model size: 0.24 GB, vram: 0.24 GB. avail GPU mem: 39.66 GB",
+  "Loading required modules:  50%|\u2588\u2588\u2588\u2588\u2588     | 3/6 [00:18<00:15,  5.24s/it][12-17 12:32:56] Loading processor from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/processor. avail mem: 39.66 GB",
+  "[12-17 12:32:57] Loaded processor: Qwen2VLProcessor (sgl-diffusion version). model size: NA GB, weights: none. avail GPU mem: 39.66 GB",
+  "Loading required modules:  67%|\u2588\u2588\u2588\u2588\u2588\u2588\u258b   | 4/6 [00:19<00:06,  3.48s/it][12-17 12:32:57] Loading scheduler from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/scheduler. avail mem: 39.66 GB",
+  "[12-17 12:32:57] Loaded scheduler: FlowMatchEulerDiscreteScheduler (sgl-diffusion version). model size: NA GB, weights: none. avail GPU mem: 39.66 GB",
+  "[12-17 12:32:57] Loading tokenizer from /hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/tokenizer. avail mem: 39.66 GB",
+  "[12-17 12:32:57] Loaded tokenizer: Qwen2Tokenizer (sgl-diffusion version). model size: NA GB, weights: none. avail GPU mem: 39.66 GB",
+  "[12-17 12:32:57] Using torch_sdpa attention backend",
+  "[12-17 12:32:57] Worker 0: Initialized device, model, and distributed environment.",
+  "[12-17 12:32:57] Worker 0: Scheduler loop started.",
+  "[12-17 12:33:21] Using fa attention backend",
+  "[12-17 12:33:21] Sage Attention backend is not installed (To install it, run `pip install git+https://github.com/thu-ml/SageAttention.git@d9704247a5139ab4c03bf7fc6b35cc0e2cbb5ea4 --no-build-isolation`). Falling back to Flash Attention.",
+  "[12-17 12:33:21] Sage Attention 3 backend is not installed (To install it, see https://github.com/thu-ml/SageAttention/tree/main/sageattention3_blackwell#installation). Falling back to Torch SDPA.",
+  "/usr/local/lib/python3.12/site-packages/nvidia_cutlass_dsl/dsl_packages/cutlass/base_dsl/dsl.py:2300: UserWarning: Argument aux_data (position 17) cannot be converted to a JitArgument for function 'cutlass___call___sglangkernelsopsattentionfa4_sm120flash_fwdFlashAttentionForwardSm120_object_at__Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i64i641_Tensorgmemoi64i6'. Its type `<class 's",
+  "[12-17 12:33:22] attention autotune: torch_sdpa (current) -> torch_sdpa(cudnn=True), 10.2% faster (torch_sdpa (current) 2.717ms, torch_sdpa(cudnn=True) 2.439ms, fa 2.870ms)",
+  "\u001b[93m[12-17 12:33:27] attention autotune failed, keeping the default: CUDA out of memory. Tried to allocate 100.00 MiB. GPU 0 has a total capacity of 95.03 GiB of which 184.19 MiB is free. Process 1 has 94.84 GiB memory in use. Of the allocated memory 90.03 GiB is allocated by PyTorch, and 3.58 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTO",
+  "\u001b[91m[12-17 12:33:27] Error executing request None: CUDA out of memory. Tried to allocate 192.00 MiB. GPU 0 has a total capacity of 95.03 GiB of which 136.19 MiB is free. Process 1 has 94.88 GiB memory in use. Of the allocated memory 90.07 GiB is allocated by PyTorch, and 3.58 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CON",
+  "    model_output = current_model(**call_kwargs)",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/dits/qwen_image.py\", line 2545, in forward",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/dits/qwen_image.py\", line 2072, in forward",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/dits/qwen_image.py\", line 1387, in forward_with_bias",
+  "  File \"/usr/local/lib/python3.12/site-packages/sglang/multimodal_gen/runtime/models/dits/qwen_image.py\", line 1324, in forward",
+  "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 192.00 MiB. GPU 0 has a total capacity of 95.03 GiB of which 136.19 MiB is free. Process 1 has 94.88 GiB memory in use. Of the allocated memory 90.07 GiB is allocated by PyTorch, and 3.58 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True t",
+  "       `--dit-layerwise-offload` streams only the DiT, and `--performance-mode memory`",
+  "       streams the DiT only for models that validate it. Component CPU offload helps",
+  "    2. Use `--performance-mode memory` for lower memory usage.",
+  "    5. Use a lower-memory attention backend or quantization when available.",
+  "  Tested launch commands per model: https://docs.sglang.io/cookbook",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:29<00:00, 29.17s/req, server warmup req (512x512, 2/40 steps)]",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:29<00:00, 29.17s/req, server warmup req (512x512, 2/40 steps)]",
+  "\u001b[93m[12-17 12:33:28] server warmup req (1024x1024, 2/40 steps) processing failed: Error executing request None: CUDA out of memory. Tried to allocate 192.00 MiB. GPU 0 has a total capacity of 95.03 GiB of which 136.19 MiB is free. Process 1 has 94.88 GiB memory in use. Of the allocated memory 90.07 GiB is allocated by PyTorch, and 3.58 GiB is reserved by PyTorch but unallocated. If reserved but u",
+  "\u001b[93m[12-17 12:33:28] server warmup req (512x512, 2/40 steps) ran out of memory; retrying warmup at server warmup req (352x352, 2/40 steps)\u001b[0;0m",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:05<00:00,  5.59s/req, server warmup req (1024x1024, 2/40 steps), last=4.90s]",
+  "Warmup requests: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 1/1 [00:05<00:00,  5.59s/req, server warmup req (1024x1024, 2/40 steps), last=4.90s]",
+  "[12-17 12:33:42] Converted 726 layers to LoRA layers",
+  "[12-17 12:33:42] [LoRAFormatAdapter] normalize_lora_state_dict called, #keys=1680",
+  "[12-17 12:33:42] [LoRAFormatAdapter] before convert, sample keys (<=20): transformer_blocks.0.attn.add_k_proj.lora_A.weight, transformer_blocks.0.attn.add_k_proj.lora_B.weight, transformer_blocks.0.attn.add_q_proj.lora_A.weight, transformer_blocks.0.attn.add_q_proj.lora_B.weight, transformer_blocks.0.attn.add_v_proj.lora_A.weight, transformer_blocks.0.attn.add_v_proj.lora_B.weight, transformer_blo",
+  "[12-17 12:33:42] [LoRAFormatAdapter] detected format: LoRAFormat.STANDARD",
+  "[12-17 12:33:42] [LoRAFormatAdapter] diffusers.lora_conversion_utils converted keys, sample keys (<=20): transformer_blocks.0.attn.add_k_proj.lora_A.weight, transformer_blocks.0.attn.add_k_proj.lora_B.weight, transformer_blocks.0.attn.add_q_proj.lora_A.weight, transformer_blocks.0.attn.add_q_proj.lora_B.weight, transformer_blocks.0.attn.add_v_proj.lora_A.weight, transformer_blocks.0.attn.add_v_pro",
+  "[12-17 12:33:42] [LoRAFormatAdapter] after convert, sample keys (<=20): transformer_blocks.0.attn.add_k_proj.lora_A.weight, transformer_blocks.0.attn.add_k_proj.lora_B.weight, transformer_blocks.0.attn.add_q_proj.lora_A.weight, transformer_blocks.0.attn.add_q_proj.lora_B.weight, transformer_blocks.0.attn.add_v_proj.lora_A.weight, transformer_blocks.0.attn.add_v_proj.lora_B.weight, transformer_bloc",
+  "[12-17 12:33:42] Rank 0: loaded LoRA adapter /tmp/angles_lora.safetensors",
+  "[12-17 12:33:42] LoRA adapter /tmp/angles_lora.safetensors covers 720/726 LoRA layers; 6 layers use base weights. Examples: time_text_embed.timestep_embedder.linear_1, time_text_embed.timestep_embedder.linear_2, img_in, txt_in, norm_out.linear, proj_out",
+  "[12-17 12:33:43] LoRA adapter /tmp/angles_lora.safetensors covers 720/726 LoRA layers; 6 layers use base weights. Examples: time_text_embed.timestep_embedder.linear_1, time_text_embed.timestep_embedder.linear_2, img_in, txt_in, norm_out.linear, proj_out",
+  "[12-17 12:33:43] Rank 0: LoRA adapter(s) /tmp/angles_lora.safetensors applied to 720 layers (targets: all, strengths: 1.00, merge_mode=auto)",
+  "[2026-12-17 12:33:43] \u001b[32mINFO\u001b[0m:     127.0.0.1:50193 - \"\u001b[1mPOST /v1/set_lora HTTP/1.1\u001b[0m\" \u001b[32m200 OK\u001b[0m",
+  "[2026-12-17 12:33:44] \u001b[32mINFO\u001b[0m:     127.0.0.1:37625 - \"\u001b[1mGET /v1/list_loras HTTP/1.1\u001b[0m\" \u001b[32m200 OK\u001b[0m",
+  "                  flow_shift: None",
+  "[12-17 12:33:45] Enabling cache-dit on transformer with config: Fn=1, Bn=0, W=4, R=0.24, MC=3, DMD=False (history=6, rank=0, svd=medium), TaylorSeer=False (order=1), steps=28",
+  "[12-17 12:33:45] [Cache-DiT] QwenImageTransformer2DModel is officially supported by cache-dit. Use it's pre-defined BlockAdapter directly!",
+  "[12-17 12:33:45] [Cache-DiT] Transformer class QwenImageTransformer2DModel is from sglang not diffusers, skipping strict type check in BlockAdapter.",
+  "[12-17 12:33:45] [Cache-DiT] Auto fill blocks_name: transformer_blocks.",
+  "[12-17 12:33:45] [Cache-DiT] Match Block Forward Pattern: QwenImageTransformerBlock, ForwardPattern.Pattern_1",
+  "[12-17 12:33:45] [Cache-DiT] IN:('hidden_states', 'encoder_hidden_states'), OUT:('encoder_hidden_states', 'hidden_states'))",
+  "[12-17 12:33:45] [Cache-DiT] Use custom 'enable_separate_cfg' from BlockAdapter: True. Pipeline: FakeDiffusionPipeline.",
+  "[12-17 12:33:45] [Cache-DiT] Collected Context Config: DBCache_F1B0_W4I1M0MC3_R0.24_N28_CFG1, Calibrator Config: None",
+  "[12-17 12:33:45] [Cache-DiT] Match Blocks: CachedBlocks_Pattern_0_1_2, for transformer_blocks, cache_context: transformer_blocks_47858485381216, context_manager: FakeDiffusionPipeline_47862036039440.",
+  "[12-17 12:33:45] cache-dit enabled on transformer (steps=28, Fn=1, Bn=0, rdt=0.240)",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None",
+  "                  flow_shift: None"
+ ],
+ "runs": [
+  {
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 11.93,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 11.984,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 12.217,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 11.989,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 11.972,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 11.975,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 11.936,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 11.976,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 11.988,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 11.984,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 11.99,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 11.98,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 12.288,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 12.043,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 11.986,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 11.979,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 11.983,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 11.979,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 11.985,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 11.946,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 12.026,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 11.985,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 11.938,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 11.985,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 12.096,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 11.979,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 11.983,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 11.985,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 11.982,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 11.971,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 11.989,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 12.024,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 11.98,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 11.984,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 11.976,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 11.987,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 12.272,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 11.975,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 11.973,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 11.981,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 11.986,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 11.982,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 11.972,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 12.057,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 11.976,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 11.976,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 11.931,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 11.978,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 12.09,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 11.979,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 11.974,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 11.971,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 11.963,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 11.981,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 11.974,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 12.182,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 11.975,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 11.972,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 11.984,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 12.024,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 12.084,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 11.976,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 11.98,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 11.976,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 11.98,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 11.986,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 11.984,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 11.98,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 11.983,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 12.014,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 11.98,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 12.185,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "median_wall_s": 11.982,
+ "p90_wall_s": 12.084,
+ "peak_gpu_mem_used_gb_nvidia_smi": 94.9,
+ "out_dir": "/data/out/sglang_fal_cachedit_x72",
+ "preset_cfg": {
+  "steps": 28,
+  "true_cfg": 4.5,
+  "lora_scale": 1.0,
+  "lightning": false,
+  "negative_prompt": " ",
+  "size": "1024x1024"
+ },
+ "git": {
+  "commit": "d413e655ffdaeac11d63b0e86406317267147aad",
+  "dirty": false
+ },
+ "wall_clock_container_s": 1036.8
+}

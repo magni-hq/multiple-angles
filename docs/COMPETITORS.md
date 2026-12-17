@@ -57,3 +57,33 @@ still returns 200): `comp_sglang.py` strips the prefix and aborts if a LoRA matc
 differs systematically from diffusers (median LPIPS ~0.048 vs a 0.006 same-math floor; visible smear on chair_03).
 Lightning rows fail because sglang 1.0.0 cannot set the Lightning scheduler (uses mu ~0.69 vs ln 3). torch.compile
 in sglang recompiles per new prompt length (~170 s) and was slower in steady state; not used for "best".
+
+## 72-image set (6 subjects x all 12 bench poses, incl. high-angle 60 deg, low-angle, close-up, wide)
+
+Two quality measures vs the BF16 diffusers reference of the same preset:
+* LPIPS / DINO (pixel/feature similarity; heavy per-seed tail even for exact math).
+* **Pose agreement**: a VLM judge (Qwen3-VL-8B-Instruct, `bench/pose_judge.py`) answers whether reference and
+  candidate show the object from the same camera viewpoint (P(yes) >= 0.5). Judge reliability on reference images:
+  97.2 % "same" on an exact-math rerun (2/72, possibly genuine flips), 95.8 % "different" on different-pose pairs
+  (`results/20261217-073324_judgecontrols_fal_x72.json`). With n = 72, +-1 image = +-1.4 points.
+
+### fal preset
+
+| system | config | s / image | pose agreement | LPIPS mean / median | DINO |
+|---|---|---:|---:|---:|---:|
+| diffusers (reference) | stock BF16 | 36.71 | ref | 0 | 1 |
+| vLLM-Omni 0.34.0 | best exact (pre-fused LoRA, CUDA graph) | 28.69 | 97.2 % | 0.039 / 0.013 | 0.986 |
+| cache-dit 1.5.10 | DBCache + TaylorSeer + compile | 17.66 | 93.1 % | 0.045 / 0.020 | 0.979 |
+| **ours `fast`** | BF16 steps 0-11, FP8 after, DBCache, compile | **15.44** | **97.2 %** | 0.047 / 0.026 | 0.974 |
+
+### lightning4 preset
+
+| system | config | s / image | pose agreement | LPIPS mean / median | DINO |
+|---|---|---:|---:|---:|---:|
+| diffusers (reference) | stock BF16 | 2.90 | ref | 0 | 1 |
+| vLLM-Omni 0.34.0 | LoRAs pre-fused | 2.27 | 100 % | 0.031 / 0.023 | 0.988 |
+| diffusers + torchao FP8 | image stream only (repaired) | 1.87 | 98.6 % | 0.060 / 0.039 | 0.980 |
+| **ours `turbo`** | step 1 BF16, steps 2-4 FP8 + SageAttention 2, compiled VAE/TE | **1.72** | 97.2 % | 0.037 / 0.025 | 0.986 |
+| ours `turbo-max` | all steps FP8 + SageAttention 2 | **1.59** | 97.2 % | 0.073 / 0.048 | 0.973 |
+| ours (variant) | all steps FP8 + cuDNN | 1.69 | 98.6 % | 0.055 / 0.040 | 0.980 |
+| ours (variant) | step 1 BF16, FP8 + cuDNN after | 1.85 | 97.2 % | 0.035 / 0.025 | 0.987 |

@@ -1,0 +1,454 @@
+{
+ "ref": "lightning4_x72",
+ "cand": "fast_lightning4_x72_turbo",
+ "summary": {
+  "n": 72,
+  "lpips_mean": 0.0733,
+  "lpips_median": 0.048,
+  "psnr_mean": 25.35,
+  "dino_cos_mean": 0.9734,
+  "pass": false
+ },
+ "gate": {
+  "lpips_mean_max": 0.06,
+  "dino_cos_mean_min": 0.985
+ },
+ "rows": [
+  {
+   "file": "car_00.png",
+   "lpips": 0.0013,
+   "psnr": 45.53,
+   "dino_cos": 0.9992
+  },
+  {
+   "file": "car_01.png",
+   "lpips": 0.0323,
+   "psnr": 23.6,
+   "dino_cos": 0.9886
+  },
+  {
+   "file": "car_02.png",
+   "lpips": 0.048,
+   "psnr": 27.17,
+   "dino_cos": 0.9755
+  },
+  {
+   "file": "car_03.png",
+   "lpips": 0.0661,
+   "psnr": 21.08,
+   "dino_cos": 0.9829
+  },
+  {
+   "file": "car_04.png",
+   "lpips": 0.0608,
+   "psnr": 22.16,
+   "dino_cos": 0.9798
+  },
+  {
+   "file": "car_05.png",
+   "lpips": 0.0637,
+   "psnr": 22.94,
+   "dino_cos": 0.9681
+  },
+  {
+   "file": "car_06.png",
+   "lpips": 0.0648,
+   "psnr": 22.11,
+   "dino_cos": 0.9668
+  },
+  {
+   "file": "car_07.png",
+   "lpips": 0.1031,
+   "psnr": 19.69,
+   "dino_cos": 0.9651
+  },
+  {
+   "file": "car_08.png",
+   "lpips": 0.0995,
+   "psnr": 19.1,
+   "dino_cos": 0.9694
+  },
+  {
+   "file": "car_09.png",
+   "lpips": 0.079,
+   "psnr": 18.45,
+   "dino_cos": 0.9929
+  },
+  {
+   "file": "car_10.png",
+   "lpips": 0.1073,
+   "psnr": 19.4,
+   "dino_cos": 0.953
+  },
+  {
+   "file": "car_11.png",
+   "lpips": 0.0596,
+   "psnr": 23.32,
+   "dino_cos": 0.9828
+  },
+  {
+   "file": "chair_00.png",
+   "lpips": 0.0095,
+   "psnr": 40.06,
+   "dino_cos": 0.9989
+  },
+  {
+   "file": "chair_01.png",
+   "lpips": 0.0416,
+   "psnr": 25.44,
+   "dino_cos": 0.9941
+  },
+  {
+   "file": "chair_02.png",
+   "lpips": 0.0416,
+   "psnr": 28.02,
+   "dino_cos": 0.9936
+  },
+  {
+   "file": "chair_03.png",
+   "lpips": 0.1502,
+   "psnr": 20.94,
+   "dino_cos": 0.9875
+  },
+  {
+   "file": "chair_04.png",
+   "lpips": 0.037,
+   "psnr": 33.06,
+   "dino_cos": 0.9942
+  },
+  {
+   "file": "chair_05.png",
+   "lpips": 0.084,
+   "psnr": 22.81,
+   "dino_cos": 0.9789
+  },
+  {
+   "file": "chair_06.png",
+   "lpips": 0.0451,
+   "psnr": 25.24,
+   "dino_cos": 0.9929
+  },
+  {
+   "file": "chair_07.png",
+   "lpips": 0.0395,
+   "psnr": 27.57,
+   "dino_cos": 0.9937
+  },
+  {
+   "file": "chair_08.png",
+   "lpips": 0.1219,
+   "psnr": 20.88,
+   "dino_cos": 0.9874
+  },
+  {
+   "file": "chair_09.png",
+   "lpips": 0.4646,
+   "psnr": 12.09,
+   "dino_cos": 0.8592
+  },
+  {
+   "file": "chair_10.png",
+   "lpips": 0.1091,
+   "psnr": 21.43,
+   "dino_cos": 0.9896
+  },
+  {
+   "file": "chair_11.png",
+   "lpips": 0.048,
+   "psnr": 27.23,
+   "dino_cos": 0.9848
+  },
+  {
+   "file": "person_00.png",
+   "lpips": 0.0012,
+   "psnr": 48.09,
+   "dino_cos": 0.9992
+  },
+  {
+   "file": "person_01.png",
+   "lpips": 0.0131,
+   "psnr": 32.02,
+   "dino_cos": 0.9949
+  },
+  {
+   "file": "person_02.png",
+   "lpips": 0.0165,
+   "psnr": 29.28,
+   "dino_cos": 0.9786
+  },
+  {
+   "file": "person_03.png",
+   "lpips": 0.0298,
+   "psnr": 27.18,
+   "dino_cos": 0.9884
+  },
+  {
+   "file": "person_04.png",
+   "lpips": 0.0079,
+   "psnr": 33.43,
+   "dino_cos": 0.9954
+  },
+  {
+   "file": "person_05.png",
+   "lpips": 0.0749,
+   "psnr": 23.44,
+   "dino_cos": 0.9871
+  },
+  {
+   "file": "person_06.png",
+   "lpips": 0.0793,
+   "psnr": 22.41,
+   "dino_cos": 0.9565
+  },
+  {
+   "file": "person_07.png",
+   "lpips": 0.0376,
+   "psnr": 24.97,
+   "dino_cos": 0.9814
+  },
+  {
+   "file": "person_08.png",
+   "lpips": 0.0812,
+   "psnr": 21.39,
+   "dino_cos": 0.8947
+  },
+  {
+   "file": "person_09.png",
+   "lpips": 0.1855,
+   "psnr": 17.51,
+   "dino_cos": 0.9534
+  },
+  {
+   "file": "person_10.png",
+   "lpips": 0.209,
+   "psnr": 18.52,
+   "dino_cos": 0.9777
+  },
+  {
+   "file": "person_11.png",
+   "lpips": 0.0525,
+   "psnr": 23.21,
+   "dino_cos": 0.975
+  },
+  {
+   "file": "robot_00.png",
+   "lpips": 0.0019,
+   "psnr": 45.91,
+   "dino_cos": 0.9993
+  },
+  {
+   "file": "robot_01.png",
+   "lpips": 0.0353,
+   "psnr": 24.56,
+   "dino_cos": 0.9912
+  },
+  {
+   "file": "robot_02.png",
+   "lpips": 0.0342,
+   "psnr": 26.42,
+   "dino_cos": 0.9694
+  },
+  {
+   "file": "robot_03.png",
+   "lpips": 0.0522,
+   "psnr": 22.92,
+   "dino_cos": 0.9087
+  },
+  {
+   "file": "robot_04.png",
+   "lpips": 0.03,
+   "psnr": 26.03,
+   "dino_cos": 0.9632
+  },
+  {
+   "file": "robot_05.png",
+   "lpips": 0.0559,
+   "psnr": 24.97,
+   "dino_cos": 0.9585
+  },
+  {
+   "file": "robot_06.png",
+   "lpips": 0.3098,
+   "psnr": 15.41,
+   "dino_cos": 0.9245
+  },
+  {
+   "file": "robot_07.png",
+   "lpips": 0.0269,
+   "psnr": 25.62,
+   "dino_cos": 0.9867
+  },
+  {
+   "file": "robot_08.png",
+   "lpips": 0.081,
+   "psnr": 21.19,
+   "dino_cos": 0.8857
+  },
+  {
+   "file": "robot_09.png",
+   "lpips": 0.2359,
+   "psnr": 14.33,
+   "dino_cos": 0.9626
+  },
+  {
+   "file": "robot_10.png",
+   "lpips": 0.0728,
+   "psnr": 23.52,
+   "dino_cos": 0.951
+  },
+  {
+   "file": "robot_11.png",
+   "lpips": 0.033,
+   "psnr": 23.7,
+   "dino_cos": 0.9776
+  },
+  {
+   "file": "sneaker_00.png",
+   "lpips": 0.0022,
+   "psnr": 46.0,
+   "dino_cos": 0.9975
+  },
+  {
+   "file": "sneaker_01.png",
+   "lpips": 0.0209,
+   "psnr": 26.93,
+   "dino_cos": 0.9932
+  },
+  {
+   "file": "sneaker_02.png",
+   "lpips": 0.0234,
+   "psnr": 28.56,
+   "dino_cos": 0.9939
+  },
+  {
+   "file": "sneaker_03.png",
+   "lpips": 0.0709,
+   "psnr": 22.44,
+   "dino_cos": 0.9769
+  },
+  {
+   "file": "sneaker_04.png",
+   "lpips": 0.0215,
+   "psnr": 27.95,
+   "dino_cos": 0.9717
+  },
+  {
+   "file": "sneaker_05.png",
+   "lpips": 0.0467,
+   "psnr": 24.0,
+   "dino_cos": 0.967
+  },
+  {
+   "file": "sneaker_06.png",
+   "lpips": 0.1188,
+   "psnr": 18.45,
+   "dino_cos": 0.9886
+  },
+  {
+   "file": "sneaker_07.png",
+   "lpips": 0.0287,
+   "psnr": 25.59,
+   "dino_cos": 0.9951
+  },
+  {
+   "file": "sneaker_08.png",
+   "lpips": 0.114,
+   "psnr": 18.95,
+   "dino_cos": 0.9772
+  },
+  {
+   "file": "sneaker_09.png",
+   "lpips": 0.3766,
+   "psnr": 13.22,
+   "dino_cos": 0.8676
+  },
+  {
+   "file": "sneaker_10.png",
+   "lpips": 0.0926,
+   "psnr": 22.45,
+   "dino_cos": 0.9732
+  },
+  {
+   "file": "sneaker_11.png",
+   "lpips": 0.0353,
+   "psnr": 22.94,
+   "dino_cos": 0.9928
+  },
+  {
+   "file": "teapot_00.png",
+   "lpips": 0.0019,
+   "psnr": 43.19,
+   "dino_cos": 0.9985
+  },
+  {
+   "file": "teapot_01.png",
+   "lpips": 0.0066,
+   "psnr": 33.92,
+   "dino_cos": 0.9987
+  },
+  {
+   "file": "teapot_02.png",
+   "lpips": 0.0443,
+   "psnr": 24.15,
+   "dino_cos": 0.957
+  },
+  {
+   "file": "teapot_03.png",
+   "lpips": 0.0275,
+   "psnr": 26.27,
+   "dino_cos": 0.9883
+  },
+  {
+   "file": "teapot_04.png",
+   "lpips": 0.0039,
+   "psnr": 37.32,
+   "dino_cos": 0.9989
+  },
+  {
+   "file": "teapot_05.png",
+   "lpips": 0.1533,
+   "psnr": 18.22,
+   "dino_cos": 0.9763
+  },
+  {
+   "file": "teapot_06.png",
+   "lpips": 0.0613,
+   "psnr": 19.7,
+   "dino_cos": 0.9884
+  },
+  {
+   "file": "teapot_07.png",
+   "lpips": 0.0177,
+   "psnr": 29.47,
+   "dino_cos": 0.9968
+  },
+  {
+   "file": "teapot_08.png",
+   "lpips": 0.0339,
+   "psnr": 24.92,
+   "dino_cos": 0.9772
+  },
+  {
+   "file": "teapot_09.png",
+   "lpips": 0.1848,
+   "psnr": 13.05,
+   "dino_cos": 0.881
+  },
+  {
+   "file": "teapot_10.png",
+   "lpips": 0.0331,
+   "psnr": 25.36,
+   "dino_cos": 0.9965
+  },
+  {
+   "file": "teapot_11.png",
+   "lpips": 0.0202,
+   "psnr": 26.5,
+   "dino_cos": 0.9934
+  }
+ ],
+ "git": {
+  "commit": "d413e655ffdaeac11d63b0e86406317267147aad",
+  "dirty": false
+ }
+}
