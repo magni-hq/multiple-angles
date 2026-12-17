@@ -1,13 +1,14 @@
 """Public engine API.
 
     from engine.api import Engine
-    eng = Engine("fast")                 # "exact" | "fast" | "turbo" | "turbo-max"; loads, compiles, pre-warms
+    eng = Engine("fast")      # "exact" | "balanced" | "fast" | "turbo" | "turbo-max"; loads, compiles, pre-warms
     img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 
 Modes (settings and measured numbers in README.md / CHANGELOG.md):
   exact : fal preset (28 steps, true CFG 4.5), BF16 math, fused QKV + cuDNN attention + compile.
-  fast  : fal preset, BF16 for the first 12 denoising steps (composition / pose), FP8 linears afterwards,
-          DBCache step caching (F1B0, rdt 0.12, warm-up 8, <= 3 consecutive cached steps, TaylorSeer o1).
+  balanced : fal preset, BF16 for the first 12 denoising steps (composition / pose), FP8 linears afterwards,
+          DBCache step caching (F1B0, rdt 0.16, warm-up 8, <= 3 consecutive cached steps, TaylorSeer o1).
+  fast  : as balanced with a more aggressive cache (F1B0, rdt 0.24, warm-up 4, <= 3 consecutive, no TaylorSeer).
   turbo : 4-step Lightning LoRA stacked with the angles LoRA, CFG off; step 1 in BF16 (composition/pose), steps 2-4
           FP8 linears + SageAttention 2; compiled VAE + text encoder.
   turbo-max : as turbo but all 4 steps FP8 + SageAttention 2 (faster, lower fidelity on hard poses).
@@ -27,8 +28,11 @@ from engine.prompts import all_poses, pose_prompt
 
 MODES = {
     "exact": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, vae_compile=True)),
-    "fast": ("fal", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="12", cache="dbc",
-                                 vae_compile=True)),
+    "balanced": ("fal", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="12", cache="dbc",
+                                     cache_rdt="0.16", vae_compile=True)),
+    # fast: measured config without the joint-QKV kernel / GELU epilogue: with them, the cache's residual check
+    # skipped fewer steps on these inputs (11.17 vs 10.55 s, same quality); cache hits depend on exact numerics.
+    "fast": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", cache="dbc_v", vae_compile=True)),
     "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
                                          late_attn="sage2", vae_compile=True, te_compile=True)),
     "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, attn="sage2", vae_compile=True,
