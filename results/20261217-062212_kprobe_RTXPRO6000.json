@@ -1,0 +1,110 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T11:21:51.097289Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "gemm": {
+  "qkv/out (MxDxD)": {
+   "bf16": {
+    "ms": 0.452,
+    "tflops": 353.0
+   },
+   "fp8_tensorwise": {
+    "ms": 0.25,
+    "tflops": 637.6
+   },
+   "fp8_rowwise": {
+    "ms": 0.238,
+    "tflops": 670.2
+   },
+   "fp8_rowwise_fastacc": {
+    "ms": 0.238,
+    "tflops": 671.0,
+    "rel_diff_vs_fp32acc": 0.0
+   },
+   "nvfp4": {
+    "ms": 0.131,
+    "tflops": 1221.7
+   }
+  },
+  "mlp_up (MxFxD)": {
+   "bf16": {
+    "ms": 1.551,
+    "tflops": 411.2
+   },
+   "fp8_tensorwise": {
+    "ms": 0.841,
+    "tflops": 758.1
+   },
+   "fp8_rowwise": {
+    "ms": 0.896,
+    "tflops": 711.9
+   },
+   "fp8_rowwise_fastacc": {
+    "ms": 0.896,
+    "tflops": 711.6,
+    "rel_diff_vs_fp32acc": 0.0
+   },
+   "nvfp4": {
+    "ms": 0.476,
+    "tflops": 1340.2
+   }
+  },
+  "mlp_down (MxDxF)": {
+   "bf16": {
+    "ms": 1.634,
+    "tflops": 390.3
+   },
+   "fp8_tensorwise": {
+    "ms": 0.931,
+    "tflops": 685.2
+   },
+   "fp8_rowwise": {
+    "ms": 0.941,
+    "tflops": 677.4
+   },
+   "fp8_rowwise_fastacc": {
+    "ms": 0.945,
+    "tflops": 675.1,
+    "rel_diff_vs_fp32acc": 0.0
+   },
+   "nvfp4": {
+    "ms": 0.502,
+    "tflops": 1271.0
+   }
+  }
+ },
+ "attn": {
+  "flash": {
+   "ms": 2.768,
+   "tflops": 316.9
+  },
+  "cudnn": {
+   "ms": 2.569,
+   "tflops": 341.3
+  },
+  "efficient_nomask": {
+   "ms": 6.765,
+   "tflops": 129.6
+  },
+  "efficient_mask (diffusers today)": {
+   "ms": 8.299,
+   "tflops": 105.7
+  }
+ },
+ "git": {
+  "commit": "a7eeaf26e92ca5408be6dad84ec1ce165f080404",
+  "dirty": true
+ }
+}

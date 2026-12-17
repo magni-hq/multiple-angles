@@ -61,6 +61,12 @@ def run() -> dict:
             sb = torch.ones(1, n, device=dev)
             ms = _bench(lambda: torch._scaled_mm(a8, w8.t(), scale_a=sa, scale_b=sb, out_dtype=torch.bfloat16))
             r["fp8_rowwise"] = {"ms": round(ms, 3), "tflops": round(flop / ms / 1e9, 1)}
+            y0 = torch._scaled_mm(a8, w8.t(), scale_a=sa, scale_b=sb, out_dtype=torch.float32)
+            y1 = torch._scaled_mm(a8, w8.t(), scale_a=sa, scale_b=sb, out_dtype=torch.float32, use_fast_accum=True)
+            ms = _bench(lambda: torch._scaled_mm(a8, w8.t(), scale_a=sa, scale_b=sb, out_dtype=torch.bfloat16,
+                                                 use_fast_accum=True))
+            r["fp8_rowwise_fastacc"] = {"ms": round(ms, 3), "tflops": round(flop / ms / 1e9, 1),
+                                        "rel_diff_vs_fp32acc": ((y1 - y0).norm() / y0.norm()).item()}
         except Exception as ex:  # noqa: BLE001
             r["fp8_rowwise"] = repr(ex)[:300]
         # NVFP4: packed e2m1 (2 per byte) with e4m3 block scales per 16 elements, swizzled layout.

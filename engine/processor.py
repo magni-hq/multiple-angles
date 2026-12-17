@@ -14,6 +14,8 @@ import torch.nn.functional as F
 from diffusers.models.transformers.transformer_qwenimage import apply_rotary_emb_qwen
 from torch.nn.attention import SDPBackend, sdpa_kernel
 
+from engine.state import PREC
+
 ATTN_IMPL = {"name": "cudnn"}   # module-level switch: "cudnn", "flash", "sage2", "sage3"
 
 
@@ -31,6 +33,8 @@ def fuse_linears(lins: list[nn.Linear]) -> nn.Linear:
 def attention(q, k, v, mask):
     """q, k, v: [B, H, S, D] bf16. mask: None or [B, 1, 1, S] bool."""
     name = ATTN_IMPL["name"]
+    if PREC["fp8"] and PREC["late_attn"]:
+        name = PREC["late_attn"]
     if mask is None and name == "sage2":
         import sageattention
         return sageattention.sageattn(q, k, v, tensor_layout="HND", is_causal=False)

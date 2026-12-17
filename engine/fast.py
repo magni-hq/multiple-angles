@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import torch
+import torch._dynamo
 import torch.nn as nn
 
 from engine import ref
@@ -36,6 +37,8 @@ class FastCfg:
                            # | "dbc_l" (cache-dit's lightning preset F16B16 rdt .8 warmup 2 max 1)
     cache_rdt: str = ""    # override residual_diff_threshold
     cache_warmup: str = "" # override max_warmup_steps
+    fp8_from_step: str = ""  # int K: BF16 for denoising steps < K (composition/pose forms), FP8 from step K on
+    late_attn: str = ""      # attention kernel for the FP8 steps only (e.g. "sage2"); needs fused=1
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
 
@@ -87,17 +90,33 @@ def _swap(block: nn.Module, path: str, cls=None):
     del old
 
 
+from engine.state import PREC  # noqa: E402  (flipped per denoising step; torch.compile guards on it)
+
+
+class SwitchLinear(nn.Module):
+    """BF16 and FP8 copies of one linear; PREC["fp8"] picks the path."""
+
+    def __init__(self, lin: nn.Linear):
+        super().__init__()
+        self.lin = lin
+        self.f8 = FP8Linear(lin)
+
+    def forward(self, x):
+        return self.f8(x) if PREC["fp8"] else self.lin(x)
+
+
 FUSED_LINEARS = ("attn.img_qkv", "attn.txt_qkv", "attn.to_out.0", "attn.to_add_out") + MLP_LINEARS
 
 
-def quantize_fp8(transformer, fp4: str = "", fused: bool = False, keep: frozenset = frozenset()):
+def quantize_fp8(transformer, fp4: str = "", fused: bool = False, keep: frozenset = frozenset(),
+                 switch: bool = False):
     from engine.kernels.nvfp4 import NVFP4Linear
     for bi, blk in enumerate(transformer.transformer_blocks):
         if bi in keep:
             continue
         for p in (FUSED_LINEARS if fused else BLOCK_LINEARS):
             use4 = fp4 == "all" or (fp4 == "mlp" and p in MLP_LINEARS)
-            _swap(blk, p, NVFP4Linear if use4 else None)
+            _swap(blk, p, NVFP4Linear if use4 else (SwitchLinear if switch else None))
     torch.cuda.empty_cache()
 
 
@@ -119,9 +138,18 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
         from engine import processor
         processor.install(tr)
         processor.ATTN_IMPL["name"] = {"_native_cudnn": "cudnn", "_native_flash": "flash"}.get(cfg.attn, cfg.attn)
+        PREC["late_attn"] = cfg.late_attn
     if cfg.fp8 or cfg.fp4:
         keep = frozenset(int(i) for i in cfg.bf16_blocks.split(".") if i)
-        quantize_fp8(tr, cfg.fp4, cfg.fused, keep)
+        quantize_fp8(tr, cfg.fp4, cfg.fused, keep, switch=bool(cfg.fp8_from_step))
+    if cfg.fp8_from_step:
+        k = int(cfg.fp8_from_step)
+
+        def step_cb(_pipe, i, _t, kw):
+            PREC["fp8"] = (i + 1) >= k          # called after step i: sets the precision of step i + 1
+            return kw
+        pipe._angles_step_cb = step_cb
+        pipe._angles_step_reset = lambda: PREC.__setitem__("fp8", k <= 0)
     if cfg.attn and not cfg.fused:
         tr.set_attention_backend(cfg.attn)
     if cfg.nomask:
@@ -148,7 +176,6 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
             enable_separate_cfg=d["sep"]),
             calibrator_config=TaylorSeerCalibratorConfig(taylorseer_order=d["ts"]) if d["ts"] else None)
     if cfg.compile:
-        import torch._dynamo
         torch._dynamo.config.cache_size_limit = 64
         for blk in tr.transformer_blocks:
             blk.compile(dynamic=False, fullgraph=False)      # in place: module identity kept (cache-dit hooks)

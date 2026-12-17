@@ -115,8 +115,13 @@ def load(preset: Preset, device: str = "cuda"):
 
 def generate(pipe, preset: Preset, image, prompt: str, seed: int):
     g = torch.Generator(device="cuda").manual_seed(seed)
+    extra = {}
+    if getattr(pipe, "_angles_step_cb", None) is not None:      # engine/fast.py per-step precision switch
+        pipe._angles_step_reset()
+        extra["callback_on_step_end"] = pipe._angles_step_cb
     return pipe(image=[image], prompt=prompt, negative_prompt=" ", true_cfg_scale=preset.true_cfg,
-                guidance_scale=1.0, num_inference_steps=preset.steps, generator=g, num_images_per_prompt=1).images[0]
+                guidance_scale=1.0, num_inference_steps=preset.steps, generator=g, num_images_per_prompt=1,
+                **extra).images[0]
 
 
 def timed_generate(pipe, timer: StageTimer, preset: Preset, image, prompt: str, seed: int):
