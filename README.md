@@ -5,7 +5,13 @@ An inference engine for [fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA](https://
 NVIDIA RTX PRO 6000 Blackwell. Input: one image and a camera pose
 (`<sks> [azimuth] [elevation] [distance]`, 96 poses). Output: the same subject from that viewpoint.
 
-Status: baseline measurement in progress. No speed claims yet.
+Status: early. Measured so far on 1x RTX PRO 6000 (1024x1024, details and history in `CHANGELOG.md`):
+
+| config | s / image | vs stock diffusers | quality vs BF16 reference |
+|---|---:|---:|---|
+| stock diffusers BF16, fal preset (28 steps, CFG 4.5) | 36.84 | 1.00x | reference |
+| **this engine, fal preset** (FP8 linears, cuDNN attention, compile) | **22.29** | 1.65x | LPIPS 0.009, PSNR 36.7 dB |
+| **this engine, 4-step Lightning** (CFG-free) | **1.87** | 19.7x | LPIPS 0.081, DINO 0.985 (different sampler; judged separately) |
 
 ## Layout
 
