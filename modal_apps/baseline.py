@@ -104,6 +104,10 @@ def _bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = 
     for pose in warm:
         _, w = ref.timed_generate(pipe, timer, p, imgs[subj[0]], pose_prompt(*pose), seed=0)
         out["warmup"].append(w["wall_s"])
+    if "gcfreeze" in tag:                  # move warm-up objects out of GC generations (serving practice)
+        import gc
+        gc.collect()
+        gc.freeze()
     runs = []
     for s in subj:
         for k, pose in enumerate(BENCH_POSES[:n_poses]):

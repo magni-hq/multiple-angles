@@ -80,6 +80,9 @@ class Engine:
         for k, p in enumerate(list(by_len.values())[:3]):     # a few more seeds: exercise cached-step paths
             ref.generate(self.pipe, self.preset, img, p, seed=k + 1)
         self.warm_s += time.perf_counter() - t0
+        import gc                                   # keep compiled-graph objects out of future GC passes
+        gc.collect()
+        gc.freeze()
         return list(by_len.values())
 
     def generate(self, image: Image.Image, azimuth: int = 0, elevation: int = 0, distance: float = 1.0,

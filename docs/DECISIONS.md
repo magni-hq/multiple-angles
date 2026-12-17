@@ -59,6 +59,9 @@ exact-math systems: 97.2 % and 94.4 %).
 attention (BF16 steps) with SageAttention 2 (FP8 steps) has exactly one request ~0.8-1 s slower (always the 11th
 timed request, in the transformer), although that prompt was warmed; all-Sage and all-cuDNN runs never show it, and
 `expandable_segments` does not change it. Medians/p90 are unaffected (turbo p90 1.62 s, max 2.6 s). Open.
+Update: `gc.collect(); gc.freeze()` after warm-up (now in `Engine.prewarm`) lowers the median (1.62 -> 1.59 s) and the
+stall (+1.0 -> +0.6 s); the stalled prompt had compiled during warm-up and still pays ~0.6 s once more in the
+transformer on its next use, consistent with a per-shape plan cache being rebuilt when cuDNN and Sage alternate.
 
 **D-012 (2026-12-17) Exact Conv2d VAE path.** The causal 3D VAE on a single frame reduces exactly to Conv2d on the
 last temporal kernel slice (`fast.install_vae2d`): encode 44 -> 17 ms, decode 70 -> 25 ms; outputs equal up to
