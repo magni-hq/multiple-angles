@@ -93,6 +93,23 @@ def run(attn: str = "cudnn", quant: str = "") -> dict:
         torch._dynamo.reset()
         cf = torch.compile(fused)
         out["fused_compiled_real_rope_ms"] = _bench(lambda: call(cf))
+        # CFG batching: one batch-2 call vs two batch-1 calls (same text length here)
+        hs2, ehs2 = torch.cat([hs, hs]), torch.cat([ehs, ehs])
+        t2 = torch.tensor([0.5, 0.5, 0.0, 0.0], device="cuda").bfloat16()
+        temb2 = tr.time_text_embed(t2, hs2)
+        mi2 = torch.cat([modulate_index, modulate_index])
+        cfb = torch.compile(fused)
+
+        def call2():
+            return cfb(hidden_states=hs2, encoder_hidden_states=ehs2, encoder_hidden_states_mask=None, temb=temb2,
+                       image_rotary_emb=rope, modulate_index=mi2)
+        out["batch2_compiled_ms"] = _bench(call2, 20)
+        out["batch1x2_compiled_ms"] = 2 * _bench(lambda: call(cfb), 20)
+        for lay in ():
+            processor.LAYOUT["bhsd"] = lay
+            torch._dynamo.reset()
+            cfl = torch.compile(fused)
+            out[f"fused_compiled_bhsd{int(lay)}_ms_{len([k for k in out if 'bhsd' in k])}"] = _bench(lambda: call(cfl), 20)
         from torch.profiler import ProfilerActivity, profile
         with profile(activities=[ProfilerActivity.CUDA]) as prof:
             call(cf)

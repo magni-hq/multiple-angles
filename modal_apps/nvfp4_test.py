@@ -95,7 +95,7 @@ def run() -> dict:
         with torch.no_grad():
             ref = lin(x).float()
             r = {}
-            for name, mod in (("bf16", lin), ("fp8", torch.compile(FP8Linear(lin))), ("nvfp4", N.NVFP4Linear(lin))):
+            for name, mod in (("bf16", lin), ("fp8", torch.compile(FP8Linear(lin))), ("nvfp4", N.NVFP4Linear(lin)), ("nvfp4_compiled", torch.compile(N.NVFP4Linear(lin)))):
                 try:
                     yy = mod(x).float()
                     r[name] = {"ms": round(_bench(lambda: mod(x)), 3),

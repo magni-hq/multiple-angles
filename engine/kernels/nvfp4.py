@@ -115,22 +115,63 @@ def quantize_act(x: torch.Tensor, g: torch.Tensor | None = None):
     return q.view(FP4), s, mp
 
 
+@triton.jit
+def _act_quant_rowscale_kernel(x_ptr, q_ptr, s_ptr, ginv_ptr, M, K, stride_xm, n_col_tiles,
+                               GROUPS: tl.constexpr):
+    """One program per row: pass 1 row amax -> per-row scale g (row amax -> 6*448); pass 2 quantize x*g.
+    Writes 1/g for the output rescale (done in the compiled graph, fused with bias / consumers)."""
+    m = tl.program_id(0)
+    e = tl.arange(0, 16)
+    valid_row = m < M
+    amax = tl.zeros((GROUPS,), dtype=tl.float32)
+    for gb in range(0, tl.cdiv(K // 16, GROUPS)):
+        g = gb * GROUPS + tl.arange(0, GROUPS)
+        col = g[:, None] * 16 + e[None, :]
+        x = tl.load(x_ptr + m * stride_xm + col, mask=(col < K) & valid_row, other=0.0).to(tl.float32)
+        amax = tl.maximum(amax, tl.max(tl.abs(x), axis=1))
+    ra = tl.maximum(tl.max(amax, axis=0), 1e-12)
+    gs = 2688.0 / ra
+    tl.store(ginv_ptr + m, ra / 2688.0)
+    for gb in range(0, tl.cdiv(K // 16, GROUPS)):
+        g = gb * GROUPS + tl.arange(0, GROUPS)
+        col = g[:, None] * 16 + e[None, :]
+        x = tl.load(x_ptr + m * stride_xm + col, mask=(col < K) & valid_row, other=0.0).to(tl.float32) * gs
+        bmax = tl.max(tl.abs(x), axis=1)
+        s8 = tl.minimum(bmax / 6.0, 448.0).to(tl.float8e4nv)
+        sf = s8.to(tl.float32)
+        y = tl.where(sf[:, None] > 0, x / tl.maximum(sf[:, None], 1e-30), 0.0)
+        a = tl.minimum(tl.abs(y), 6.0)
+        code = ((a >= 0.25).to(tl.int32) + (a >= 0.75).to(tl.int32) + (a >= 1.25).to(tl.int32)
+                + (a >= 1.75).to(tl.int32) + (a >= 2.5).to(tl.int32) + (a >= 3.5).to(tl.int32)
+                + (a >= 5.0).to(tl.int32))
+        code = code | ((y < 0).to(tl.int32) << 3)
+        lo, hi = tl.split(tl.reshape(code, (GROUPS, 8, 2)))
+        byte = (lo | (hi << 4)).to(tl.uint8)
+        bcol = g[:, None] * 8 + tl.arange(0, 8)[None, :]
+        tl.store(q_ptr + m * (K // 2) + bcol, byte, mask=bcol < K // 2)
+        tile = (m // 128) * n_col_tiles + g // 4
+        off = tile * 512 + (m % 32) * 16 + ((m % 128) // 32) * 4 + (g % 4)
+        tl.store(s_ptr + off, s8, mask=g < K // 16)
+
+
 @torch.library.custom_op("angles::nvfp4_mm", mutates_args=())
-def nvfp4_mm(x2: torch.Tensor, w4: torch.Tensor, ws: torch.Tensor) -> torch.Tensor:
-    """x2 [M, K] bf16 -> quantize -> NVFP4 GEMM with packed weight w4 [N, K/2] (uint8) -> [M, N] bf16."""
-    m = x2.shape[0]
+def nvfp4_mm(x2: torch.Tensor, w4: torch.Tensor, ws: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """x2 [M, K] bf16 -> per-row-scaled NVFP4 quant -> GEMM with packed weight w4 [N, K/2] (uint8).
+    Returns (y [M, N] bf16 in the row-scaled domain, 1/g [M, 1] fp32); caller computes y * (1/g) / gw + bias."""
+    m, k = x2.shape
     mp = _ceil(m, 128) * 128
-    amax = x2.abs().amax(dim=1).float().clamp(min=1e-12)
-    g = torch.ones(mp, device=x2.device, dtype=torch.float32)
-    g[:m] = (E2M1_MAX * E4M3_MAX) / amax
-    q, s, _ = quantize_act(x2, g)
-    y = torch._scaled_mm(q, w4.view(FP4).t(), scale_a=s, scale_b=ws, out_dtype=torch.float32)
-    return (y[:m] / g[:m, None]).to(torch.bfloat16)
+    q = torch.empty(mp, k // 2, device=x2.device, dtype=torch.uint8)
+    s = torch.empty(mp * (k // 16), device=x2.device, dtype=torch.float8_e4m3fn)
+    ginv = torch.empty(mp, device=x2.device, dtype=torch.float32)
+    _act_quant_rowscale_kernel[(mp,)](x2, q, s, ginv, m, k, x2.stride(0), k // 64, GROUPS=64)
+    y = torch._scaled_mm(q.view(FP4), w4.view(FP4).t(), scale_a=s, scale_b=ws, out_dtype=torch.bfloat16)
+    return (y[:m].contiguous() if mp != m else y), ginv[:m, None].contiguous()
 
 
 @nvfp4_mm.register_fake
 def _(x2, w4, ws):
-    return x2.new_empty((x2.shape[0], w4.shape[0]), dtype=torch.bfloat16)
+    return (x2.new_empty((x2.shape[0], w4.shape[0]), dtype=torch.bfloat16),
+            x2.new_empty((x2.shape[0], 1), dtype=torch.float32))
 
 
 class NVFP4Linear(torch.nn.Module):
@@ -148,7 +189,8 @@ class NVFP4Linear(torch.nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         shp = x.shape
         x2 = x.reshape(-1, shp[-1]).contiguous()
-        y = nvfp4_mm(x2, self.w4, self.ws) * (1.0 / self.gw)
+        y, ginv = nvfp4_mm(x2, self.w4, self.ws)
+        y = (y.float() * (ginv * (1.0 / self.gw))).to(torch.bfloat16)
         if self.bias is not None:
             y = y + self.bias
         return y.reshape(*shp[:-1], self.out_features)

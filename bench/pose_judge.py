@@ -1,0 +1,90 @@
+"""Pose-agreement judge: does a candidate image show the object from the same camera viewpoint as the reference
+output (same subject, pose prompt and seed)? Pixel metrics (LPIPS/DINO) cannot tell a harmless detail change from a
+wrong camera angle, and the angle is the product here.
+
+A vision-language model sees [reference, candidate] and answers yes/no; the score is P(yes) from the next-token
+logits. Reliability is measured with controls on reference images only (see `controls`):
+  * positive control: same subject, same pose, reference vs an exact-math rerun (kernel change only);
+  * negative control: same subject, reference pose k vs reference pose j != k (different azimuth/elevation).
+"""
+
+from __future__ import annotations
+
+import os
+
+JUDGE_MODELS = ("Qwen/Qwen3-VL-8B-Instruct", "Qwen/Qwen2.5-VL-7B-Instruct")
+
+QUESTION = ("The two images show the same object. Ignore small differences in details, lighting, color and "
+            "framing. Is the camera viewpoint the same in both images, i.e. is the same side of the object facing "
+            "the camera and is the camera at the same height (looking up / level / looking down)? "
+            "Answer with one word: yes or no.")
+
+
+class Judge:
+    def __init__(self, device: str = "cuda"):
+        import torch
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+        last = None
+        for mid in JUDGE_MODELS:
+            try:
+                self.proc = AutoProcessor.from_pretrained(mid)
+                self.model = AutoModelForImageTextToText.from_pretrained(mid, torch_dtype=torch.bfloat16).to(device)
+                self.model_id = mid
+                break
+            except Exception as e:  # noqa: BLE001
+                last = e
+        else:
+            raise RuntimeError(f"no judge model loaded: {last!r}")
+        self.model.eval()
+        tok = self.proc.tokenizer
+        self.yes = [tok.encode(w, add_special_tokens=False)[0] for w in ("yes", "Yes")]
+        self.no = [tok.encode(w, add_special_tokens=False)[0] for w in ("no", "No")]
+        self.device = device
+
+    def p_same(self, a, b) -> float:
+        import torch
+        msgs = [{"role": "user", "content": [
+            {"type": "text", "text": "Image 1:"}, {"type": "image", "image": a.resize((512, 512))},
+            {"type": "text", "text": "Image 2:"}, {"type": "image", "image": b.resize((512, 512))},
+            {"type": "text", "text": QUESTION}]}]
+        inputs = self.proc.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True, return_dict=True,
+                                               return_tensors="pt").to(self.device)
+        with torch.no_grad():
+            logits = self.model(**inputs).logits[0, -1].float()
+        py = torch.logsumexp(logits[self.yes], 0)
+        pn = torch.logsumexp(logits[self.no], 0)
+        return float(torch.sigmoid(py - pn))
+
+
+def score_dirs(judge: Judge, ref_dir: str, cand_dir: str, thr: float = 0.5) -> dict:
+    from PIL import Image
+    rows = []
+    for f in sorted(os.listdir(cand_dir)):
+        rp = os.path.join(ref_dir, f)
+        if not f.endswith(".png") or not os.path.exists(rp):
+            continue
+        p = judge.p_same(Image.open(rp).convert("RGB"), Image.open(os.path.join(cand_dir, f)).convert("RGB"))
+        rows.append({"file": f, "p_same": round(p, 4)})
+    n = len(rows)
+    return {"n": n, "agree_rate": round(sum(r["p_same"] >= thr for r in rows) / max(n, 1), 4),
+            "p_same_mean": round(sum(r["p_same"] for r in rows) / max(n, 1), 4), "rows": rows,
+            "judge": judge.model_id}
+
+
+def controls(judge: Judge, ref_dir: str, rerun_dir: str, thr: float = 0.5) -> dict:
+    """Positive: ref vs exact rerun (same file). Negative: ref pose k vs ref pose (k+1) % P of the same subject."""
+    from PIL import Image
+    files = sorted(f for f in os.listdir(ref_dir) if f.endswith(".png"))
+    subj = sorted({f.rsplit("_", 1)[0] for f in files})
+    pos, neg = [], []
+    for s in subj:
+        ks = sorted(f for f in files if f.startswith(s + "_"))
+        for i, f in enumerate(ks):
+            a = Image.open(os.path.join(ref_dir, f)).convert("RGB")
+            if os.path.exists(os.path.join(rerun_dir, f)):
+                pos.append(judge.p_same(a, Image.open(os.path.join(rerun_dir, f)).convert("RGB")))
+            g = ks[(i + 1) % len(ks)]
+            neg.append(judge.p_same(a, Image.open(os.path.join(ref_dir, g)).convert("RGB")))
+    return {"judge": judge.model_id, "positive_n": len(pos), "true_positive_rate": round(sum(p >= thr for p in pos) / max(len(pos), 1), 4),
+            "negative_n": len(neg), "true_negative_rate": round(sum(p < thr for p in neg) / max(len(neg), 1), 4),
+            "pos_p": [round(p, 3) for p in pos], "neg_p": [round(p, 3) for p in neg]}

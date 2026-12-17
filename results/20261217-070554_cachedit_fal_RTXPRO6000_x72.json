@@ -1,0 +1,1149 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T11:39:18.928202Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0",
+  "cache-dit": "1.5.10",
+  "torchao": "0.18.0"
+ },
+ "system": "cachedit",
+ "preset": "fal",
+ "config": {
+  "attn_backend": "_native_cudnn",
+  "vae_memory_format_error": "RuntimeError('required rank 5 tensor to use channels_last_3d format')",
+  "cache_dit": {
+   "Fn_compute_blocks": 1,
+   "Bn_compute_blocks": 0,
+   "residual_diff_threshold": 0.12,
+   "max_warmup_steps": 8,
+   "max_cached_steps": -1,
+   "max_continuous_cached_steps": 3,
+   "enable_separate_cfg": true,
+   "taylorseer_order": 1
+  },
+  "compile": {
+   "how": "transformer.compile_repeated_blocks(fullgraph=False)",
+   "mode": "max-autotune-no-cudagraphs"
+  }
+ },
+ "load_s": 49.1,
+ "warmup_calls_s": [
+  113.349,
+  16.429,
+  17.548,
+  17.55,
+  17.572,
+  17.609,
+  17.631,
+  17.649,
+  17.658,
+  16.633,
+  17.679,
+  17.664,
+  16.607
+ ],
+ "warmup_s": 321.6,
+ "runs": [
+  {
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 16.616,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 16.619,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 17.687,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 17.7,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 17.654,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 17.652,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 17.656,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 17.648,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 17.667,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 16.619,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 17.675,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "sneaker",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 17.668,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 17.654,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 17.657,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 17.65,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 17.654,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 17.644,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 17.668,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 17.683,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 17.682,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 17.671,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 17.674,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 17.672,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "teapot",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 17.668,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 16.615,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 16.612,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 16.616,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 16.62,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 16.619,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 16.611,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 17.671,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 16.614,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 16.615,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 17.667,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 16.625,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "robot",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 16.604,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 16.62,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 17.663,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 16.607,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 17.661,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 17.653,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 16.617,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 16.622,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 17.663,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 17.674,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 17.667,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 17.672,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "chair",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 17.667,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 17.666,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 17.67,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 17.674,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 16.629,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 16.624,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 16.617,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 17.683,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 17.682,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 16.615,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 17.675,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 17.681,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "person",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 16.632,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "wall_s": 17.676,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "wall_s": 17.679,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "wall_s": 17.681,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 3,
+   "wall_s": 16.627,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 4,
+   "wall_s": 17.676,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 5,
+   "wall_s": 17.67,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 6,
+   "wall_s": 17.677,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 7,
+   "wall_s": 17.673,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 8,
+   "wall_s": 16.624,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 9,
+   "wall_s": 17.673,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 10,
+   "wall_s": 17.667,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "car",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 11,
+   "wall_s": 16.617,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "median_wall_s": 17.663,
+ "p90_wall_s": 17.681,
+ "mean_wall_s": 17.304,
+ "out_dir": "/data/out/cachedit_fal_x72",
+ "peak_mem_gb": 58.42,
+ "cache_stats": "[CacheStats(cache_options={'cache_config': DBCacheConfig(cache_type=<CacheType.DBCache: 'DBCache'>, Fn_compute_blocks=1, Bn_compute_blocks=0, residual_diff_threshold=0.12, max_accumulated_residual_diff_threshold=None, max_warmup_steps=8, warmup_interval=1, max_cached_steps=-1, max_continuous_cached_steps=3, enable_separate_cfg=True, cfg_compute_first=False, cfg_diff_compute_separate=True, num_inference_steps=None, steps_computation_mask=None, steps_computation_policy='dynamic', force_refresh_step_hint=None, force_refresh_step_policy='once', enable_seacache=False, seacache_mode='flow', seacache_feature_shape=None, seacache_power_exp=2.0, seacache_ab_schedule=None, enable_softcache=False, softcache_tau=0.5, softcache_jf_max=8.0, softcache_sigma_hi=0.9, softcache_raw_rel_l1_max=0.18, mode='v1'), 'calibrator_config': TaylorSeerCalibratorConfig(enable_calibrator=True, enable_encoder_calibrator=True, calibrator_type='taylorseer', calibrator_cache_type='residual', calibrator_kwargs={}, taylorseer_order=1), 'name': 'transformer_blocks_47896251986192'}, cached_steps=[8, 9, 11, 12, 13, 15, 16, 17, 19, 20, 21, 23, 25], residual_diffs={'8': 0.04756944444444444, '9': 0.07222222222222222, '10': 0.13402777777777777, '11': 0.038675742574257425, '12': 0.06621287128712872, '13': 0.09344059405940594, '15': 0.03867713004484305, '16': 0.057455156950672645, '17': 0.10145739910313901, '19': 0.036415289256198344, '20': 0.0759297520661157, '21': 0.11931818181818182, '23': 0.06659836065573771, '24': 0.1444672131147541, '25': 0.10903083700440529, '26': 0.29295154185022027, '27': 0.5780346820809249}, cfg_cached_steps=[8, 9, 11, 12, 13, 15, 16, 17, 19, 20, 21, 23, 25], cfg_residual_diffs={'8': 0.04756944444444444, '9': 0.07222222222222222, '10': 0.13472222222222222, '11': 0.03902363184079602, '12': 0.06654228855721393, '13': 0.0945273631840796, '15': 0.03867713004484305, '16': 0.057455156950672645, '17': 0.10145739910313901, '19': 0.036415289256198344, '20': 0.0759297520661157, '21': 0.11931818181818182, '23': 0.06659836065573771, '24': 0.14344262295081966, '25': 0.10903083700440529, '26': 0.29295154185022027, '27': 0.5780346820809249}, accumulated_cached_steps=13, cfg_accumulated_cached_steps=13, accumulated_executed_steps=28, accumulated_transformer_executed_steps=56, parallelism_config=None, quantize_config=None), CacheStats(cache_options={'cache_config': DBCacheConfig(cache_type=<CacheType.DBCache: 'DBCache'>, Fn_compute_blocks=1, Bn_compute_blocks=0, residual_diff_threshold=0.12, max_accumulated_residual_diff_threshold=None, max_warmup_steps=8, warmup_interval=1, max_cached_steps=-1, max_continuous_cached_steps=3, enable_separate_cfg=True, cfg_compute_first=False, cfg_diff_compute_separate=True, num_inference_steps=None, steps_computation_mask=None, steps_computation_policy='dynamic', force_refresh_step_hint=None, force_refresh_step_policy='once', enable_seacache=False, seacache_mode='flow', seacache_feature_shape=None, seacache_power_exp=2.0, seacache_ab_schedule=None,",
+ "git": {
+  "commit": "77f223341b58672bc5d59aed1007b3e47a0afeb0",
+  "dirty": false
+ },
+ "wall_clock_container_s": 1652.8
+}

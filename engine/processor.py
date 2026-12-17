@@ -20,6 +20,7 @@ ATTN_IMPL = {"name": "cudnn"}   # module-level switch: "cudnn", "flash", "sage2"
 
 
 ROPE = {"real": True}
+LAYOUT = {"bhsd": True}
 
 
 def rope(x: torch.Tensor, freqs: torch.Tensor) -> torch.Tensor:
@@ -84,6 +85,8 @@ class FusedQwenAttnProcessor:
         q = torch.cat([tq, iq], 1).transpose(1, 2)
         k = torch.cat([tk, ik], 1).transpose(1, 2)
         v = torch.cat([tv, iv], 1).transpose(1, 2)
+        if LAYOUT["bhsd"]:     # one fused norm+rope+cat+transpose write; cuDNN then needs no layout copies
+            q, k, v = q.contiguous(), k.contiguous(), v.contiguous()
         mask = None
         if encoder_hidden_states_mask is not None:
             im = torch.ones((b, s_img), dtype=torch.bool, device=hidden_states.device)
