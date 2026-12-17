@@ -43,8 +43,10 @@ def panel(ax, rows, title, offsets):
         ax.scatter([s], [lp], s=64, color=OURS if ours else COMP, edgecolor="white", linewidth=2, zorder=3)
         txt = f"{lab}" + (f"  ({pose:.0f}% pose)" if pose is not None else "")
         dx, dy, ha = offsets.get(lab, (6, 4, "left"))
+        far = abs(dx) > 20 or abs(dy) > 20                       # leader line for labels placed away from the dot
         ax.annotate(txt, (s, lp), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=8.5,
-                    color=INK if ours else INK2, fontweight="bold" if ours else "normal")
+                    color=INK if ours else INK2, fontweight="bold" if ours else "normal",
+                    arrowprops=dict(arrowstyle="-", color="#9e9e9e", lw=0.8, shrinkA=2, shrinkB=4) if far else None)
     ax.set_title(title, loc="left", fontsize=11, color=INK)
     ax.set_xlabel("seconds per image (median, 1x RTX PRO 6000)", fontsize=9, color=INK2)
     ax.grid(True, color=GRID, linewidth=0.8)
@@ -62,8 +64,8 @@ def main():
     panel(axes[0], FAL, "fal preset: 28 steps, true CFG 4.5", {
         "diffusers stock": (-6, 6, "right"), "vLLM-Omni exact": (6, 4, "left"), "exact": (6, -12, "left"),
         "SGLang + cache-dit": (6, -2, "left"), "vLLM-Omni + cache-dit": (6, 6, "left"),
-        "fast": (-8, 6, "right"), "balanced": (8, -3, "left"), "cache-dit": (-6, -12, "right"),
-        "quality": (8, -3, "left")})
+        "fast": (-8, 6, "right"), "balanced": (25, 18, "left"), "cache-dit": (-12, -48, "left"),
+        "quality": (-30, -24, "right")})
     axes[0].set_xlim(0, 42)
     panel(axes[1], L4, "lightning4 preset: 4 steps, CFG off", {
         "diffusers stock": (-6, 6, "right"), "turbo-max": (6, -12, "left"), "turbo": (6, -10, "left"),
