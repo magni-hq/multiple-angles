@@ -19,6 +19,9 @@ seconds per image after warm-up. Quality gate vs the BF16 diffusers reference of
 | **cache-dit 1.5.10** | DBCache F1B0 rdt 0.12 + TaylorSeer o1 + compile (13/28 steps cached) | **17.66** | 0.029 | 0.987 | pass | `results/*_cachedit_fal_RTXPRO6000_std.json` |
 | Nunchaku 1.3.0.dev | community 2511 SVDQuant NVFP4 r128 (patched for zero_cond_t + Qwen LoRA) | 27.31 | 0.097 | 0.965 | fail (wrong views) | `results/*_nunchaku_fal_RTXPRO6000_std.json` |
 | Nunchaku 1.3.0.dev | best_quality NVFP4 r256 | 28.64 | 0.081 | 0.968 | fail | `results/*_nunchaku_fal_RTXPRO6000_std_bq.json` |
+| SGLang Diffusion 1.0.0 | stock (native backend, `/v1/images/edits`) | 30.38 | 0.067 | 0.969 | fail | `results/20261217-060519_sglang_fal_stock_RTXPRO6000_std.json` |
+| SGLang Diffusion 1.0.0 | attention autotune (cuDNN) + performance-mode speed | 29.33 | 0.076 | 0.970 | fail | `results/20261217-062428_sglang_fal_best_RTXPRO6000_std.json` |
+| SGLang Diffusion 1.0.0 | + cache-dit DBCache (its defaults, rdt 0.24) | 12.25 | 0.079 | 0.965 | fail | `results/20261217-061617_sglang_fal_cachedit_RTXPRO6000_std.json` |
 | **ours** | fused QKV, FP8 linears, cuDNN, compile | 21.85 | 0.056 | 0.978 | fail (DINO) | `results/20261217-055411_fast_fal_RTXPRO6000_std_fused.json` |
 
 ## lightning4 preset (angles + Lightning 4-step LoRAs, CFG off)
@@ -33,6 +36,8 @@ seconds per image after warm-up. Quality gate vs the BF16 diffusers reference of
 | diffusers + torchao FP8 | image stream only (repaired) | 1.88 | 0.032 | 0.986 | pass | `results/*_diffcompile_fp8img_lightning4_RTXPRO6000_std.json` |
 | cache-dit 1.5.10 | lightning preset F16B16 (1/4 steps cached) | 2.18 | 0.019 | 0.991 | pass | `results/*_cachedit_lightning4_RTXPRO6000_std.json` |
 | Nunchaku 1.3.0.dev | NVFP4 + Lightning LoRA in the low-rank branch | 2.29 | 0.079 | 0.975 | fail | `results/*_nunchaku_lightning4_RTXPRO6000_std.json` |
+| SGLang Diffusion 1.0.0 | stock | 2.51 | 0.086 | 0.973 | fail (scheduler) | `results/20261217-061136_sglang_lightning4_stock_RTXPRO6000_std.json` |
+| SGLang Diffusion 1.0.0 | best flags, LoRAs merged | 2.26 | 0.085 | 0.973 | fail (scheduler) | `results/20261217-061134_sglang_lightning4_best_RTXPRO6000_std.json` |
 | **ours** | fused QKV, FP8, Sage2 attention, compile | **1.72** | 0.029 | 0.987 | pass | `results/20261217-054610_fast_lightning4_RTXPRO6000_std_sage2.json` |
 
 Notes: vLLM-Omni's FlashAttention-4 backend does not compile for sm_120 (CuTe error), FlashInfer attention needs
@@ -45,3 +50,10 @@ wheel for torch 2.15 (ran on torch 2.12.1 + cu130) and no Qwen-Image-Edit-2511 s
 path: both patched in `modal_apps/comp_diffusers_eco.py` (transformer cosine vs BF16+LoRA 0.9989 after patches).
 Nunchaku's 4-bit GEMMs do not make it faster at 8.4k tokens (480 ms/forward: attention 32 %, W4A4 GEMMs 31 %,
 ~35 % unfused elementwise ops). Compiled systems were warmed with every timed pose (each text length).
+
+SGLang notes: sglang 1.0.0 (`sglang[diffusion]`, torch 2.14.1+cu130), `sglang serve --model-type diffusion`, client
+in-container on localhost. It silently ignores the fal LoRA (keys prefixed `transformer.` match 0 layers; `set_lora`
+still returns 200): `comp_sglang.py` strips the prefix and aborts if a LoRA matches nothing. Its fal-preset output
+differs systematically from diffusers (median LPIPS ~0.048 vs a 0.006 same-math floor; visible smear on chair_03).
+Lightning rows fail because sglang 1.0.0 cannot set the Lightning scheduler (uses mu ~0.69 vs ln 3). torch.compile
+in sglang recompiles per new prompt length (~170 s) and was slower in steady state; not used for "best".
