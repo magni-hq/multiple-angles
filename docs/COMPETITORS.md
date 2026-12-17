@@ -97,3 +97,22 @@ Only clearly lower rows (SGLang + cache-dit 86 %, ours FP8+Sage+cache 92 %) indi
 | ours `turbo-max` | all steps FP8 + SageAttention 2 | **1.59** | 97.2 % | 0.073 / 0.048 | 0.973 |
 | ours (variant) | all steps FP8 + cuDNN | 1.69 | 98.6 % | 0.055 / 0.040 | 0.980 |
 | ours (variant) | step 1 BF16, FP8 + cuDNN after | 1.85 | 97.2 % | 0.035 / 0.025 | 0.987 |
+
+
+## Final shipped modes (72-image set, `engine/api.py` configs incl. 2D VAE)
+
+| mode | preset | s / image | pose agreement | LPIPS mean | DINO | result |
+|---|---|---:|---:|---:|---:|---|
+| `exact` | fal | 27.70 | 97.2 % | 0.036 | 0.986 | `results/20261217-103531_fast_fal_RTXPRO6000_x72_final_exact.json` |
+| `quality` | fal | 16.15 | 94.4 % | 0.050 | 0.977 | `results/20261217-110607_fast_fal_RTXPRO6000_x72_final_quality.json` |
+| `balanced` | fal | 13.64 | 93.1 % | 0.058 | 0.969 | `results/20261217-101546_fast_fal_RTXPRO6000_x72_final_balanced.json` |
+| `fast` | fal | 10.46 | 95.8 % | 0.064 | 0.962 | `results/20261217-101209_fast_fal_RTXPRO6000_x72_final_fast.json` |
+| (option) `fast` + SageAttention 2 in FP8 steps | fal | 10.06 | 95.8 % | 0.068 | 0.957 | `results/20261217-113331_fast_fal_RTXPRO6000_x72_fast_sage.json` |
+| (option) `fast` with FP8 from step 10 | fal | 10.20 | 95.8 % | 0.065 | 0.959 | `results/20261217-113420_fast_fal_RTXPRO6000_x72_fast_m10.json` |
+| `turbo` | lightning4 | 1.62 | 100 % | 0.034 | 0.985 | `results/20261217-093441_fast_lightning4_RTXPRO6000_x72_turbo_v.json` |
+| `turbo-max` | lightning4 | 1.48 | 95.8 % | 0.047 | 0.981 | `results/20261217-093449_fast_lightning4_RTXPRO6000_x72_turbomax_v.json` |
+
+Paired 95 % bootstrap intervals vs each competitor (same images): README "Is the quality difference real?" and
+`scripts/paired_compare.py`. Both `fast` options are statistically indistinguishable from vLLM-Omni + cache-dit
+(LPIPS +0.006 [-0.006, +0.017] and +0.003 [-0.011, +0.017]) while 14-15 % faster; `fast` keeps the slightly more
+conservative config.
