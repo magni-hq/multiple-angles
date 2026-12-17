@@ -7,7 +7,7 @@ NVIDIA RTX PRO 6000 Blackwell (sm_120, 96 GB). Input: one image and a camera pos
 
 ```python
 from engine.api import Engine
-eng = Engine("fast")   # "exact" | "quality" | "balanced" | "fast" | "turbo" | "turbo-max"
+eng = Engine("fast")   # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max"
 img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 ```
 
@@ -99,6 +99,28 @@ SGLang's own B200 cookbook 35 s); we did not call hosted APIs.
 What did not work on this GPU (details in [`docs/DECISIONS.md`](docs/DECISIONS.md)): plain NVFP4 W4A4 (own
 bit-exact kernels; 13 % per-layer error, washes images or flips poses), MXFP8 (30 % slower than row-wise FP8 in
 cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end blocks.
+
+## Modes
+
+| mode | preset | s / image (72-image median) | what it does |
+|---|---|---:|---|
+| `exact` | fal | 27.70 | BF16 math, same as stock diffusers up to kernel rounding |
+| `quality` | fal | 16.15 | BF16 + DBCache step caching (cache-dit's recipe) |
+| `balanced` | fal | 13.64 | BF16 for steps 1-12, FP8 after, DBCache |
+| `fast` | fal | 10.46 | BF16 for steps 1-12, FP8 after, aggressive DBCache |
+| `fast-max` | fal | 10.06 | `fast` + SageAttention 2 in the FP8 steps |
+| `turbo` | lightning4 | 1.62 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
+| `turbo-max` | lightning4 | 1.48 | `turbo` + one cached step |
+
+## Serving
+
+`modal_apps/serve.py` wraps `Engine` in a Modal class (one RTX PRO 6000 per container, `POST /generate`; not deployed
+by default). Start-up per container is ~1 min model load plus ~1-3 min compile and warm-up: the engine runs every
+encoded text length the 96-pose grammar produces, and repeats warm rounds until no length is slower than 1.25x the
+best, so no user request pays a `torch.compile` recompile (measured after warm-up: turbo 1.600-1.610 s, fast
+10.34-10.38 s on every request). Compiled graphs are specialised on image size: inputs are resized to ~1 MP keeping
+aspect, so warm the aspect ratios you expect with `Engine(mode, warm_sizes=Engine.COMMON_SIZES)`; an unwarmed
+ratio compiles once on first use.
 
 ## Layout
 
