@@ -91,3 +91,8 @@ and repeats warm rounds (at least two) until no length is slower than 1.25x the 
 fix: turbo 1.600-1.610 s, fast 10.34-10.38 s on every request (`modal_apps/stall_profile.py`: 12/12 requests
 1.60-1.63 s). The x72 benchmark warm-up warms the timed poses directly and is unaffected except for its one
 outlier, which this explains.
+
+**D-017 (2026-12-17) The composition step needs accurate attention too.** `turbo` with SageAttention 2 also in the
+BF16 first step (removes the cuDNN/Sage alternation): 1.56 s vs 1.62 s, but paired vs `turbo` LPIPS +0.041
+[+0.024, +0.060] and pose P(same) -0.052 [-0.105, -0.011] (both significant). Not adopted: step 1 keeps BF16 linears
+and cuDNN attention (`results/20261217-123455_fast_lightning4_RTXPRO6000_x72_turbo_sageall.json`).

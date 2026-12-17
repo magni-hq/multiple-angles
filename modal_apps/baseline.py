@@ -100,7 +100,9 @@ def _bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = 
     out["warmup"] = []
     # Compiled graphs are specialised per text length (pose phrases tokenize to different lengths); a server
     # pre-warms every length of the 96-pose grammar once at start-up, so the bench warms every pose it times.
-    warm = [BENCH_POSES[0]] + (list(BENCH_POSES[:n_poses]) if engine == "fast" else [])
+    # two full rounds for compiled engines: guards on the per-step precision flag do not always yield every
+    # (length x precision) variant in one pass (D-016)
+    warm = [BENCH_POSES[0]] + (2 * list(BENCH_POSES[:n_poses]) if engine == "fast" else [])
     for pose in warm:
         _, w = ref.timed_generate(pipe, timer, p, imgs[subj[0]], pose_prompt(*pose), seed=0)
         out["warmup"].append(w["wall_s"])
