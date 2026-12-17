@@ -36,9 +36,9 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | **this engine, `exact`** | BF16, fused QKV + norm/RoPE kernel, GELU epilogue, 2D VAE | **27.70** | **1.33x** | 97.2 % | 0.036 | 0.986 |
 | cache-dit 1.5.10 | BF16, DBCache + TaylorSeer + compile | 17.66 | 2.08x | 93.1 % | 0.045 | 0.979 |
 | **this engine, `quality`** | BF16 + DBCache (cache-dit's recipe, threshold 0.14) | **15.20** | **2.42x** | 95.8 % | 0.047 | 0.978 |
-| **this engine, `balanced`** | BF16 steps 1-12, FP8 after, DBCache (threshold 0.14) | **13.58** | **2.70x** | 95.8 % | 0.049 | 0.977 |
 | SGLang Diffusion 1.0.0 | + cache-dit | 11.98 | 3.06x | 86.1 % | 0.107 | 0.946 |
 | vLLM-Omni 0.34.0 | + cache-dit (F1B0, rdt 0.24) | 11.85 | 3.10x | 97.2 % | 0.062 | 0.968 |
+| **this engine, `balanced`** | BF16 steps 1-12, FP8 after, DBCache (threshold 0.20) | **11.20** | **3.28x** | 97.2 % | **0.051** | 0.972 |
 | **this engine, `fast`** | BF16 steps 1-12, FP8 after, same cache config as vLLM-Omni | **10.46** | **3.51x** | 95.8 % | 0.064 | 0.962 |
 
 ### lightning4 preset: angles LoRA + 4-step Lightning LoRA, CFG off
@@ -64,7 +64,8 @@ Per-image differences (ours minus competitor) with 95 % bootstrap confidence int
 |---|---|---|---|---|
 | `exact` vs vLLM-Omni exact | 27.70 vs 28.69 s | -0.002 [-0.018, +0.013] | -0.007 [-0.059, +0.045] | same quality, 3.5 % faster |
 | `quality` vs cache-dit | 15.20 vs 17.66 s | +0.001 [-0.008, +0.010] | +0.029 [-0.019, +0.081] | same quality, 14 % faster |
-| `balanced` vs cache-dit | 13.58 vs 17.66 s | +0.003 [-0.007, +0.013] | +0.032 [-0.017, +0.085] | same quality, 23 % faster |
+| `balanced` vs cache-dit | 11.20 vs 17.66 s | +0.005 [-0.005, +0.014] | +0.033 [-0.010, +0.085] | same quality, 37 % faster |
+| `balanced` vs vLLM-Omni + cache-dit | 11.20 vs 11.85 s | **-0.012 [-0.023, -0.001]** | -0.009 [-0.054, +0.037] | closer to the reference and 5.5 % faster |
 | `fast` vs vLLM-Omni + cache-dit | 10.46 vs 11.85 s | +0.002 [-0.011, +0.015] | -0.018 [-0.077, +0.037] | same quality, 12 % faster |
 | `turbo` vs vLLM-Omni (lightning) | 1.58 vs 2.27 s | +0.004 [-0.002, +0.011] | -0.003 [-0.031, +0.020] | same quality, 30 % faster |
 | `turbo` (1.62 s build) vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
@@ -117,8 +118,8 @@ volume, CFG batching (+2.5 % only).
 |---|---|---:|---|
 | `exact` | fal | 27.70 | BF16 math, same as stock diffusers up to kernel rounding |
 | `quality` | fal | 15.20 | BF16 + DBCache step caching (cache-dit's recipe, threshold 0.14) |
-| `balanced` | fal | 13.58 | BF16 for steps 1-12, FP8 after, DBCache |
-| `fast` | fal | 10.46 | BF16 for steps 1-12, FP8 after, aggressive DBCache |
+| `balanced` | fal | 11.20 | BF16 for steps 1-12, FP8 after, DBCache (threshold 0.20) |
+| `fast` | fal | 10.46 | as `balanced` with a more aggressive cache threshold (0.24) |
 | `fast-max` | fal | 10.06 | `fast` + SageAttention 2 in the FP8 steps |
 | `turbo` | lightning4 | 1.58 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
 | `turbo-max` | lightning4 | 1.45 | `turbo` + one cached step (trades some fidelity for speed) |

@@ -25,7 +25,7 @@ FAL = [
     ("SGLang + cache-dit", 11.98, 0.107, 86.1, False),
     ("exact", 27.70, 0.036, 97.2, True),
     ("quality", 15.20, 0.047, 95.8, True),
-    ("balanced", 13.58, 0.049, 95.8, True),
+    ("balanced", 11.20, 0.051, 97.2, True),
     ("fast", 10.46, 0.064, 95.8, True),
 ]
 L4 = [
@@ -64,8 +64,8 @@ def main():
     panel(axes[0], FAL, "fal preset: 28 steps, true CFG 4.5", {
         "diffusers stock": (-6, 6, "right"), "vLLM-Omni exact": (6, 4, "left"), "exact": (6, -12, "left"),
         "SGLang + cache-dit": (6, -2, "left"), "vLLM-Omni + cache-dit": (6, 6, "left"),
-        "fast": (-8, 6, "right"), "balanced": (25, 18, "left"), "cache-dit": (-12, -48, "left"),
-        "quality": (-30, -24, "right")})
+        "fast": (-8, 6, "right"), "balanced": (-10, -50, "left"), "cache-dit": (20, -66, "left"),
+        "quality": (22, 22, "left")})
     axes[0].set_xlim(0, 42)
     panel(axes[1], L4, "lightning4 preset: 4 steps, CFG off", {
         "diffusers stock": (-6, 6, "right"), "turbo-max": (6, -12, "left"), "turbo": (6, -10, "left"),

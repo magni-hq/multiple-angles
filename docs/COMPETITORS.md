@@ -108,7 +108,8 @@ Only clearly lower rows (SGLang + cache-dit 86 %, ours FP8+Sage+cache 92 %) indi
 | `quality` (rdt 0.14, shipped) | fal | 15.20 | 95.8 % | 0.047 | 0.978 | `results/20261217-142246_fast_fal_RTXPRO6000_x72_quality14.json` |
 | (rejected) `quality` rdt 0.16 | fal | 15.36 | 91.7 % | 0.058 | 0.971 | `results/20261217-142343_fast_fal_RTXPRO6000_x72_quality16.json` |
 | `balanced` (rdt 0.16) | fal | 13.64 | 93.1 % | 0.058 | 0.969 | `results/20261217-101546_fast_fal_RTXPRO6000_x72_final_balanced.json` |
-| `balanced` (rdt 0.14, shipped) | fal | 13.58 | 95.8 % | 0.049 | 0.977 | `results/20261217-151130_fast_fal_RTXPRO6000_x72_balanced14.json` |
+| `balanced` (DBCache rdt 0.14, TaylorSeer, kernels) | fal | 13.58 | 95.8 % | 0.049 | 0.977 | `results/20261217-151130_fast_fal_RTXPRO6000_x72_balanced14.json` |
+| `balanced` (cache rdt 0.20, warm-up 4, shipped) | fal | 11.20 | 97.2 % | 0.051 | 0.972 | `results/20261217-153452_fast_fal_RTXPRO6000_x72_fast20rdt.json` |
 | `fast` | fal | 10.46 | 95.8 % | 0.064 | 0.962 | `results/20261217-101209_fast_fal_RTXPRO6000_x72_final_fast.json` |
 | (option) `fast` + SageAttention 2 in FP8 steps | fal | 10.06 | 95.8 % | 0.068 | 0.957 | `results/20261217-113331_fast_fal_RTXPRO6000_x72_fast_sage.json` |
 | (option) `fast` with FP8 from step 10 | fal | 10.20 | 95.8 % | 0.065 | 0.959 | `results/20261217-113420_fast_fal_RTXPRO6000_x72_fast_m10.json` |
