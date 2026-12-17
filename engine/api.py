@@ -52,11 +52,19 @@ MODES = {
 
 
 class Engine:
+    """One Engine per process: the per-step precision flag and attention-kernel choice are module-level state
+    (engine/state.py, engine/processor.py) read inside compiled graphs. `modal_apps/serve.py` runs one mode per
+    container."""
+
+    _instances = 0
     # aspect ratios a deployment may want warm (the pipeline resizes inputs to ~1 MP keeping aspect, and compiled
     # graphs are specialised on the resulting token count)
     COMMON_SIZES = ((1024, 1024), (1184, 880), (880, 1184), (1344, 768), (768, 1344), (1248, 832), (832, 1248))
 
     def __init__(self, mode: str = "fast", warm_sizes: tuple = ((1024, 1024),), prewarm: bool = True):
+        if Engine._instances:
+            raise RuntimeError("one Engine per process (shared per-step precision state); start another process")
+        Engine._instances += 1
         preset_name, cfg = MODES[mode]
         self.mode, self.preset, self.cfg = mode, ref.PRESETS[preset_name], cfg
         t0 = time.perf_counter()
