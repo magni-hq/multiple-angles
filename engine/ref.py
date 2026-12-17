@@ -1,0 +1,129 @@
+"""Reference pipeline: stock diffusers QwenImageEditPlusPipeline + the fal Multiple Angles LoRA, BF16.
+
+This is the correctness oracle and the "stock" speed baseline. Every faster path is compared to its images.
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import asdict, dataclass
+
+import torch
+
+BASE_ID = "Qwen/Qwen-Image-Edit-2511"
+LORA_ID = "fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA"
+LORA_FILE = "qwen-image-edit-2511-multiple-angles-lora.safetensors"
+LORA_REV = "e3066224ab74263f4a5b6179cd1a3b0a15577e44"
+LIGHTNING_ID = "lightx2v/Qwen-Image-Edit-2511-Lightning"
+
+
+@dataclass(frozen=True)
+class Preset:
+    name: str
+    steps: int
+    true_cfg: float
+    lora_scale: float = 1.0
+    lightning: bool = False
+
+
+PRESETS = {
+    # fal's hosted endpoint defaults (fal-ai/qwen-image-edit-2511-multiple-angles): the parity target.
+    "fal": Preset("fal", steps=28, true_cfg=4.5),
+    # Qwen model-card defaults.
+    "card": Preset("card", steps=40, true_cfg=4.0),
+    # Few-step: lightx2v 4-step Lightning LoRA stacked with the angles LoRA, CFG-free. Quality to be gated.
+    "lightning4": Preset("lightning4", steps=4, true_cfg=1.0, lightning=True),
+}
+
+
+class StageTimer:
+    """CUDA-event timing of the text encoder, each transformer call, and the VAE via forward hooks."""
+
+    def __init__(self, pipe):
+        self.events: dict[str, list] = {"text_encoder": [], "transformer": [], "vae_encode": [], "vae_decode": []}
+        self._h = []
+        self._hook(pipe.text_encoder, "text_encoder")
+        self._hook(pipe.transformer, "transformer")
+        vae = pipe.vae
+        for attr, key in (("encode", "vae_encode"), ("decode", "vae_decode")):
+            orig = getattr(vae, attr)
+
+            def wrapped(*a, _orig=orig, _key=key, **k):
+                s, e = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+                s.record()
+                out = _orig(*a, **k)
+                e.record()
+                self.events[_key].append((s, e))
+                return out
+            setattr(vae, attr, wrapped)
+
+    def _hook(self, mod, key):
+        st = {}
+
+        def pre(_m, _a):
+            st["s"] = torch.cuda.Event(enable_timing=True)
+            st["s"].record()
+
+        def post(_m, _a, _o):
+            e = torch.cuda.Event(enable_timing=True)
+            e.record()
+            self.events[key].append((st["s"], e))
+        self._h += [mod.register_forward_pre_hook(pre), mod.register_forward_hook(post)]
+
+    def reset(self):
+        for v in self.events.values():
+            v.clear()
+
+    def summary(self) -> dict:
+        torch.cuda.synchronize()
+        out = {}
+        for k, v in self.events.items():
+            ms = [s.elapsed_time(e) for s, e in v]
+            out[k] = {"calls": len(ms), "total_ms": round(sum(ms), 2),
+                      "mean_ms": round(sum(ms) / len(ms), 2) if ms else None}
+        return out
+
+
+def load(preset: Preset, device: str = "cuda"):
+    from diffusers import QwenImageEditPlusPipeline
+
+    pipe = QwenImageEditPlusPipeline.from_pretrained(BASE_ID, torch_dtype=torch.bfloat16)
+    pipe.load_lora_weights(LORA_ID, weight_name=LORA_FILE, revision=LORA_REV, adapter_name="angles")
+    names, scales = ["angles"], [preset.lora_scale]
+    if preset.lightning:
+        import math
+
+        from diffusers import FlowMatchEulerDiscreteScheduler
+        pipe.load_lora_weights(LIGHTNING_ID, adapter_name="lightning",
+                               weight_name="Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors")
+        names.append("lightning")
+        scales.append(1.0)
+        # Scheduler from ModelTC/Qwen-Image-Lightning generate_with_diffusers.py.
+        pipe.scheduler = FlowMatchEulerDiscreteScheduler.from_config({
+            "base_image_seq_len": 256, "base_shift": math.log(3), "invert_sigmas": False,
+            "max_image_seq_len": 8192, "max_shift": math.log(3), "num_train_timesteps": 1000,
+            "shift": 1.0, "shift_terminal": None, "stochastic_sampling": False, "time_shift_type": "exponential",
+            "use_beta_sigmas": False, "use_dynamic_shifting": True, "use_exponential_sigmas": False,
+            "use_karras_sigmas": False})
+    pipe.set_adapters(names, adapter_weights=scales)
+    pipe.fuse_lora(adapter_names=names, lora_scale=1.0)
+    pipe.unload_lora_weights()
+    pipe.to(device)
+    pipe.set_progress_bar_config(disable=True)
+    return pipe
+
+
+def generate(pipe, preset: Preset, image, prompt: str, seed: int):
+    g = torch.Generator(device="cuda").manual_seed(seed)
+    return pipe(image=[image], prompt=prompt, negative_prompt=" ", true_cfg_scale=preset.true_cfg,
+                guidance_scale=1.0, num_inference_steps=preset.steps, generator=g, num_images_per_prompt=1).images[0]
+
+
+def timed_generate(pipe, timer: StageTimer, preset: Preset, image, prompt: str, seed: int):
+    timer.reset()
+    torch.cuda.synchronize()
+    t0 = time.perf_counter()
+    img = generate(pipe, preset, image, prompt, seed)
+    torch.cuda.synchronize()
+    wall = time.perf_counter() - t0
+    return img, {"wall_s": round(wall, 3), "stages": timer.summary(), "preset": asdict(preset)}
