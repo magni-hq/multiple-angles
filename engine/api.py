@@ -13,8 +13,9 @@ Modes (settings and measured numbers in README.md / CHANGELOG.md):
           FP8 linears + SageAttention 2; compiled VAE + text encoder.
   turbo-max : turbo + cache-dit's Lightning preset (F16B16, rdt 0.8, one cached step).
 
-Compiled graphs are specialised per text length; every prompt length of the 96-pose grammar is warmed at start-up,
-so no request pays a compile. A new input aspect ratio (other than the warmed one) compiles once on first use.
+Compiled graphs are specialised per text length and image token count; every prompt length of the 96-pose grammar is
+warmed at start-up for each size in `warm_sizes` (default: square). An input whose ~1 MP resize gives a size that was
+not warmed compiles once on first use (minutes); pass `warm_sizes=Engine.COMMON_SIZES` to warm common aspect ratios.
 """
 
 from __future__ import annotations
@@ -41,7 +42,11 @@ MODES = {
 
 
 class Engine:
-    def __init__(self, mode: str = "fast", warm_size: tuple[int, int] = (1024, 1024), prewarm: bool = True):
+    # aspect ratios a deployment may want warm (the pipeline resizes inputs to ~1 MP keeping aspect, and compiled
+    # graphs are specialised on the resulting token count)
+    COMMON_SIZES = ((1024, 1024), (1184, 880), (880, 1184), (1344, 768), (768, 1344), (1248, 832), (832, 1248))
+
+    def __init__(self, mode: str = "fast", warm_sizes: tuple = ((1024, 1024),), prewarm: bool = True):
         preset_name, cfg = MODES[mode]
         self.mode, self.preset, self.cfg = mode, ref.PRESETS[preset_name], cfg
         t0 = time.perf_counter()
@@ -49,7 +54,8 @@ class Engine:
         self.load_s = time.perf_counter() - t0
         self.warm_s = 0.0
         if prewarm:
-            self.prewarm(warm_size)
+            for sz in warm_sizes:
+                self.prewarm(sz)
 
     def prewarm(self, size: tuple[int, int] = (1024, 1024)) -> list[str]:
         """Run one request per distinct tokenized prompt length of the 96-pose grammar."""
@@ -73,7 +79,7 @@ class Engine:
             ref.generate(self.pipe, self.preset, img, p, seed=0)
         for k, p in enumerate(list(by_len.values())[:3]):     # a few more seeds: exercise cached-step paths
             ref.generate(self.pipe, self.preset, img, p, seed=k + 1)
-        self.warm_s = time.perf_counter() - t0
+        self.warm_s += time.perf_counter() - t0
         return list(by_len.values())
 
     def generate(self, image: Image.Image, azimuth: int = 0, elevation: int = 0, distance: float = 1.0,

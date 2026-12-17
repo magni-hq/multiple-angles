@@ -63,3 +63,7 @@ timed request, in the transformer), although that prompt was warmed; all-Sage an
 **D-012 (2026-12-17) Exact Conv2d VAE path.** The causal 3D VAE on a single frame reduces exactly to Conv2d on the
 last temporal kernel slice (`fast.install_vae2d`): encode 44 -> 17 ms, decode 70 -> 25 ms; outputs equal up to
 summation order (LPIPS 0.012 vs the Conv3d path, 6 images). Enabled in every API mode.
+
+**D-013 (2026-12-17) Static step-computation masks rejected.** cache-dit's static "fast" mask (11 of 28 steps
+computed, TaylorSeer o1) with BF16->FP8 at step 12 or 8: 11.0 / 10.7 s, pose agreement 97.2 %, but LPIPS 0.19
+(vs 0.061 for dynamic DBCache at 10.55 s). Deterministic latency is not worth that quality loss here.
