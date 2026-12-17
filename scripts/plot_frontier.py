@@ -34,6 +34,7 @@ L4 = [
     ("torchao FP8", 1.87, 0.060, 98.6, False),
     ("turbo", 1.58, 0.036, 98.6, True),
     ("turbo-max", 1.45, 0.045, 95.8, True),
+    ("turbo-3 (exp.)", 1.27, 0.054, 98.6, True),
 ]
 
 
@@ -65,7 +66,9 @@ def main():
         "quality": (8, -3, "left")})
     axes[0].set_xlim(0, 42)
     panel(axes[1], L4, "lightning4 preset: 4 steps, CFG off", {
-        "diffusers stock": (-6, 6, "right"), "turbo-max": (6, 4, "left"), "turbo": (6, -10, "left")})
+        "diffusers stock": (-6, 6, "right"), "turbo-max": (6, -12, "left"), "turbo": (6, -10, "left"),
+        "turbo-3 (exp.)": (6, 4, "left")})
+    axes[1].set_xlim(1.1, 3.05)
     axes[0].set_ylabel("LPIPS vs stock BF16 output (lower = closer)", fontsize=9, color=INK2)
     h = [plt.Line2D([], [], marker="o", ls="", color=OURS, markersize=8, label="this engine"),
          plt.Line2D([], [], marker="o", ls="", color=COMP, markersize=8, label="other systems (measured)")]
