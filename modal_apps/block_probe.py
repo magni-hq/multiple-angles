@@ -33,7 +33,7 @@ def _bench(fn, iters=10):
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=1800)
-def run(attn: str = "cudnn", quant: str = "") -> dict:
+def run(attn: str = "cudnn", quant: str = "", mode_test: bool = False) -> dict:
     import copy
 
     import torch
@@ -66,10 +66,12 @@ def run(attn: str = "cudnn", quant: str = "") -> dict:
     a.txt_qkv = processor.fuse_linears([a.add_q_proj, a.add_k_proj, a.add_v_proj])
     a.set_processor(processor.FusedQwenAttnProcessor())
     processor.ATTN_IMPL["name"] = attn
-    if quant == "fp8":
-        from engine.fast import FUSED_LINEARS, FP8Linear, _swap
+    if quant in ("fp8", "fp4mlp", "fp4all"):
+        from engine.fast import FUSED_LINEARS, MLP_LINEARS, FP8Linear, _swap
+        from engine.kernels.nvfp4 import NVFP4Linear
         for pth in FUSED_LINEARS:
-            _swap(fused, pth, FP8Linear)
+            use4 = quant == "fp4all" or (quant == "fp4mlp" and pth in MLP_LINEARS)
+            _swap(fused, pth, NVFP4Linear if use4 else FP8Linear)
     with torch.no_grad():
         e0, h0 = call(blk)
         e1, h1 = call(fused)
@@ -118,6 +120,18 @@ def run(attn: str = "cudnn", quant: str = "") -> dict:
                     image_rotary_emb=rope, modulate_index=modulate_index), 20)
                 del fb
         out["ab_compiled_ms"] = res
+        # inductor max-autotune (Triton GEMM templates vs cuBLAS) on the qkv-kernel + gelu variant
+        if mode_test:
+            fb = copy.deepcopy(fused)
+            for mlp in (fb.img_mlp, fb.txt_mlp):
+                mlp.net[0] = F_.GeluProj(mlp.net[0])
+            processor.QKV_KERNEL["on"] = True
+            torch._dynamo.reset()
+            cma = torch.compile(fb, mode="max-autotune-no-cudagraphs")
+            kw = dict(hidden_states=hs, encoder_hidden_states=ehs, encoder_hidden_states_mask=None, temb=temb,
+                      image_rotary_emb=rope, modulate_index=modulate_index)
+            cma(**kw)
+            out["maxautotune_qkv1_gelu1_ms"] = _bench(lambda: cma(**kw), 20)
         processor.QKV_KERNEL["on"] = False
         # CFG batching: one batch-2 call vs two batch-1 calls (same text length here)
         hs2, ehs2 = torch.cat([hs, hs]), torch.cat([ehs, ehs])
@@ -151,8 +165,8 @@ def run(attn: str = "cudnn", quant: str = "") -> dict:
 
 
 @app.local_entrypoint()
-def main(attn: str = "cudnn", quant: str = ""):
+def main(attn: str = "cudnn", quant: str = "", mode_test: bool = False):
     with Timer() as t:
-        r = run.remote(attn, quant)
+        r = run.remote(attn, quant, mode_test)
     r["git"] = git_state()
     print(write_result(f"blockprobe_{attn}{quant}_RTXPRO6000", r))

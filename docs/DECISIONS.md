@@ -70,3 +70,9 @@ summation order (LPIPS 0.012 vs the Conv3d path, 6 images). Enabled in every API
 **D-013 (2026-12-17) Static step-computation masks rejected.** cache-dit's static "fast" mask (11 of 28 steps
 computed, TaylorSeer o1) with BF16->FP8 at step 12 or 8: 11.0 / 10.7 s, pose agreement 97.2 %, but LPIPS 0.19
 (vs 0.061 for dynamic DBCache at 10.55 s). Deterministic latency is not worth that quality loss here.
+
+**D-014 (2026-12-17) NVFP4 closed; max-autotune not adopted.** One compiled block (fused QKV kernel + GELU
+epilogue): FP8 linears 5.86 ms; NVFP4 MLP 5.60 ms (-4.5 %), NVFP4 all 5.48 ms (-6.5 %), but the block's output error
+vs BF16 rises from 9 % to 16 % / 30 %. Inductor `max-autotune-no-cudagraphs`: BF16 block 7.94 -> 7.96 ms (none),
+FP8 block 6.04-6.19 -> 5.85 ms (inside the ~3 % container-to-container spread); not worth the compile time.
+Hosted APIs (fal, WaveSpeed, Replicate) were not measured.
