@@ -32,6 +32,7 @@ class FastCfg:
     fp4: str = ""          # "", "mlp" (MLP linears NVFP4, rest FP8) or "all" (every block linear NVFP4)
     vae_compile: bool = False  # torch.compile the VAE encoder/decoder
     te_compile: bool = False   # torch.compile the Qwen2.5-VL language model (dynamic shapes)
+    te_static: bool = False    # compile it with static shapes instead (needs pre-warm of every encoded length)
     bf16_blocks: str = ""  # dot-separated block indices kept in BF16 (e.g. "0.1.58.59"); the error-sensitive ends
     cache: str = ""        # "" | "dbc" (DBCache F1B0 rdt .12 warmup 8 max-consecutive 3 + TaylorSeer o1, per-CFG-branch)
                            # | "dbc_v" (F1B0 rdt .24 warmup 4 max-consecutive 3, no TaylorSeer: vLLM-Omni example)
@@ -218,7 +219,7 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
         v.decoder = torch.compile(v.decoder, dynamic=False)
     if cfg.te_compile:
         lm = pipe.text_encoder.model.language_model
-        pipe.text_encoder.model.language_model = torch.compile(lm, dynamic=True)
+        pipe.text_encoder.model.language_model = torch.compile(lm, dynamic=not cfg.te_static)
     if cfg.cache:
         import cache_dit
         from cache_dit import DBCacheConfig, TaylorSeerCalibratorConfig

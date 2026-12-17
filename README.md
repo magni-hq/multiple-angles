@@ -51,7 +51,7 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | SGLang Diffusion 1.0.0 | best (std set; cannot set the Lightning scheduler) | 2.26 | - | - | 0.085 | 0.973 |
 | cache-dit 1.5.10 | Lightning preset (std set) | 2.18 | 1.33x | - | 0.019 | 0.991 |
 | diffusers + torchao FP8 | image-stream FP8 + compile | 1.87 | 1.55x | 98.6 % | 0.060 | 0.980 |
-| **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels, 2D VAE | **1.62** | **1.79x** | **100 %** | 0.034 | 0.985 |
+| **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels, 2D VAE, static-shape text encoder | **1.58** | **1.83x** | 98.6 % | 0.036 | 0.986 |
 | **this engine, `turbo-max`** | `turbo` + one cached step | **1.48** | **1.96x** | 95.8 % | 0.047 | 0.981 |
 
 ### Is the quality difference real? Paired comparisons on the same 72 images
@@ -65,8 +65,8 @@ Per-image differences (ours minus competitor) with 95 % bootstrap confidence int
 | `quality` vs cache-dit | 16.15 vs 17.66 s | +0.005 [-0.003, +0.014] | +0.004 [-0.042, +0.051] | same quality, 8.6 % faster |
 | `balanced` vs cache-dit | 13.64 vs 17.66 s | +0.012 [+0.002, +0.023] | -0.003 [-0.060, +0.052] | 23 % faster, slightly further from the reference image, same poses |
 | `fast` vs vLLM-Omni + cache-dit | 10.46 vs 11.85 s | +0.002 [-0.011, +0.015] | -0.018 [-0.077, +0.037] | same quality, 12 % faster |
-| `turbo` vs vLLM-Omni (lightning) | 1.62 vs 2.27 s | +0.003 [-0.001, +0.007] | +0.004 [-0.008, +0.018] | same quality, 29 % faster |
-| `turbo` vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
+| `turbo` vs vLLM-Omni (lightning) | 1.58 vs 2.27 s | +0.004 [-0.002, +0.011] | -0.003 [-0.031, +0.020] | same quality, 30 % faster |
+| `turbo` (1.62 s build) vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
 | `turbo-max` vs torchao FP8 | 1.48 vs 1.87 s | -0.014 [-0.024, -0.003] | -0.020 [-0.056, +0.005] | better LPIPS, 21 % faster |
 
 Rows marked "std set" were measured on the 24-image subset (first 4 poses); pose agreement is only computed on the
@@ -109,7 +109,7 @@ cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end bloc
 | `balanced` | fal | 13.64 | BF16 for steps 1-12, FP8 after, DBCache |
 | `fast` | fal | 10.46 | BF16 for steps 1-12, FP8 after, aggressive DBCache |
 | `fast-max` | fal | 10.06 | `fast` + SageAttention 2 in the FP8 steps |
-| `turbo` | lightning4 | 1.62 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
+| `turbo` | lightning4 | 1.58 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
 | `turbo-max` | lightning4 | 1.48 | `turbo` + one cached step |
 
 ## Serving
@@ -117,7 +117,8 @@ cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end bloc
 `modal_apps/serve.py` wraps `Engine` in a Modal class (one RTX PRO 6000 per container, `POST /generate`; not deployed
 by default). Start-up per container is ~1 min model load plus ~1-3 min compile and warm-up: the engine runs every
 encoded text length the 96-pose grammar produces, and repeats warm rounds until no length is slower than 1.25x the
-best, so no user request pays a `torch.compile` recompile (measured after warm-up: turbo 1.600-1.610 s, fast
+best, so no user request pays a `torch.compile` recompile (measured after warm-up, before the static text-encoder
+compile: turbo 1.600-1.610 s, fast
 10.34-10.38 s on every request). Compiled graphs are specialised on image size: inputs are resized to ~1 MP keeping
 aspect, so warm the aspect ratios you expect with `Engine(mode, warm_sizes=Engine.COMMON_SIZES)`; an unwarmed
 ratio compiles once on first use.

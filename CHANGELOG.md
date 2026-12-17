@@ -62,3 +62,4 @@ subjects/poses/seeds (`bench/quality.py`).
 | 2026-12-17 | `turbo` + Lightning cache preset (`turbo-max`) | lightning4 | **1.55** | 97.2 % | 0.045 | 0.982 | `results/20261217-091427_fast_lightning4_RTXPRO6000_x72_turbo_k_dbcl.json` |
 | 2026-12-17 | NVFP4 MLP (fused row-scaled quant) in turbo: slower in-model | lightning4 | 1.98 | - | - | - | `results/20261217-074839_fast_lightning4_RTXPRO6000_x72_turbo_fp4mlp.json` |
 | 2026-12-17 | exact single-frame Conv2d VAE path (`vae2d`): encode 44 -> 17 ms, decode 70 -> 25 ms (smoke) | lightning4 | 1.58 | - | 0.012 vs turbo | 0.997 | `results/20261217-092557_fast_lightning4_RTXPRO6000_smk_vae2d.json` |
+| 2026-12-17 | `turbo` + static-shape text-encoder compile (TE 54 -> 40 ms) + two-round bench warm-up (outlier gone, max 1.593 s) | lightning4 | **1.58** | 98.6 % | 0.036 | 0.986 | `results/20261217-124256_fast_lightning4_RTXPRO6000_x72_turbo_testatic.json` |

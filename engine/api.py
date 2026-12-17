@@ -41,9 +41,9 @@ MODES = {
     "fast-max": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", cache="dbc_v", late_attn="sage2",
                                      vae_compile=True, vae2d=True)),
     "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
-                                         late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True)),
+                                         late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True)),
     "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
-                                             late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, cache="dbc_l")),
+                                             late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True, cache="dbc_l")),
 }
 
 
