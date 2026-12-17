@@ -69,6 +69,13 @@ Per-image differences (ours minus competitor) with 95 % bootstrap confidence int
 | `turbo` (1.62 s build) vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
 | `turbo-max` vs torchao FP8 | 1.48 vs 1.87 s | -0.014 [-0.024, -0.003] | -0.020 [-0.056, +0.005] | better LPIPS, 21 % faster |
 
+**Lightning vs 28 steps.** The 4-step Lightning preset itself (stock diffusers, BF16) shows the same camera viewpoint as
+the 28-step fal-preset output on only ~75 % of images (ours 71 %, vLLM-Omni 74 %; within noise of each other). That
+is not Lightning being wrong: judged against the *requested* azimuth by a larger VLM (Qwen3-VL-32B, which is itself
+only ~50 % exact on this task), the Lightning output hits the requested azimuth as often as the 28-step output
+(56 % vs 50 % exact, 74 % vs 71 % within 45 deg). Use a fal-preset mode when the output must match fal's hosted
+28-step result; use `turbo` when the requested pose is what matters.
+
 Rows marked "std set" were measured on the 24-image subset (first 4 poses); pose agreement is only computed on the
 72-image set. Run-to-run quality noise is real: the same `balanced` config measured LPIPS 0.050 / pose 95.8 % before
 an exact VAE rewrite changed rounding, and 0.058 / 93.1 % after.

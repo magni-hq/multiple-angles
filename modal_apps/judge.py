@@ -12,7 +12,7 @@ from pathlib import Path
 import modal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import DATA, VOLUMES, Timer, base, git_state, hf_secret, with_repo, write_result  # noqa: E402
+from common import DATA, GPU, VOLUMES, Timer, base, git_state, hf_secret, with_repo, write_result  # noqa: E402
 
 app = modal.App("angles-judge")
 image = with_repo(base.pip_install("qwen-vl-utils"))
@@ -26,6 +26,14 @@ def run(mode: str, ref: str, other: str) -> dict:
     VOLUMES["/hf"].commit()
     if mode == "controls":
         return pj.controls(j, f"{DATA}/out/{ref}", f"{DATA}/out/{other}")
+    if mode == "azimuth":
+        from engine.prompts import BENCH_POSES
+        out = {}
+        for c in other.split(","):
+            r = pj.azimuth_accuracy(j, f"{DATA}/inputs", f"{DATA}/out/{c}", BENCH_POSES)
+            out[c] = r
+            print(c, {k: v for k, v in r.items() if k != "rows"}, flush=True)
+        return out
     out = {}
     for c in other.split(","):
         r = pj.score_dirs(j, f"{DATA}/out/{ref}", f"{DATA}/out/{c}")
@@ -49,3 +57,36 @@ def score(ref: str, cands: str):
     for c, v in r.items():
         print(c, {k: x for k, x in v.items() if k != "rows"})
     print(write_result(f"judge_{ref}", {"ref": ref, "results": r, "git": git_state()}))
+
+
+@app.local_entrypoint()
+def azimuth(cands: str):
+    with Timer() as t:
+        r = run.remote("azimuth", "", cands)
+    for c, v in r.items():
+        print(c, {k: x for k, x in v.items() if k != "rows"})
+    print(write_result("judge_azimuth", {"results": r, "git": git_state()}))
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
+def run_big(cands: str) -> dict:
+    sys.path.insert(0, "/root/repo")
+    from bench import pose_judge as pj
+    from engine.prompts import BENCH_POSES
+    j = pj.Judge(models=("Qwen/Qwen3-VL-32B-Instruct",))
+    VOLUMES["/hf"].commit()
+    out = {}
+    for c in cands.split(","):
+        r = pj.azimuth_accuracy(j, f"{DATA}/inputs", f"{DATA}/out/{c}", BENCH_POSES)
+        out[c] = r
+        print(c, {k: v for k, v in r.items() if k != "rows"}, flush=True)
+    return out
+
+
+@app.local_entrypoint()
+def azimuth_big(cands: str):
+    with Timer() as t:
+        r = run_big.remote(cands)
+    for c, v in r.items():
+        print(c, {k: x for k, x in v.items() if k != "rows"})
+    print(write_result("judge_azimuth32b", {"results": r, "git": git_state()}))

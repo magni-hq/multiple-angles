@@ -1,0 +1,2056 @@
+{
+ "results": {
+  "fal_x72": {
+   "n": 72,
+   "exact_acc": 0.4306,
+   "within45_acc": 0.6528,
+   "p_requested_mean": 0.4011,
+   "rows": [
+    {
+     "file": "car_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "car_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.002,
+     "err_deg": 45
+    },
+    {
+     "file": "car_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.924,
+     "err_deg": 0
+    },
+    {
+     "file": "car_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.018,
+     "err_deg": 45
+    },
+    {
+     "file": "car_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.991,
+     "err_deg": 0
+    },
+    {
+     "file": "car_05.png",
+     "requested": 225,
+     "judged": 135,
+     "p_requested": 0.471,
+     "err_deg": 90
+    },
+    {
+     "file": "car_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.06,
+     "err_deg": 180
+    },
+    {
+     "file": "car_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.076,
+     "err_deg": 135
+    },
+    {
+     "file": "car_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.774,
+     "err_deg": 0
+    },
+    {
+     "file": "car_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.003,
+     "err_deg": 90
+    },
+    {
+     "file": "car_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.989,
+     "err_deg": 0
+    },
+    {
+     "file": "car_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.033,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.113,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.851,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_03.png",
+     "requested": 135,
+     "judged": 225,
+     "p_requested": 0.033,
+     "err_deg": 90
+    },
+    {
+     "file": "chair_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_05.png",
+     "requested": 225,
+     "judged": 225,
+     "p_requested": 0.797,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.437,
+     "err_deg": 180
+    },
+    {
+     "file": "chair_07.png",
+     "requested": 315,
+     "judged": 315,
+     "p_requested": 0.374,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.645,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "chair_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.992,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_11.png",
+     "requested": 45,
+     "judged": 315,
+     "p_requested": 0.055,
+     "err_deg": 90
+    },
+    {
+     "file": "person_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.562,
+     "err_deg": 0
+    },
+    {
+     "file": "person_03.png",
+     "requested": 135,
+     "judged": 180,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_05.png",
+     "requested": 225,
+     "judged": 180,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_06.png",
+     "requested": 270,
+     "judged": 270,
+     "p_requested": 0.818,
+     "err_deg": 0
+    },
+    {
+     "file": "person_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.005,
+     "err_deg": 135
+    },
+    {
+     "file": "person_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.777,
+     "err_deg": 0
+    },
+    {
+     "file": "person_09.png",
+     "requested": 0,
+     "judged": 315,
+     "p_requested": 0.006,
+     "err_deg": 45
+    },
+    {
+     "file": "person_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.984,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.004,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.745,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.817,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.009,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.075,
+     "err_deg": 180
+    },
+    {
+     "file": "robot_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.031,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.808,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.003,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_10.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.065,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.002,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.981,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_03.png",
+     "requested": 135,
+     "judged": 225,
+     "p_requested": 0.087,
+     "err_deg": 90
+    },
+    {
+     "file": "sneaker_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.997,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_05.png",
+     "requested": 225,
+     "judged": 225,
+     "p_requested": 0.414,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.029,
+     "err_deg": 180
+    },
+    {
+     "file": "sneaker_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.164,
+     "err_deg": 135
+    },
+    {
+     "file": "sneaker_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.958,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_09.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.997,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.01,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.545,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.038,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_02.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.366,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_03.png",
+     "requested": 135,
+     "judged": 270,
+     "p_requested": 0.004,
+     "err_deg": 135
+    },
+    {
+     "file": "teapot_04.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_05.png",
+     "requested": 225,
+     "judged": 270,
+     "p_requested": 0.011,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.233,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_07.png",
+     "requested": 315,
+     "judged": 315,
+     "p_requested": 0.44,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_08.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.091,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_10.png",
+     "requested": 180,
+     "judged": 270,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_11.png",
+     "requested": 45,
+     "judged": 315,
+     "p_requested": 0.164,
+     "err_deg": 90
+    }
+   ]
+  },
+  "lightning4_x72": {
+   "n": 72,
+   "exact_acc": 0.4028,
+   "within45_acc": 0.6389,
+   "p_requested_mean": 0.3711,
+   "rows": [
+    {
+     "file": "car_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "car_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.003,
+     "err_deg": 45
+    },
+    {
+     "file": "car_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.881,
+     "err_deg": 0
+    },
+    {
+     "file": "car_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.003,
+     "err_deg": 45
+    },
+    {
+     "file": "car_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.997,
+     "err_deg": 0
+    },
+    {
+     "file": "car_05.png",
+     "requested": 225,
+     "judged": 135,
+     "p_requested": 0.336,
+     "err_deg": 90
+    },
+    {
+     "file": "car_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.06,
+     "err_deg": 180
+    },
+    {
+     "file": "car_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.148,
+     "err_deg": 135
+    },
+    {
+     "file": "car_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.387,
+     "err_deg": 0
+    },
+    {
+     "file": "car_09.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.488,
+     "err_deg": 0
+    },
+    {
+     "file": "car_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.989,
+     "err_deg": 0
+    },
+    {
+     "file": "car_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.01,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.051,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.817,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.024,
+     "err_deg": 135
+    },
+    {
+     "file": "chair_06.png",
+     "requested": 270,
+     "judged": 270,
+     "p_requested": 0.678,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_07.png",
+     "requested": 315,
+     "judged": 315,
+     "p_requested": 0.583,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.493,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "chair_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.996,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.059,
+     "err_deg": 45
+    },
+    {
+     "file": "person_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.679,
+     "err_deg": 0
+    },
+    {
+     "file": "person_03.png",
+     "requested": 135,
+     "judged": 180,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "person_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.01,
+     "err_deg": 135
+    },
+    {
+     "file": "person_06.png",
+     "requested": 270,
+     "judged": 270,
+     "p_requested": 0.731,
+     "err_deg": 0
+    },
+    {
+     "file": "person_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.301,
+     "err_deg": 135
+    },
+    {
+     "file": "person_08.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.438,
+     "err_deg": 180
+    },
+    {
+     "file": "person_09.png",
+     "requested": 0,
+     "judged": 315,
+     "p_requested": 0.012,
+     "err_deg": 45
+    },
+    {
+     "file": "person_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.002,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.959,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.01,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.678,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_04.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.062,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.007,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.119,
+     "err_deg": 180
+    },
+    {
+     "file": "robot_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.015,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.669,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_10.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.096,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.011,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.986,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_03.png",
+     "requested": 135,
+     "judged": 225,
+     "p_requested": 0.204,
+     "err_deg": 90
+    },
+    {
+     "file": "sneaker_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.013,
+     "err_deg": 135
+    },
+    {
+     "file": "sneaker_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.029,
+     "err_deg": 180
+    },
+    {
+     "file": "sneaker_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.016,
+     "err_deg": 135
+    },
+    {
+     "file": "sneaker_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.959,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_09.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.008,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_00.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.155,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.015,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_02.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.212,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_03.png",
+     "requested": 135,
+     "judged": 270,
+     "p_requested": 0.007,
+     "err_deg": 135
+    },
+    {
+     "file": "teapot_04.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_05.png",
+     "requested": 225,
+     "judged": 270,
+     "p_requested": 0.014,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_06.png",
+     "requested": 270,
+     "judged": 270,
+     "p_requested": 0.552,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_07.png",
+     "requested": 315,
+     "judged": 315,
+     "p_requested": 0.542,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_08.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.088,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_10.png",
+     "requested": 180,
+     "judged": 270,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_11.png",
+     "requested": 45,
+     "judged": 270,
+     "p_requested": 0.113,
+     "err_deg": 135
+    }
+   ]
+  },
+  "fast_fal_x72_final_fast": {
+   "n": 72,
+   "exact_acc": 0.4167,
+   "within45_acc": 0.6667,
+   "p_requested_mean": 0.3875,
+   "rows": [
+    {
+     "file": "car_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "car_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "car_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.94,
+     "err_deg": 0
+    },
+    {
+     "file": "car_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.004,
+     "err_deg": 45
+    },
+    {
+     "file": "car_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.996,
+     "err_deg": 0
+    },
+    {
+     "file": "car_05.png",
+     "requested": 225,
+     "judged": 135,
+     "p_requested": 0.423,
+     "err_deg": 90
+    },
+    {
+     "file": "car_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.119,
+     "err_deg": 180
+    },
+    {
+     "file": "car_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.032,
+     "err_deg": 135
+    },
+    {
+     "file": "car_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.603,
+     "err_deg": 0
+    },
+    {
+     "file": "car_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.013,
+     "err_deg": 90
+    },
+    {
+     "file": "car_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.962,
+     "err_deg": 0
+    },
+    {
+     "file": "car_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.021,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.11,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.817,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.998,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.409,
+     "err_deg": 135
+    },
+    {
+     "file": "chair_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.437,
+     "err_deg": 180
+    },
+    {
+     "file": "chair_07.png",
+     "requested": 315,
+     "judged": 315,
+     "p_requested": 0.432,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.609,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "chair_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.966,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_11.png",
+     "requested": 45,
+     "judged": 315,
+     "p_requested": 0.065,
+     "err_deg": 90
+    },
+    {
+     "file": "person_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.777,
+     "err_deg": 0
+    },
+    {
+     "file": "person_03.png",
+     "requested": 135,
+     "judged": 180,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_05.png",
+     "requested": 225,
+     "judged": 180,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_06.png",
+     "requested": 270,
+     "judged": 270,
+     "p_requested": 0.777,
+     "err_deg": 0
+    },
+    {
+     "file": "person_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.009,
+     "err_deg": 135
+    },
+    {
+     "file": "person_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.622,
+     "err_deg": 0
+    },
+    {
+     "file": "person_09.png",
+     "requested": 0,
+     "judged": 315,
+     "p_requested": 0.062,
+     "err_deg": 45
+    },
+    {
+     "file": "person_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.002,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.844,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.717,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.801,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.004,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.076,
+     "err_deg": 180
+    },
+    {
+     "file": "robot_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.018,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.77,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.004,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_10.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.011,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.976,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_03.png",
+     "requested": 135,
+     "judged": 180,
+     "p_requested": 0.121,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_05.png",
+     "requested": 225,
+     "judged": 225,
+     "p_requested": 0.45,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.148,
+     "err_deg": 180
+    },
+    {
+     "file": "sneaker_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.078,
+     "err_deg": 135
+    },
+    {
+     "file": "sneaker_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.935,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_09.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.002,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_00.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.131,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.013,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.487,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_03.png",
+     "requested": 135,
+     "judged": 270,
+     "p_requested": 0.008,
+     "err_deg": 135
+    },
+    {
+     "file": "teapot_04.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_05.png",
+     "requested": 225,
+     "judged": 270,
+     "p_requested": 0.01,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.264,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_07.png",
+     "requested": 315,
+     "judged": 315,
+     "p_requested": 0.513,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_08.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.12,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_10.png",
+     "requested": 180,
+     "judged": 270,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_11.png",
+     "requested": 45,
+     "judged": 315,
+     "p_requested": 0.194,
+     "err_deg": 90
+    }
+   ]
+  },
+  "fast_lightning4_x72_turbo_testatic": {
+   "n": 72,
+   "exact_acc": 0.3611,
+   "within45_acc": 0.625,
+   "p_requested_mean": 0.364,
+   "rows": [
+    {
+     "file": "car_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "car_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.003,
+     "err_deg": 45
+    },
+    {
+     "file": "car_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.905,
+     "err_deg": 0
+    },
+    {
+     "file": "car_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.003,
+     "err_deg": 45
+    },
+    {
+     "file": "car_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.997,
+     "err_deg": 0
+    },
+    {
+     "file": "car_05.png",
+     "requested": 225,
+     "judged": 135,
+     "p_requested": 0.351,
+     "err_deg": 90
+    },
+    {
+     "file": "car_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.047,
+     "err_deg": 180
+    },
+    {
+     "file": "car_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.105,
+     "err_deg": 135
+    },
+    {
+     "file": "car_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.363,
+     "err_deg": 0
+    },
+    {
+     "file": "car_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.269,
+     "err_deg": 90
+    },
+    {
+     "file": "car_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.989,
+     "err_deg": 0
+    },
+    {
+     "file": "car_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.013,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.081,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.904,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.998,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.099,
+     "err_deg": 135
+    },
+    {
+     "file": "chair_06.png",
+     "requested": 270,
+     "judged": 270,
+     "p_requested": 0.678,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_07.png",
+     "requested": 315,
+     "judged": 270,
+     "p_requested": 0.365,
+     "err_deg": 45
+    },
+    {
+     "file": "chair_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.614,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "chair_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.996,
+     "err_deg": 0
+    },
+    {
+     "file": "chair_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.052,
+     "err_deg": 45
+    },
+    {
+     "file": "person_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_02.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.438,
+     "err_deg": 180
+    },
+    {
+     "file": "person_03.png",
+     "requested": 135,
+     "judged": 180,
+     "p_requested": 0.0,
+     "err_deg": 45
+    },
+    {
+     "file": "person_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.067,
+     "err_deg": 135
+    },
+    {
+     "file": "person_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.5,
+     "err_deg": 180
+    },
+    {
+     "file": "person_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.048,
+     "err_deg": 135
+    },
+    {
+     "file": "person_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.562,
+     "err_deg": 0
+    },
+    {
+     "file": "person_09.png",
+     "requested": 0,
+     "judged": 315,
+     "p_requested": 0.004,
+     "err_deg": 45
+    },
+    {
+     "file": "person_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "person_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 0.986,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.005,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.675,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "robot_04.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.012,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.004,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.119,
+     "err_deg": 180
+    },
+    {
+     "file": "robot_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.037,
+     "err_deg": 135
+    },
+    {
+     "file": "robot_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.694,
+     "err_deg": 0
+    },
+    {
+     "file": "robot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.003,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_10.png",
+     "requested": 180,
+     "judged": 90,
+     "p_requested": 0.204,
+     "err_deg": 90
+    },
+    {
+     "file": "robot_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.014,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_00.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_02.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.98,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_03.png",
+     "requested": 135,
+     "judged": 90,
+     "p_requested": 0.043,
+     "err_deg": 45
+    },
+    {
+     "file": "sneaker_04.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.999,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_05.png",
+     "requested": 225,
+     "judged": 90,
+     "p_requested": 0.026,
+     "err_deg": 135
+    },
+    {
+     "file": "sneaker_06.png",
+     "requested": 270,
+     "judged": 90,
+     "p_requested": 0.037,
+     "err_deg": 180
+    },
+    {
+     "file": "sneaker_07.png",
+     "requested": 315,
+     "judged": 90,
+     "p_requested": 0.013,
+     "err_deg": 135
+    },
+    {
+     "file": "sneaker_08.png",
+     "requested": 90,
+     "judged": 90,
+     "p_requested": 0.95,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_09.png",
+     "requested": 0,
+     "judged": 0,
+     "p_requested": 1.0,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_10.png",
+     "requested": 180,
+     "judged": 180,
+     "p_requested": 0.998,
+     "err_deg": 0
+    },
+    {
+     "file": "sneaker_11.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.017,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_00.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.052,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_01.png",
+     "requested": 45,
+     "judged": 90,
+     "p_requested": 0.023,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_02.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.426,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_03.png",
+     "requested": 135,
+     "judged": 270,
+     "p_requested": 0.01,
+     "err_deg": 135
+    },
+    {
+     "file": "teapot_04.png",
+     "requested": 180,
+     "judged": 270,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_05.png",
+     "requested": 225,
+     "judged": 270,
+     "p_requested": 0.01,
+     "err_deg": 45
+    },
+    {
+     "file": "teapot_06.png",
+     "requested": 270,
+     "judged": 270,
+     "p_requested": 0.669,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_07.png",
+     "requested": 315,
+     "judged": 315,
+     "p_requested": 0.592,
+     "err_deg": 0
+    },
+    {
+     "file": "teapot_08.png",
+     "requested": 90,
+     "judged": 270,
+     "p_requested": 0.093,
+     "err_deg": 180
+    },
+    {
+     "file": "teapot_09.png",
+     "requested": 0,
+     "judged": 90,
+     "p_requested": 0.001,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_10.png",
+     "requested": 180,
+     "judged": 270,
+     "p_requested": 0.0,
+     "err_deg": 90
+    },
+    {
+     "file": "teapot_11.png",
+     "requested": 45,
+     "judged": 270,
+     "p_requested": 0.064,
+     "err_deg": 135
+    }
+   ]
+  }
+ },
+ "git": {
+  "commit": "1edf7f6a4b0ef90caf55884f714b1944dbae6f32",
+  "dirty": true
+ }
+}

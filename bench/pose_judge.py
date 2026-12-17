@@ -21,11 +21,11 @@ QUESTION = ("The two images show the same object. Ignore small differences in de
 
 
 class Judge:
-    def __init__(self, device: str = "cuda"):
+    def __init__(self, device: str = "cuda", models: tuple = JUDGE_MODELS):
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
         last = None
-        for mid in JUDGE_MODELS:
+        for mid in models:
             try:
                 self.proc = AutoProcessor.from_pretrained(mid)
                 self.model = AutoModelForImageTextToText.from_pretrained(mid, torch_dtype=torch.bfloat16).to(device)
@@ -88,3 +88,50 @@ def controls(judge: Judge, ref_dir: str, rerun_dir: str, thr: float = 0.5) -> di
     return {"judge": judge.model_id, "positive_n": len(pos), "true_positive_rate": round(sum(p >= thr for p in pos) / max(len(pos), 1), 4),
             "negative_n": len(neg), "true_negative_rate": round(sum(p < thr for p in neg) / max(len(neg), 1), 4),
             "pos_p": [round(p, 3) for p in pos], "neg_p": [round(p, 3) for p in neg]}
+
+
+AZ_OPTIONS = [("A", 0, "front (same side as in image 1)"), ("B", 45, "front-right"), ("C", 90, "right side"),
+              ("D", 135, "back-right"), ("E", 180, "back"), ("F", 225, "back-left"), ("G", 270, "left side"),
+              ("H", 315, "front-left")]
+AZ_QUESTION = ("Image 1 shows an object from the front. Image 2 shows the same object after the camera moved around "
+               "it. From which side is the camera looking at the object in image 2, relative to image 1? Left/right "
+               "are from the viewer's perspective of image 1. Options: " +
+               "; ".join(f"{k}) {d}" for k, _, d in AZ_OPTIONS) + ". Answer with one letter.")
+
+
+def azimuth_probs(judge: "Judge", front, view) -> dict:
+    import torch
+    msgs = [{"role": "user", "content": [
+        {"type": "text", "text": "Image 1:"}, {"type": "image", "image": front.resize((512, 512))},
+        {"type": "text", "text": "Image 2:"}, {"type": "image", "image": view.resize((512, 512))},
+        {"type": "text", "text": AZ_QUESTION}]}]
+    inputs = judge.proc.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True, return_dict=True,
+                                            return_tensors="pt").to(judge.device)
+    tok = judge.proc.tokenizer
+    ids = [tok.encode(k, add_special_tokens=False)[0] for k, _, _ in AZ_OPTIONS]
+    with torch.no_grad():
+        lg = judge.model(**inputs).logits[0, -1].float()[ids]
+    pr = torch.softmax(lg, 0).tolist()
+    return {az: p for (_, az, _), p in zip(AZ_OPTIONS, pr)}
+
+
+def azimuth_accuracy(judge: "Judge", inputs_dir: str, cand_dir: str, poses: list) -> dict:
+    """Fraction of outputs whose judged azimuth (argmax of 8 options) equals the requested one; also within 45 deg.
+    File <subject>_<k>.png was generated with pose `poses[k]` (azimuth first)."""
+    from PIL import Image
+    rows = []
+    for f in sorted(os.listdir(cand_dir)):
+        if not f.endswith(".png"):
+            continue
+        subj, k = f[:-4].rsplit("_", 1)
+        az_req = poses[int(k)][0]
+        pr = azimuth_probs(judge, Image.open(os.path.join(inputs_dir, f"{subj}.png")).convert("RGB"),
+                           Image.open(os.path.join(cand_dir, f)).convert("RGB"))
+        az_hat = max(pr, key=pr.get)
+        d = min(abs(az_hat - az_req), 360 - abs(az_hat - az_req))
+        rows.append({"file": f, "requested": az_req, "judged": az_hat, "p_requested": round(pr[az_req], 3),
+                     "err_deg": d})
+    n = len(rows)
+    return {"n": n, "exact_acc": round(sum(r["err_deg"] == 0 for r in rows) / max(n, 1), 4),
+            "within45_acc": round(sum(r["err_deg"] <= 45 for r in rows) / max(n, 1), 4),
+            "p_requested_mean": round(sum(r["p_requested"] for r in rows) / max(n, 1), 4), "rows": rows}
