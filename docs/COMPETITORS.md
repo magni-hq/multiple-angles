@@ -13,6 +13,12 @@ seconds per image after warm-up. Quality gate vs the BF16 diffusers reference of
 | vLLM-Omni 0.34.0 | best exact (LoRA pre-fused, CUDA graph) | 28.93 | 0.029 | 0.986 | pass | `results/20261217-060515_vllmomni_fal_best_RTXPRO6000_std.json` |
 | vLLM-Omni 0.34.0 | + cache-dit (example defaults) | 11.81 | 0.056 | 0.973 | fail | `results/20261217-055749_vllmomni_fal_cachedit_RTXPRO6000_std.json` |
 | vLLM-Omni 0.34.0 | + TeaCache 0.2 | 12.73 | 0.050 | 0.974 | fail | `results/20261217-055827_vllmomni_fal_teacache_RTXPRO6000_std.json` |
+| diffusers + compile | BF16, cuDNN, `compile_repeated_blocks` max-autotune-no-cudagraphs | 30.64 | 0.019 | 0.993 | pass | `results/*_diffcompile_fal_RTXPRO6000_std.json` |
+| diffusers + torchao FP8 | stock recipe (PerRow, all Linears) + compile: NaN in the text stream, black images | 21.53 | 0.805 | 0.037 | fail | `results/*_diffcompile_fp8_fal_RTXPRO6000_std.json` |
+| diffusers + torchao FP8 | image-stream Linears only (repaired) + compile | 22.77 | 0.044 | 0.983 | fail | `results/*_diffcompile_fp8img_fal_RTXPRO6000_std.json` |
+| **cache-dit 1.5.10** | DBCache F1B0 rdt 0.12 + TaylorSeer o1 + compile (13/28 steps cached) | **17.66** | 0.029 | 0.987 | pass | `results/*_cachedit_fal_RTXPRO6000_std.json` |
+| Nunchaku 1.3.0.dev | community 2511 SVDQuant NVFP4 r128 (patched for zero_cond_t + Qwen LoRA) | 27.31 | 0.097 | 0.965 | fail (wrong views) | `results/*_nunchaku_fal_RTXPRO6000_std.json` |
+| Nunchaku 1.3.0.dev | best_quality NVFP4 r256 | 28.64 | 0.081 | 0.968 | fail | `results/*_nunchaku_fal_RTXPRO6000_std_bq.json` |
 | **ours** | fused QKV, FP8 linears, cuDNN, compile | 21.85 | 0.056 | 0.978 | fail (DINO) | `results/20261217-055411_fast_fal_RTXPRO6000_std_fused.json` |
 
 ## lightning4 preset (angles + Lightning 4-step LoRAs, CFG off)
@@ -22,9 +28,20 @@ seconds per image after warm-up. Quality gate vs the BF16 diffusers reference of
 | diffusers (reference) | stock BF16 | 2.86 | 0 | 1 | ref | `results/20261217-050605_ref_lightning4_RTXPRO6000_std.json` |
 | vLLM-Omni 0.34.0 | LoRAs pre-fused | 2.26 | 0.017 | 0.991 | pass | `results/20261217-055428_vllmomni_lightning4_fused_RTXPRO6000_std.json` |
 | vLLM-Omni 0.34.0 | + CUDA graph | 2.29 | 0.017 | 0.993 | pass | `results/20261217-055425_vllmomni_lightning4_best_RTXPRO6000_std.json` |
+| diffusers + compile | BF16, cuDNN, regional compile | 2.42 | 0.014 | 0.995 | pass | `results/*_diffcompile_lightning4_RTXPRO6000_std.json` |
+| diffusers + torchao FP8 | stock recipe: black images | 1.78 | 0.803 | 0.045 | fail | `results/*_diffcompile_fp8_lightning4_RTXPRO6000_std.json` |
+| diffusers + torchao FP8 | image stream only (repaired) | 1.88 | 0.032 | 0.986 | pass | `results/*_diffcompile_fp8img_lightning4_RTXPRO6000_std.json` |
+| cache-dit 1.5.10 | lightning preset F16B16 (1/4 steps cached) | 2.18 | 0.019 | 0.991 | pass | `results/*_cachedit_lightning4_RTXPRO6000_std.json` |
+| Nunchaku 1.3.0.dev | NVFP4 + Lightning LoRA in the low-rank branch | 2.29 | 0.079 | 0.975 | fail | `results/*_nunchaku_lightning4_RTXPRO6000_std.json` |
 | **ours** | fused QKV, FP8, Sage2 attention, compile | **1.72** | 0.029 | 0.987 | pass | `results/20261217-054610_fast_lightning4_RTXPRO6000_std_sage2.json` |
 
 Notes: vLLM-Omni's FlashAttention-4 backend does not compile for sm_120 (CuTe error), FlashInfer attention needs
 nvcc at runtime; its own merged-LoRA mode runs out of memory on 96 GB, so its best rows use a transformer with the
 LoRA fused offline (same fusion as `engine/ref.py`). Its `diffusion_use_graph` CUDA-graph run varies by ~0.6 s
 between containers.
+
+Diffusers-ecosystem notes: torch 2.15 / diffusers 0.44.0.dev0 / torchao 0.18.0 / cache-dit 1.5.10; Nunchaku has no
+wheel for torch 2.15 (ran on torch 2.12.1 + cu130) and no Qwen-Image-Edit-2511 support (zero_cond_t) or Qwen LoRA
+path: both patched in `modal_apps/comp_diffusers_eco.py` (transformer cosine vs BF16+LoRA 0.9989 after patches).
+Nunchaku's 4-bit GEMMs do not make it faster at 8.4k tokens (480 ms/forward: attention 32 %, W4A4 GEMMs 31 %,
+~35 % unfused elementwise ops). Compiled systems were warmed with every timed pose (each text length).

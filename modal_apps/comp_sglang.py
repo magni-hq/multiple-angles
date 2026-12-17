@@ -36,7 +36,7 @@ image = with_repo(
 SETS = {"mini": (1, 2), "smoke": (2, 3), "std": (6, 4)}   # mini: config search only
 
 
-@app.function(image=image, timeout=900, cpu=2, memory=4096)
+@app.function(image=image, volumes=VOLUMES, timeout=900, cpu=2, memory=8192)
 def explore(cmd: str = "") -> str:
     import subprocess
     cmd = cmd or "pip list 2>/dev/null | grep -iE '^(torch|sglang|diffusers|cache.dit|flashinfer) '"

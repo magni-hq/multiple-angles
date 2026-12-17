@@ -32,6 +32,10 @@ class FastCfg:
     vae_compile: bool = False  # torch.compile the VAE encoder/decoder
     te_compile: bool = False   # torch.compile the Qwen2.5-VL language model (dynamic shapes)
     bf16_blocks: str = ""  # dot-separated block indices kept in BF16 (e.g. "0.1.58.59"); the error-sensitive ends
+    cache: str = ""        # "" | "dbc" (DBCache F1B0 rdt .12 warmup 8 max-consecutive 3 + TaylorSeer o1, per-CFG-branch)
+                           # | "dbc_l" (cache-dit's lightning preset F16B16 rdt .8 warmup 2 max 1)
+    cache_rdt: str = ""    # override residual_diff_threshold
+    cache_warmup: str = "" # override max_warmup_steps
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
 
@@ -129,7 +133,23 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
     if cfg.te_compile:
         lm = pipe.text_encoder.model.language_model
         pipe.text_encoder.model.language_model = torch.compile(lm, dynamic=True)
+    if cfg.cache:
+        import cache_dit
+        from cache_dit import DBCacheConfig, TaylorSeerCalibratorConfig
+        d = (dict(Fn=16, Bn=16, rdt=0.8, warmup=2, mc=1, mcc=1, ts=0, sep=False) if cfg.cache == "dbc_l"
+             else dict(Fn=1, Bn=0, rdt=0.12, warmup=8, mc=-1, mcc=3, ts=1, sep=True))
+        if cfg.cache_rdt:
+            d["rdt"] = float(cfg.cache_rdt)
+        if cfg.cache_warmup:
+            d["warmup"] = int(cfg.cache_warmup)
+        cache_dit.enable_cache(pipe, cache_config=DBCacheConfig(
+            Fn_compute_blocks=d["Fn"], Bn_compute_blocks=d["Bn"], residual_diff_threshold=d["rdt"],
+            max_warmup_steps=d["warmup"], max_cached_steps=d["mc"], max_continuous_cached_steps=d["mcc"],
+            enable_separate_cfg=d["sep"]),
+            calibrator_config=TaylorSeerCalibratorConfig(taylorseer_order=d["ts"]) if d["ts"] else None)
     if cfg.compile:
-        for i, blk in enumerate(tr.transformer_blocks):
-            tr.transformer_blocks[i] = torch.compile(blk, dynamic=False, fullgraph=False)
+        import torch._dynamo
+        torch._dynamo.config.cache_size_limit = 64
+        for blk in tr.transformer_blocks:
+            blk.compile(dynamic=False, fullgraph=False)      # in place: module identity kept (cache-dit hooks)
     return pipe

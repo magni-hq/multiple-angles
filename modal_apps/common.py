@@ -30,7 +30,7 @@ base = (
         "torch", "torchvision",
         "diffusers @ git+https://github.com/huggingface/diffusers",
         "transformers", "accelerate", "peft", "safetensors", "sentencepiece",
-        "huggingface_hub[hf_transfer]", "pillow", "numpy", "lpips",
+        "huggingface_hub[hf_transfer]", "pillow", "numpy", "lpips", "cache-dit",
     )
     .env({"HF_HOME": HF_HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1", "PYTHONUNBUFFERED": "1"})
 )
@@ -53,7 +53,7 @@ sage = (
     .pip_install(
         "diffusers @ git+https://github.com/huggingface/diffusers",
         "transformers", "accelerate", "peft", "safetensors", "sentencepiece",
-        "huggingface_hub[hf_transfer]", "pillow", "lpips",
+        "huggingface_hub[hf_transfer]", "pillow", "lpips", "cache-dit",
     )
     .env({"HF_HOME": HF_HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1", "PYTHONUNBUFFERED": "1"})
 )
