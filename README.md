@@ -52,7 +52,7 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | cache-dit 1.5.10 | Lightning preset (std set) | 2.18 | 1.33x | - | 0.019 | 0.991 |
 | diffusers + torchao FP8 | image-stream FP8 + compile | 1.87 | 1.55x | 98.6 % | 0.060 | 0.980 |
 | **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels, 2D VAE, static-shape text encoder | **1.58** | **1.83x** | 98.6 % | 0.036 | 0.986 |
-| **this engine, `turbo-max`** | `turbo` + one cached step | **1.48** | **1.96x** | 95.8 % | 0.047 | 0.981 |
+| **this engine, `turbo-max`** | `turbo` + one cached step | **1.45** | **2.00x** | 95.8 % | 0.045 | 0.981 |
 
 ### Is the quality difference real? Paired comparisons on the same 72 images
 
@@ -67,7 +67,8 @@ Per-image differences (ours minus competitor) with 95 % bootstrap confidence int
 | `fast` vs vLLM-Omni + cache-dit | 10.46 vs 11.85 s | +0.002 [-0.011, +0.015] | -0.018 [-0.077, +0.037] | same quality, 12 % faster |
 | `turbo` vs vLLM-Omni (lightning) | 1.58 vs 2.27 s | +0.004 [-0.002, +0.011] | -0.003 [-0.031, +0.020] | same quality, 30 % faster |
 | `turbo` (1.62 s build) vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
-| `turbo-max` vs torchao FP8 | 1.48 vs 1.87 s | -0.014 [-0.024, -0.003] | -0.020 [-0.056, +0.005] | better LPIPS, 21 % faster |
+| `turbo-max` vs torchao FP8 | 1.45 vs 1.87 s | -0.015 [-0.023, -0.008] | -0.024 [-0.056, -0.000] | better LPIPS, marginally lower pose agreement, 22 % faster |
+| `turbo-max` vs vLLM-Omni (lightning) | 1.45 vs 2.27 s | +0.014 [+0.006, +0.026] | -0.034 [-0.072, -0.007] | measurably lower fidelity, 36 % faster: a speed option |
 
 **Lightning vs 28 steps.** The 4-step Lightning preset itself (stock diffusers, BF16) shows the same camera viewpoint as
 the 28-step fal-preset output on only ~75 % of images (ours 71 %, vLLM-Omni 74 %; within noise of each other). That
@@ -117,7 +118,7 @@ cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end bloc
 | `fast` | fal | 10.46 | BF16 for steps 1-12, FP8 after, aggressive DBCache |
 | `fast-max` | fal | 10.06 | `fast` + SageAttention 2 in the FP8 steps |
 | `turbo` | lightning4 | 1.58 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
-| `turbo-max` | lightning4 | 1.48 | `turbo` + one cached step |
+| `turbo-max` | lightning4 | 1.45 | `turbo` + one cached step (trades some fidelity for speed) |
 
 ## Serving
 

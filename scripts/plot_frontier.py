@@ -33,7 +33,7 @@ L4 = [
     ("vLLM-Omni", 2.27, 0.031, 100.0, False),
     ("torchao FP8", 1.87, 0.060, 98.6, False),
     ("turbo", 1.58, 0.036, 98.6, True),
-    ("turbo-max", 1.48, 0.047, 95.8, True),
+    ("turbo-max", 1.45, 0.045, 95.8, True),
 ]
 
 
