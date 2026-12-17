@@ -81,3 +81,13 @@ Hosted APIs (fal, WaveSpeed, Replicate) were not measured.
 data volume, committed after warm-up: second container's turbo start-up was load 74.7 s + warm 115.4 s vs 84.8 +
 88.7 s for the first (cold) one, i.e. no gain (Dynamo still re-traces; many small files on a network volume).
 Cold start stays ~3 min per container (load + compile + pre-warm of every pose length).
+
+**D-016 (2026-12-17) D-011 resolved: the turbo stall was a torch.compile recompile.** `TORCH_LOGS=recompiles` showed
+a guard miss on text length 219 in the BF16 state. Two causes: (1) pre-warm deduplicated prompts by raw token
+count, but the encoded length (prompt inside the chat template with the condition image) differs due to BPE merges
+at the template boundary; (2) the guards on the per-step precision flag did not always yield every (length x
+precision) variant in one pass. `Engine.prewarm` now enumerates the encoder's true output lengths for all 96 poses
+and repeats warm rounds (at least two) until no length is slower than 1.25x the round's best. Serving check after the
+fix: turbo 1.600-1.610 s, fast 10.34-10.38 s on every request (`modal_apps/stall_profile.py`: 12/12 requests
+1.60-1.63 s). The x72 benchmark warm-up warms the timed poses directly and is unaffected except for its one
+outlier, which this explains.
