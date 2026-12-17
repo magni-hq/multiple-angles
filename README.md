@@ -7,7 +7,7 @@ NVIDIA RTX PRO 6000 Blackwell (sm_120, 96 GB). Input: one image and a camera pos
 
 ```python
 from engine.api import Engine
-eng = Engine("fast")      # "exact" | "balanced" | "fast" | "turbo" | "turbo-max"
+eng = Engine("fast")   # "exact" | "quality" | "balanced" | "fast" | "turbo" | "turbo-max"
 img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 ```
 
@@ -23,6 +23,8 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
   different-pose pairs; +-1 image = +-1.4 points.
 * LPIPS / DINO similarity to the reference image (sensitive to harmless per-seed detail changes).
 
+![speed vs quality, 72-image set](docs/frontier.png)
+
 ### fal preset: 28 steps, true CFG 4.5 (fal's hosted defaults)
 
 | system | config | s / image | vs stock | pose agreement | LPIPS mean | DINO |
@@ -31,12 +33,13 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | diffusers + compile | BF16, cuDNN, regional compile (std set) | 30.64 | 1.20x | - | 0.019 | 0.993 |
 | SGLang Diffusion 1.0.0 | best flags (std set) | 29.33 | 1.25x | - | 0.076 | 0.970 |
 | vLLM-Omni 0.34.0 | best exact config | 28.69 | 1.28x | 97.2 % | 0.039 | 0.986 |
-| **this engine, `exact`** | BF16, fused QKV + norm/RoPE kernel, GELU epilogue | **27.99** | **1.31x** | 97.2 % | 0.034 | 0.985 |
-| cache-dit 1.5.10 | DBCache + TaylorSeer + compile | 17.66 | 2.08x | 93.1 % | 0.045 | 0.979 |
-| **this engine, `balanced`** | BF16 steps 1-12, FP8 after, DBCache (rdt 0.16) | **13.71** | **2.68x** | 95.8 % | 0.050 | 0.970 |
+| **this engine, `exact`** | BF16, fused QKV + norm/RoPE kernel, GELU epilogue, 2D VAE | **27.70** | **1.33x** | 97.2 % | 0.036 | 0.986 |
+| cache-dit 1.5.10 | BF16, DBCache + TaylorSeer + compile | 17.66 | 2.08x | 93.1 % | 0.045 | 0.979 |
+| **this engine, `quality`** | BF16 + the same DBCache config | **16.15** | **2.27x** | 94.4 % | 0.050 | 0.977 |
+| **this engine, `balanced`** | BF16 steps 1-12, FP8 after, DBCache (rdt 0.16) | **13.64** | **2.69x** | 93.1 % | 0.058 | 0.969 |
 | SGLang Diffusion 1.0.0 | + cache-dit | 11.98 | 3.06x | 86.1 % | 0.107 | 0.946 |
 | vLLM-Omni 0.34.0 | + cache-dit (F1B0, rdt 0.24) | 11.85 | 3.10x | 97.2 % | 0.062 | 0.968 |
-| **this engine, `fast`** | BF16 steps 1-12, FP8 after, same cache config as vLLM-Omni | **10.55** | **3.48x** | 97.2 % | 0.061 | 0.963 |
+| **this engine, `fast`** | BF16 steps 1-12, FP8 after, same cache config as vLLM-Omni | **10.46** | **3.51x** | 95.8 % | 0.064 | 0.962 |
 
 ### lightning4 preset: angles LoRA + 4-step Lightning LoRA, CFG off
 
@@ -48,12 +51,27 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | SGLang Diffusion 1.0.0 | best (std set; cannot set the Lightning scheduler) | 2.26 | - | - | 0.085 | 0.973 |
 | cache-dit 1.5.10 | Lightning preset (std set) | 2.18 | 1.33x | - | 0.019 | 0.991 |
 | diffusers + torchao FP8 | image-stream FP8 + compile | 1.87 | 1.55x | 98.6 % | 0.060 | 0.980 |
-| **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels | **1.67** | **1.74x** | 98.6 % | 0.037 | 0.985 |
-| **this engine, `turbo-max`** | `turbo` + one cached step | **1.55** | **1.87x** | 97.2 % | 0.045 | 0.982 |
+| **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels, 2D VAE | **1.62** | **1.79x** | **100 %** | 0.034 | 0.985 |
+| **this engine, `turbo-max`** | `turbo` + one cached step | **1.48** | **1.96x** | 95.8 % | 0.047 | 0.981 |
+
+### Is the quality difference real? Paired comparisons on the same 72 images
+
+Per-image differences (ours minus competitor) with 95 % bootstrap confidence intervals
+(`scripts/paired_compare.py`). An interval containing 0 means no measurable difference at n = 72.
+
+| ours vs competitor | speed | LPIPS diff [95 % CI] | pose P(same) diff [95 % CI] | reading |
+|---|---|---|---|---|
+| `exact` vs vLLM-Omni exact | 27.70 vs 28.69 s | -0.002 [-0.018, +0.013] | -0.007 [-0.059, +0.045] | same quality, 3.5 % faster |
+| `quality` vs cache-dit | 16.15 vs 17.66 s | +0.005 [-0.003, +0.014] | +0.004 [-0.042, +0.051] | same quality, 8.6 % faster |
+| `balanced` vs cache-dit | 13.64 vs 17.66 s | +0.012 [+0.002, +0.023] | -0.003 [-0.060, +0.052] | 23 % faster, slightly further from the reference image, same poses |
+| `fast` vs vLLM-Omni + cache-dit | 10.46 vs 11.85 s | +0.002 [-0.011, +0.015] | -0.018 [-0.077, +0.037] | same quality, 12 % faster |
+| `turbo` vs vLLM-Omni (lightning) | 1.62 vs 2.27 s | +0.003 [-0.001, +0.007] | +0.004 [-0.008, +0.018] | same quality, 29 % faster |
+| `turbo` vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
+| `turbo-max` vs torchao FP8 | 1.48 vs 1.87 s | -0.014 [-0.024, -0.003] | -0.020 [-0.056, +0.005] | better LPIPS, 21 % faster |
 
 Rows marked "std set" were measured on the 24-image subset (first 4 poses); pose agreement is only computed on the
-72-image set. Two exact-math systems (vLLM-Omni, ours) both score 97.2 %, and an earlier exact run of ours 94.4 %:
-differences of a few points in that column are noise at n = 72.
+72-image set. Run-to-run quality noise is real: the same `balanced` config measured LPIPS 0.050 / pose 95.8 % before
+an exact VAE rewrite changed rounding, and 0.058 / 93.1 % after.
 
 All rows, smaller sets, failed attempts and per-row JSON paths: [`docs/COMPETITORS.md`](docs/COMPETITORS.md),
 [`CHANGELOG.md`](CHANGELOG.md). Hosted APIs publish 12-35 s per image for this model (WaveSpeed ~15 s,
@@ -73,7 +91,10 @@ SGLang's own B200 cookbook 35 s); we did not call hosted APIs.
   attention at 8.4k tokens; used only in FP8 steps.
 * **Fused QKV** projections per stream, custom attention processor calling exactly one SDPA backend (cuDNN).
 * **Step caching** (cache-dit DBCache, first-block residual check, TaylorSeer) only after the BF16 phase.
-* **Compiled VAE and text encoder**, per-block `torch.compile`, every prompt length of the pose grammar pre-warmed.
+* **Exact 2D VAE**: the causal 3D (video) VAE on one frame reduces exactly to Conv2d on the last temporal kernel slice
+  (encode 44 -> 17 ms, decode 70 -> 25 ms).
+* **Compiled VAE and text encoder**, per-block `torch.compile`, every prompt length of the pose grammar pre-warmed,
+  `gc.freeze()` after warm-up.
 
 What did not work on this GPU (details in [`docs/DECISIONS.md`](docs/DECISIONS.md)): plain NVFP4 W4A4 (own
 bit-exact kernels; 13 % per-layer error, washes images or flips poses), MXFP8 (30 % slower than row-wise FP8 in
