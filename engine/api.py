@@ -58,10 +58,21 @@ class Engine:
         for pose in all_poses():
             p = pose_prompt(*pose)
             by_len.setdefault(len(tok(p).input_ids), p)
-        img = Image.new("RGB", size, (200, 200, 200))
+        # A textured synthetic subject (a flat image never triggers step-cache hits, so the cached-step code path
+        # would compile on the first real request).
+        import numpy as np
+        rng = np.random.default_rng(0)
+        h, w = size[1], size[0]
+        yy, xx = np.mgrid[0:h, 0:w] / max(h, w)
+        base = np.stack([np.sin(6 * xx + 3 * yy), np.cos(5 * yy - 2 * xx), np.sin(4 * (xx + yy))], -1)
+        blob = np.exp(-(((xx - 0.5) ** 2 + (yy - 0.5) ** 2) / 0.05))[..., None]
+        arr = (0.5 + 0.25 * base * blob + 0.05 * rng.standard_normal((h, w, 3))) * 255
+        img = Image.fromarray(np.clip(arr, 0, 255).astype("uint8"))
         t0 = time.perf_counter()
         for p in by_len.values():
             ref.generate(self.pipe, self.preset, img, p, seed=0)
+        for k, p in enumerate(list(by_len.values())[:3]):     # a few more seeds: exercise cached-step paths
+            ref.generate(self.pipe, self.preset, img, p, seed=k + 1)
         self.warm_s = time.perf_counter() - t0
         return list(by_len.values())
 

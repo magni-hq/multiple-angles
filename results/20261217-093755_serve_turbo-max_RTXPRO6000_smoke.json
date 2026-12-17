@@ -1,0 +1,60 @@
+{
+ "info": {
+  "mode": "turbo-max",
+  "load_s": 134.6,
+  "warm_s": 121.9,
+  "env": {
+   "captured_at_utc": "2026-12-17T14:37:33.309078Z",
+   "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+   "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+   "torch_version": "2.15.0+cu132",
+   "torch_cuda": "13.2",
+   "device_capability": [
+    12,
+    0
+   ],
+   "diffusers_version": "0.44.0.dev0",
+   "transformers_version": "5.27.1",
+   "triton_version": "3.9.0",
+   "peft_version": "0.22.0"
+  }
+ },
+ "runs": [
+  {
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "seconds": 1.515
+  },
+  {
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "seconds": 1.512
+  },
+  {
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "seconds": 2.492
+  },
+  {
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "seconds": 1.509
+  }
+ ],
+ "git": {
+  "commit": "317175809d35f72af98988e935b45ff490063dce",
+  "dirty": true
+ }
+}

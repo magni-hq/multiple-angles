@@ -182,7 +182,7 @@ def _patch_nomask(transformer):
     transformer.forward = fwd
 
 
-def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
+def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
     pipe = ref.load(preset)
     tr = pipe.transformer
     if cfg.fused:
@@ -225,15 +225,21 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
         d = {"dbc_l": dict(Fn=16, Bn=16, rdt=0.8, warmup=2, mc=1, mcc=1, ts=0, sep=False),
              # vLLM-Omni's image_edit example config (warm-up 4, rdt 0.24, no TaylorSeer)
              "dbc_v": dict(Fn=1, Bn=0, rdt=0.24, warmup=4, mc=-1, mcc=3, ts=0, sep=True),
-             "dbc": dict(Fn=1, Bn=0, rdt=0.12, warmup=8, mc=-1, mcc=3, ts=1, sep=True)}[cfg.cache]
+             "dbc": dict(Fn=1, Bn=0, rdt=0.12, warmup=8, mc=-1, mcc=3, ts=1, sep=True)}.get(
+            cfg.cache, dict(Fn=1, Bn=0, rdt=0.12, warmup=0, mc=-1, mcc=-1, ts=1, sep=True))   # scm_* presets
         if cfg.cache_rdt:
             d["rdt"] = float(cfg.cache_rdt)
         if cfg.cache_warmup:
             d["warmup"] = int(cfg.cache_warmup)
+        extra = {}
+        if cfg.cache.startswith("scm_"):   # static step-computation mask: deterministic latency
+            extra = dict(num_inference_steps=preset.steps, steps_computation_policy="static",
+                         steps_computation_mask=cache_dit.steps_mask(total_steps=preset.steps,
+                                                                     mask_policy=cfg.cache[4:]))
         cache_dit.enable_cache(pipe, cache_config=DBCacheConfig(
             Fn_compute_blocks=d["Fn"], Bn_compute_blocks=d["Bn"], residual_diff_threshold=d["rdt"],
             max_warmup_steps=d["warmup"], max_cached_steps=d["mc"], max_continuous_cached_steps=d["mcc"],
-            enable_separate_cfg=d["sep"]),
+            enable_separate_cfg=d["sep"], **extra),
             calibrator_config=TaylorSeerCalibratorConfig(taylorseer_order=d["ts"]) if d["ts"] else None)
     if cfg.compile:
         torch._dynamo.config.cache_size_limit = 64

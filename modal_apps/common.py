@@ -55,7 +55,9 @@ sage = (
         "transformers", "accelerate", "peft", "safetensors", "sentencepiece",
         "huggingface_hub[hf_transfer]", "pillow", "lpips", "cache-dit",
     )
-    .env({"HF_HOME": HF_HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1", "PYTHONUNBUFFERED": "1"})
+    .env({"HF_HOME": HF_HOME, "HF_HUB_ENABLE_HF_TRANSFER": "1", "PYTHONUNBUFFERED": "1",
+          # BF16 + FP8 weight copies (~60 GB) leave little headroom: avoid allocator OOM-retry stalls
+          "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
 )
 
 

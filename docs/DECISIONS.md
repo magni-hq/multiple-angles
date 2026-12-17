@@ -54,3 +54,12 @@ the cuBLASLt tanh-GELU epilogue for BF16 MLP up-projections (vLLM-Omni does not 
 changes from wrong camera angles; the headline quality column is VLM pose agreement (`bench/pose_judge.py`, judge
 controls 97.2 % / 95.8 %), with LPIPS/DINO alongside. At n = 72 a few points of pose agreement are noise (two
 exact-math systems: 97.2 % and 94.4 %).
+
+**D-011 (2026-12-17) Known tail-latency issue in `turbo` / `turbo-max`.** Every 72-image run that mixes cuDNN
+attention (BF16 steps) with SageAttention 2 (FP8 steps) has exactly one request ~0.8-1 s slower (always the 11th
+timed request, in the transformer), although that prompt was warmed; all-Sage and all-cuDNN runs never show it, and
+`expandable_segments` does not change it. Medians/p90 are unaffected (turbo p90 1.62 s, max 2.6 s). Open.
+
+**D-012 (2026-12-17) Exact Conv2d VAE path.** The causal 3D VAE on a single frame reduces exactly to Conv2d on the
+last temporal kernel slice (`fast.install_vae2d`): encode 44 -> 17 ms, decode 70 -> 25 ms; outputs equal up to
+summation order (LPIPS 0.012 vs the Conv3d path, 6 images). Enabled in every API mode.
