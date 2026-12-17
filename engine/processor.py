@@ -21,6 +21,7 @@ ATTN_IMPL = {"name": "cudnn"}   # module-level switch: "cudnn", "flash", "sage2"
 
 ROPE = {"real": True}
 LAYOUT = {"bhsd": True}
+QKV_KERNEL = {"on": False}   # engine/kernels/joint_qkv.py: norm + RoPE + joint cat in one Triton pass
 
 
 def rope(x: torch.Tensor, freqs: torch.Tensor) -> torch.Tensor:
@@ -72,6 +73,16 @@ class FusedQwenAttnProcessor:
         hd = attn.inner_dim // attn.heads
         h = attn.heads
 
+        if QKV_KERNEL["on"] and image_rotary_emb is not None and encoder_hidden_states_mask is None:
+            from engine.kernels.joint_qkv import joint_qkv
+            img_freqs, txt_freqs = image_rotary_emb
+            q, k, v = joint_qkv(attn.img_qkv(hidden_states), attn.txt_qkv(encoder_hidden_states),
+                                attn.norm_q.weight, attn.norm_k.weight, attn.norm_added_q.weight,
+                                attn.norm_added_k.weight, img_freqs, txt_freqs, h, attn.norm_q.eps)
+            o = attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2), None)
+            o = o.transpose(1, 2).flatten(2, 3).to(q.dtype)
+            txt_o, img_o = o[:, :s_txt], o[:, s_txt:]
+            return attn.to_out[0](img_o.contiguous()), attn.to_add_out(txt_o.contiguous())
         img = attn.img_qkv(hidden_states).view(b, s_img, 3, h, hd)
         txt = attn.txt_qkv(encoder_hidden_states).view(b, s_txt, 3, h, hd)
         iq, ik, iv = img.unbind(2)

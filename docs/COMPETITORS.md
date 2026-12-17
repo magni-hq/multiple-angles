@@ -74,7 +74,17 @@ Two quality measures vs the BF16 diffusers reference of the same preset:
 | diffusers (reference) | stock BF16 | 36.71 | ref | 0 | 1 |
 | vLLM-Omni 0.34.0 | best exact (pre-fused LoRA, CUDA graph) | 28.69 | 97.2 % | 0.039 / 0.013 | 0.986 |
 | cache-dit 1.5.10 | DBCache + TaylorSeer + compile | 17.66 | 93.1 % | 0.045 / 0.020 | 0.979 |
+| vLLM-Omni 0.34.0 | + cache-dit (F1B0, warm-up 4, rdt 0.24, no TaylorSeer) | 11.85 | 97.2 % | 0.062 / 0.042 | 0.968 |
+| SGLang Diffusion 1.0.0 | + cache-dit (its defaults) | 11.98 | 86.1 % | 0.107 / 0.077 | 0.946 |
+| ours | exact BF16 (fused QKV, cuDNN, compile) | 29.60 | 94.4 % | 0.037 / 0.015 | 0.983 |
+| ours | BF16 + DBCache (rdt 0.12, warm-up 8, TaylorSeer) | 17.12 | 95.8 % | 0.043 / 0.018 | 0.978 |
 | **ours `fast`** | BF16 steps 0-11, FP8 after, DBCache, compile | **15.44** | **97.2 %** | 0.047 / 0.026 | 0.974 |
+| ours | FP8 all steps + DBCache | 12.43 | 95.8 % | 0.069 / 0.045 | 0.969 |
+| ours | FP8 + SageAttention 2 all steps + DBCache | 11.37 | 91.7 % | 0.091 / 0.066 | 0.963 |
+
+Reading the pose column: two exact-math BF16 systems (vLLM-Omni best, ours exact) score 97.2 % and 94.4 %, so at
+n = 72 differences of a few points are seed-level bifurcations on hard poses plus judge noise, not system quality.
+Only clearly lower rows (SGLang + cache-dit 86 %, ours FP8+Sage+cache 92 %) indicate real pose loss.
 
 ### lightning4 preset
 

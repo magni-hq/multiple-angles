@@ -34,11 +34,14 @@ class FastCfg:
     te_compile: bool = False   # torch.compile the Qwen2.5-VL language model (dynamic shapes)
     bf16_blocks: str = ""  # dot-separated block indices kept in BF16 (e.g. "0.1.58.59"); the error-sensitive ends
     cache: str = ""        # "" | "dbc" (DBCache F1B0 rdt .12 warmup 8 max-consecutive 3 + TaylorSeer o1, per-CFG-branch)
+                           # | "dbc_v" (F1B0 rdt .24 warmup 4 max-consecutive 3, no TaylorSeer: vLLM-Omni example)
                            # | "dbc_l" (cache-dit's lightning preset F16B16 rdt .8 warmup 2 max 1)
     cache_rdt: str = ""    # override residual_diff_threshold
     cache_warmup: str = "" # override max_warmup_steps
     fp8_from_step: str = ""  # int K: BF16 for denoising steps < K (composition/pose forms), FP8 from step K on
     late_attn: str = ""      # attention kernel for the FP8 steps only (e.g. "sage2"); needs fused=1
+    qkv_kernel: bool = False # engine/kernels/joint_qkv.py fused norm+RoPE+cat (needs fused=1)
+    gelu_epi: bool = False   # BF16 MLP up-proj with cuBLASLt GELU epilogue (torch._addmm_activation)
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
 
@@ -105,6 +108,30 @@ class SwitchLinear(nn.Module):
         return self.f8(x) if PREC["fp8"] else self.lin(x)
 
 
+class GeluProj(nn.Module):
+    """Replaces diffusers' GELU(approximate="tanh") module (proj + gelu). BF16 path: one cuBLASLt GEMM with the
+    tanh-GELU epilogue; FP8 path: proj then gelu (fused into the FP8 activation quant by compile)."""
+
+    def __init__(self, gelu_mod):
+        super().__init__()
+        self.proj = gelu_mod.proj
+
+    def forward(self, x):
+        p = self.proj
+        lin = p if isinstance(p, nn.Linear) else (p.lin if isinstance(p, SwitchLinear) and not PREC["fp8"] else None)
+        if lin is not None:
+            shp = x.shape
+            y = torch._addmm_activation(lin.bias, x.reshape(-1, shp[-1]), lin.weight.t(), use_gelu=True)
+            return y.reshape(*shp[:-1], y.shape[-1])
+        return torch.nn.functional.gelu(p(x), approximate="tanh")
+
+
+def install_gelu_epilogue(transformer):
+    for blk in transformer.transformer_blocks:
+        for mlp in (blk.img_mlp, blk.txt_mlp):
+            mlp.net[0] = GeluProj(mlp.net[0])
+
+
 FUSED_LINEARS = ("attn.img_qkv", "attn.txt_qkv", "attn.to_out.0", "attn.to_add_out") + MLP_LINEARS
 
 
@@ -150,6 +177,11 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
             return kw
         pipe._angles_step_cb = step_cb
         pipe._angles_step_reset = lambda: PREC.__setitem__("fp8", k <= 0)
+    if cfg.gelu_epi:
+        install_gelu_epilogue(tr)        # after quantization: wraps whatever proj module is there
+    if cfg.qkv_kernel:
+        from engine import processor as _pr
+        _pr.QKV_KERNEL["on"] = True
     if cfg.attn and not cfg.fused:
         tr.set_attention_backend(cfg.attn)
     if cfg.nomask:
@@ -164,8 +196,10 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):
     if cfg.cache:
         import cache_dit
         from cache_dit import DBCacheConfig, TaylorSeerCalibratorConfig
-        d = (dict(Fn=16, Bn=16, rdt=0.8, warmup=2, mc=1, mcc=1, ts=0, sep=False) if cfg.cache == "dbc_l"
-             else dict(Fn=1, Bn=0, rdt=0.12, warmup=8, mc=-1, mcc=3, ts=1, sep=True))
+        d = {"dbc_l": dict(Fn=16, Bn=16, rdt=0.8, warmup=2, mc=1, mcc=1, ts=0, sep=False),
+             # vLLM-Omni's image_edit example config (warm-up 4, rdt 0.24, no TaylorSeer)
+             "dbc_v": dict(Fn=1, Bn=0, rdt=0.24, warmup=4, mc=-1, mcc=3, ts=0, sep=True),
+             "dbc": dict(Fn=1, Bn=0, rdt=0.12, warmup=8, mc=-1, mcc=3, ts=1, sep=True)}[cfg.cache]
         if cfg.cache_rdt:
             d["rdt"] = float(cfg.cache_rdt)
         if cfg.cache_warmup:

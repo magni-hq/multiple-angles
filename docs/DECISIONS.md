@@ -42,3 +42,15 @@ accurate (4.9 % vs 3.5 % relative error with outlier channels). `results/2026121
 kernel) has a heavy per-image tail (3/24 images LPIPS > 0.1), so 6-image smoke means are not decision-grade.
 Per-layer numerics choices are made with `modal_apps/numerics_probe.py` (replayed real transformer inputs,
 relative error of the noise prediction vs BF16), which has no chaotic divergence.
+
+**D-009 (2026-12-17) Exact-tier gap to vLLM-Omni explained and closed.** Kernel-level profiles of both stacks
+(`modal_apps/vllm_omni_profile.py`): identical cuBLAS GEMMs and cuDNN SDPA; vLLM-Omni's ~4 % edge per forward comes
+from one fused Triton QK-RMSNorm + RoPE + joint-concat kernel (175 us vs our ~480 us in ~5 kernels) and CUDA graphs.
+We added `engine/kernels/joint_qkv.py` (same rounding points as diffusers; 0.26 % rel. diff vs the unfused path) and
+the cuBLASLt tanh-GELU epilogue for BF16 MLP up-projections (vLLM-Omni does not do this). One compiled BF16 block:
+8.97 -> 8.32 ms (`results/*_blockprobe_cudnn_RTXPRO6000.json`).
+
+**D-010 (2026-12-17) Quality reporting.** Pixel similarity to one reference cannot separate harmless per-seed
+changes from wrong camera angles; the headline quality column is VLM pose agreement (`bench/pose_judge.py`, judge
+controls 97.2 % / 95.8 %), with LPIPS/DINO alongside. At n = 72 a few points of pose agreement are noise (two
+exact-math systems: 97.2 % and 94.4 %).

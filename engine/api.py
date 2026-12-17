@@ -26,11 +26,13 @@ from engine import fast, ref
 from engine.prompts import all_poses, pose_prompt
 
 MODES = {
-    "exact": ("fal", fast.FastCfg(fp8=False, fused=True, vae_compile=True)),
-    "fast": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", cache="dbc", vae_compile=True)),
-    "turbo": ("lightning4", fast.FastCfg(fused=True, fp8_from_step="1", late_attn="sage2", vae_compile=True,
-                                         te_compile=True)),
-    "turbo-max": ("lightning4", fast.FastCfg(fused=True, attn="sage2", vae_compile=True, te_compile=True)),
+    "exact": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, vae_compile=True)),
+    "fast": ("fal", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="12", cache="dbc",
+                                 vae_compile=True)),
+    "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
+                                         late_attn="sage2", vae_compile=True, te_compile=True)),
+    "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, attn="sage2", vae_compile=True,
+                                             te_compile=True)),
 }
 
 

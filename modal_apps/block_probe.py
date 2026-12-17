@@ -93,6 +93,32 @@ def run(attn: str = "cudnn", quant: str = "") -> dict:
         torch._dynamo.reset()
         cf = torch.compile(fused)
         out["fused_compiled_real_rope_ms"] = _bench(lambda: call(cf))
+        # fused joint QKV kernel and GELU epilogue (A/B on the same block, BF16 unless quant=fp8)
+        from engine import fast as F_
+        e_a, h_a = call(fused)
+        processor.QKV_KERNEL["on"] = True
+        e_b, h_b = call(fused)
+        out["qkvkernel_vs_unfused_img_rel"] = ((h_b.float() - h_a.float()).norm() / h_a.float().norm()).item()
+        out["qkvkernel_vs_stock_img_rel"] = ((h_b.float() - h0.float()).norm() / h0.float().norm()).item()
+        out["unfused_vs_stock_img_rel"] = ((h_a.float() - h0.float()).norm() / h0.float().norm()).item()
+        res = {}
+        for qk in (False, True):
+            for ge in (False, True):
+                fb = copy.deepcopy(fused)
+                if ge:
+                    for mlp in (fb.img_mlp, fb.txt_mlp):
+                        mlp.net[0] = F_.GeluProj(mlp.net[0])
+                processor.QKV_KERNEL["on"] = qk
+                torch._dynamo.reset()
+                cfx = torch.compile(fb)
+                cfx(hidden_states=hs, encoder_hidden_states=ehs, encoder_hidden_states_mask=None, temb=temb,
+                    image_rotary_emb=rope, modulate_index=modulate_index)
+                res[f"qkv{int(qk)}_gelu{int(ge)}"] = _bench(lambda: cfx(
+                    hidden_states=hs, encoder_hidden_states=ehs, encoder_hidden_states_mask=None, temb=temb,
+                    image_rotary_emb=rope, modulate_index=modulate_index), 20)
+                del fb
+        out["ab_compiled_ms"] = res
+        processor.QKV_KERNEL["on"] = False
         # CFG batching: one batch-2 call vs two batch-1 calls (same text length here)
         hs2, ehs2 = torch.cat([hs, hs]), torch.cat([ehs, ehs])
         t2 = torch.tensor([0.5, 0.5, 0.0, 0.0], device="cuda").bfloat16()
