@@ -104,7 +104,9 @@ Only clearly lower rows (SGLang + cache-dit 86 %, ours FP8+Sage+cache 92 %) indi
 | mode | preset | s / image | pose agreement | LPIPS mean | DINO | result |
 |---|---|---:|---:|---:|---:|---|
 | `exact` | fal | 27.70 | 97.2 % | 0.036 | 0.986 | `results/20261217-103531_fast_fal_RTXPRO6000_x72_final_exact.json` |
-| `quality` | fal | 16.15 | 94.4 % | 0.050 | 0.977 | `results/20261217-110607_fast_fal_RTXPRO6000_x72_final_quality.json` |
+| `quality` (rdt 0.12) | fal | 16.15 | 94.4 % | 0.050 | 0.977 | `results/20261217-110607_fast_fal_RTXPRO6000_x72_final_quality.json` |
+| `quality` (rdt 0.14, shipped) | fal | 15.20 | 95.8 % | 0.047 | 0.978 | `results/20261217-142246_fast_fal_RTXPRO6000_x72_quality14.json` |
+| (rejected) `quality` rdt 0.16 | fal | 15.36 | 91.7 % | 0.058 | 0.971 | `results/20261217-142343_fast_fal_RTXPRO6000_x72_quality16.json` |
 | `balanced` | fal | 13.64 | 93.1 % | 0.058 | 0.969 | `results/20261217-101546_fast_fal_RTXPRO6000_x72_final_balanced.json` |
 | `fast` | fal | 10.46 | 95.8 % | 0.064 | 0.962 | `results/20261217-101209_fast_fal_RTXPRO6000_x72_final_fast.json` |
 | (option) `fast` + SageAttention 2 in FP8 steps | fal | 10.06 | 95.8 % | 0.068 | 0.957 | `results/20261217-113331_fast_fal_RTXPRO6000_x72_fast_sage.json` |

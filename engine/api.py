@@ -6,7 +6,7 @@
 
 Modes (settings and measured numbers in README.md / CHANGELOG.md):
   exact : fal preset (28 steps, true CFG 4.5), BF16 math, fused QKV + cuDNN attention + compile.
-  quality : fal preset, BF16 math + DBCache step caching (F1B0, rdt 0.12, warm-up 8, TaylorSeer o1).
+  quality : fal preset, BF16 math + DBCache step caching (F1B0, rdt 0.14, warm-up 8, TaylorSeer o1).
   balanced : fal preset, BF16 for the first 12 denoising steps (composition / pose), FP8 linears afterwards,
           DBCache step caching (F1B0, rdt 0.16, warm-up 8, <= 3 consecutive cached steps, TaylorSeer o1).
   fast  : as balanced with a more aggressive cache (F1B0, rdt 0.24, warm-up 4, <= 3 consecutive, no TaylorSeer).
@@ -32,7 +32,7 @@ from engine.prompts import all_poses, pose_prompt
 MODES = {
     "exact": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, vae_compile=True, vae2d=True)),
     "quality": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, cache="dbc",
-                                    vae_compile=True, vae2d=True)),
+                                    cache_rdt="0.14", vae_compile=True, vae2d=True)),
     "balanced": ("fal", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="12", cache="dbc",
                                      cache_rdt="0.16", vae_compile=True, vae2d=True)),
     # fast: measured config without the joint-QKV kernel / GELU epilogue: with them, the cache's residual check

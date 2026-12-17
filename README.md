@@ -35,7 +35,7 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | vLLM-Omni 0.34.0 | best exact config | 28.69 | 1.28x | 97.2 % | 0.039 | 0.986 |
 | **this engine, `exact`** | BF16, fused QKV + norm/RoPE kernel, GELU epilogue, 2D VAE | **27.70** | **1.33x** | 97.2 % | 0.036 | 0.986 |
 | cache-dit 1.5.10 | BF16, DBCache + TaylorSeer + compile | 17.66 | 2.08x | 93.1 % | 0.045 | 0.979 |
-| **this engine, `quality`** | BF16 + the same DBCache config | **16.15** | **2.27x** | 94.4 % | 0.050 | 0.977 |
+| **this engine, `quality`** | BF16 + DBCache (cache-dit's recipe, threshold 0.14) | **15.20** | **2.42x** | 95.8 % | 0.047 | 0.978 |
 | **this engine, `balanced`** | BF16 steps 1-12, FP8 after, DBCache (rdt 0.16) | **13.64** | **2.69x** | 93.1 % | 0.058 | 0.969 |
 | SGLang Diffusion 1.0.0 | + cache-dit | 11.98 | 3.06x | 86.1 % | 0.107 | 0.946 |
 | vLLM-Omni 0.34.0 | + cache-dit (F1B0, rdt 0.24) | 11.85 | 3.10x | 97.2 % | 0.062 | 0.968 |
@@ -63,7 +63,7 @@ Per-image differences (ours minus competitor) with 95 % bootstrap confidence int
 | ours vs competitor | speed | LPIPS diff [95 % CI] | pose P(same) diff [95 % CI] | reading |
 |---|---|---|---|---|
 | `exact` vs vLLM-Omni exact | 27.70 vs 28.69 s | -0.002 [-0.018, +0.013] | -0.007 [-0.059, +0.045] | same quality, 3.5 % faster |
-| `quality` vs cache-dit | 16.15 vs 17.66 s | +0.005 [-0.003, +0.014] | +0.004 [-0.042, +0.051] | same quality, 8.6 % faster |
+| `quality` vs cache-dit | 15.20 vs 17.66 s | +0.001 [-0.008, +0.010] | +0.029 [-0.019, +0.081] | same quality, 14 % faster |
 | `balanced` vs cache-dit | 13.64 vs 17.66 s | +0.012 [+0.002, +0.023] | -0.003 [-0.060, +0.052] | 23 % faster, slightly further from the reference image, same poses |
 | `fast` vs vLLM-Omni + cache-dit | 10.46 vs 11.85 s | +0.002 [-0.011, +0.015] | -0.018 [-0.077, +0.037] | same quality, 12 % faster |
 | `turbo` vs vLLM-Omni (lightning) | 1.58 vs 2.27 s | +0.004 [-0.002, +0.011] | -0.003 [-0.031, +0.020] | same quality, 30 % faster |
@@ -116,7 +116,7 @@ volume, CFG batching (+2.5 % only).
 | mode | preset | s / image (72-image median) | what it does |
 |---|---|---:|---|
 | `exact` | fal | 27.70 | BF16 math, same as stock diffusers up to kernel rounding |
-| `quality` | fal | 16.15 | BF16 + DBCache step caching (cache-dit's recipe) |
+| `quality` | fal | 15.20 | BF16 + DBCache step caching (cache-dit's recipe, threshold 0.14) |
 | `balanced` | fal | 13.64 | BF16 for steps 1-12, FP8 after, DBCache |
 | `fast` | fal | 10.46 | BF16 for steps 1-12, FP8 after, aggressive DBCache |
 | `fast-max` | fal | 10.06 | `fast` + SageAttention 2 in the FP8 steps |
