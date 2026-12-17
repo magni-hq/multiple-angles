@@ -53,9 +53,9 @@ def quantize_ref(x: torch.Tensor, global_scale: float = 1.0):
     packed = (codes[:, 0::2] | (codes[:, 1::2] << 4)).contiguous()
     c = k // 16
     rr, cc = torch.meshgrid(torch.arange(rp, device=x.device), torch.arange(c, device=x.device), indexing="ij")
-    out_s = torch.zeros(rp * c, dtype=torch.float8_e4m3fn, device=x.device)
-    out_s[swizzle_offsets(rr.flatten(), cc.flatten(), c // 4)] = s.flatten()
-    return packed.view(FP4), out_s, rp
+    out_s = torch.zeros(rp * c, dtype=torch.uint8, device=x.device)      # index via uint8 (fp8 indexing is GPU-only)
+    out_s[swizzle_offsets(rr.flatten(), cc.flatten(), c // 4)] = s.flatten().view(torch.uint8)
+    return packed.view(FP4), out_s.view(torch.float8_e4m3fn), rp
 
 
 def dequantize_ref(packed: torch.Tensor, scales: torch.Tensor, rp: int, k: int, global_scale: float = 1.0):
@@ -65,7 +65,8 @@ def dequantize_ref(packed: torch.Tensor, scales: torch.Tensor, rp: int, k: int, 
     vals = E2M1_VALUES.to(p.device)[(codes & 7).long()] * torch.where((codes & 8) > 0, -1.0, 1.0)
     c = k // 16
     rr, cc = torch.meshgrid(torch.arange(rp, device=p.device), torch.arange(c, device=p.device), indexing="ij")
-    s = scales[swizzle_offsets(rr.flatten(), cc.flatten(), c // 4)].float().view(rp, c)
+    s = scales.view(torch.uint8)[swizzle_offsets(rr.flatten(), cc.flatten(), c // 4)].view(torch.float8_e4m3fn)
+    s = s.float().view(rp, c)
     return (vals.view(rp, c, 16) * s[..., None]).view(rp, k) / global_scale
 
 

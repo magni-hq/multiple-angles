@@ -1,0 +1,99 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-17T17:58:08.461369Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "checks": {
+  "quant_8448x3072": {
+   "bytes_equal": true,
+   "scales_equal": true,
+   "mismatched_bytes": 0
+  },
+  "quant_203x3072": {
+   "bytes_equal": true,
+   "scales_equal": true,
+   "mismatched_bytes": 0
+  },
+  "quant_130x12288": {
+   "bytes_equal": true,
+   "scales_equal": true,
+   "mismatched_bytes": 0
+  },
+  "scaled_mm_vs_dequant_rel_err": 1.759269139256503e-07,
+  "quant_vs_bf16_rel_err": 0.1351400464773178
+ },
+ "layers": {
+  "to_q": {
+   "bf16": {
+    "ms": 0.452,
+    "rel_err": 0.0
+   },
+   "fp8": {
+    "ms": 0.263,
+    "rel_err": 0.03458
+   },
+   "nvfp4": {
+    "ms": 0.517,
+    "rel_err": 0.12917
+   },
+   "nvfp4_compiled": {
+    "ms": 0.176,
+    "rel_err": 0.12917
+   },
+   "nvfp4_quant_only_ms": 0.033
+  },
+  "mlp_up": {
+   "bf16": {
+    "ms": 1.591,
+    "rel_err": 0.0
+   },
+   "fp8": {
+    "ms": 0.935,
+    "rel_err": 0.03452
+   },
+   "nvfp4": {
+    "ms": 2.243,
+    "rel_err": 0.13041
+   },
+   "nvfp4_compiled": {
+    "ms": 0.8,
+    "rel_err": 0.13039
+   },
+   "nvfp4_quant_only_ms": 0.033
+  },
+  "mlp_down": {
+   "bf16": {
+    "ms": 1.671,
+    "rel_err": 0.0
+   },
+   "fp8": {
+    "ms": 1.114,
+    "rel_err": 0.03604
+   },
+   "nvfp4": {
+    "ms": 1.045,
+    "rel_err": 0.12976
+   },
+   "nvfp4_compiled": {
+    "ms": 0.747,
+    "rel_err": 0.12975
+   },
+   "nvfp4_quant_only_ms": 0.186
+  }
+ },
+ "git": {
+  "commit": "620bc3a29d191a489e4b37824a13884b8d2f20a1",
+  "dirty": true
+ }
+}
