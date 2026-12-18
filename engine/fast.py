@@ -49,6 +49,8 @@ class FastCfg:
     ckv: str = ""            # int K: engine/ckv.py, reuse step K-1's condition-image K/V from step K on (no cache)
     ckv_share: bool = False  # CFG negative branch reuses the positive branch's condition K/V (needs ckv)
     cfg_reuse_from: str = "" # int K: from step K the negative-prompt branch reuses its last prediction (needs ckv forward)
+    low_steps: str = ""      # engine/loop.py: int K, first K steps at half resolution ("0": own loop, full res)
+    low_area: str = ""       # area fraction of the low-resolution phase (default 0.25 = half width and height)
     own_cache: str = ""      # "rdt:warmup:max_consecutive": engine/ckv.py first-block residual cache (works with ckv)
     cudagraph: bool = False  # engine/graphs.py: whole-transformer CUDA graph per shape/precision (no step cache)
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
@@ -293,6 +295,12 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
             max_warmup_steps=d["warmup"], max_cached_steps=d["mc"], max_continuous_cached_steps=d["mcc"],
             enable_separate_cfg=d["sep"], **extra),
             calibrator_config=TaylorSeerCalibratorConfig(taylorseer_order=d["ts"]) if d["ts"] else None)
+    if cfg.low_steps != "":
+        import functools
+
+        from engine import loop
+        pipe._angles_generate = functools.partial(loop.generate, low_steps=int(cfg.low_steps),
+                                                  low_area=float(cfg.low_area or 0.25))
     if cfg.compile:
         torch._dynamo.config.cache_size_limit = 64
         for blk in tr.transformer_blocks:

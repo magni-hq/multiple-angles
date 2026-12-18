@@ -95,9 +95,34 @@ def run(variants: str = "") -> dict:
                     ls.bias.copy_(lin.bias)
             self.f8s = FP8Linear(ls)
             self.register_buffer("inv_sm", (1.0 / sm).bfloat16())
+            self._wq_mode = ""
             del ls
 
+        def fq(self, t, dim_groups=None, axis=-1):
+            """Fake-quantize to FP8 E4M3 with a scale per row (axis -1 reduced) or per group of 128 along -1."""
+            tf = t.float()
+            if dim_groups:
+                sh = tf.shape
+                g = tf.reshape(*sh[:-1], sh[-1] // dim_groups, dim_groups)
+                s = (g.abs().amax(-1, keepdim=True) / 448.0).clamp(min=1e-12)
+                return ((g / s).to(torch.float8_e4m3fn).float() * s).reshape(sh).to(t.dtype)
+            s = (tf.abs().amax(axis, keepdim=True) / 448.0).clamp(min=1e-12)
+            return ((tf / s).to(torch.float8_e4m3fn).float() * s).to(t.dtype)
+
         def forward(self, x):
+            m = self.mode
+            if m in ("w8", "a8", "a8g", "w8g_a8g", "w8_a8g", "w8g_a8"):
+                w = self.lin.weight
+                if m in ("w8", "w8_a8g"):
+                    w = self._wq if hasattr(self, "_wq") and self._wq_mode == "row" else self._set_wq("row")
+                if m in ("w8g_a8g", "w8g_a8"):
+                    w = self._wq if hasattr(self, "_wq") and self._wq_mode == "g" else self._set_wq("g")
+                xx = x
+                if m in ("a8", "w8g_a8"):
+                    xx = self.fq(x)
+                if m in ("a8g", "w8g_a8g", "w8_a8g"):
+                    xx = self.fq(x, 128)
+                return torch.nn.functional.linear(xx, w, self.lin.bias)
             if self.mode == "fp8":
                 return self.f8(x)
             if self.mode == "fp8s":
@@ -107,6 +132,13 @@ def run(variants: str = "") -> dict:
                     self.f4 = NVFP4Linear(self.lin)
                 return self.f4(x)
             return self.lin(x)
+
+    def _set_wq(self, how):
+        w = self.lin.weight
+        self._wq = self.fq(w) if how == "row" else self.fq(w, 128)   # row: per output channel
+        self._wq_mode = how
+        return self._wq
+    Switch._set_wq = _set_wq
 
     sw = {}
     for bi, blk in enumerate(tr.transformer_blocks):
@@ -143,6 +175,14 @@ def run(variants: str = "") -> dict:
         "fp8s_all": (lambda b, n: "fp8s", "cudnn"),
         "fp8s_bf16_first2_last2": (lambda b, n: "bf16" if b < 2 or b >= nb - 2 else "fp8s", "cudnn"),
         "fp8s_bf16_ends_sage2": (lambda b, n: "bf16" if b < 2 or b >= nb - 2 else "fp8s", "sage2"),
+        # fake-quant (emulated) granularity study
+        "fq_w8_row": (lambda b, n: "w8", "cudnn"),
+        "fq_a8_row": (lambda b, n: "a8", "cudnn"),
+        "fq_a8_g128": (lambda b, n: "a8g", "cudnn"),
+        "fq_w8row_a8g128": (lambda b, n: "w8_a8g", "cudnn"),
+        "fq_w8g128_a8row": (lambda b, n: "w8g_a8", "cudnn"),
+        "fq_w8g128_a8g128": (lambda b, n: "w8g_a8g", "cudnn"),
+        "fq_w8g_a8g_bf16_first2": (lambda b, n: "bf16" if b < 2 else "w8g_a8g", "cudnn"),
     }
     if variants:
         V = {k: v for k, v in V.items() if k in variants.split(",")}

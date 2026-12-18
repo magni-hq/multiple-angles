@@ -165,6 +165,8 @@ def _cache_check(cache, branch, h_in, e_in, h1, e1) -> bool:
     r1 = h1 - h_in
     ent = cache["store"].get(branch)
     hit = False
+    if ent is not None and ent["r1"].shape[1] < r1.shape[1]:
+        ent = None                                # previous step ran at a lower resolution (engine/loop.py)
     if ent is not None and CKV["step"] >= cache["warmup"] and ent["cont"] < cache["mcc"]:
         prev = _fit(ent["r1"], r1)
         diff = (r1 - prev).abs().mean() / prev.abs().mean().clamp_min(1e-12)

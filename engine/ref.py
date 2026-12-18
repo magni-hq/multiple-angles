@@ -118,6 +118,9 @@ def load(preset: Preset, device: str = "cuda"):
 
 
 def generate(pipe, preset: Preset, image, prompt: str, seed: int):
+    own = getattr(pipe, "_angles_generate", None)       # engine/loop.py (low-resolution composition phase)
+    if own is not None:
+        return own(pipe, preset, image, prompt, seed)
     g = torch.Generator(device="cuda").manual_seed(seed)
     extra = {}
     if getattr(pipe, "_angles_step_cb", None) is not None:      # engine/fast.py per-step precision switch

@@ -177,3 +177,14 @@ but pose agreement below vLLM-Omni + cache-dit (-0.037 [-0.070, -0.010]); warm-u
 cache then skips fewer steps. What remains in these modes is mostly the computed BF16 composition steps, whose
 kernels are near this GPU's limits: BF16 GEMMs ~590 TFLOPS, cuDNN attention ~360 TFLOPS at 8.4k tokens,
 elementwise ~15 % of a block, and whole-forward CUDA graphs gain < 1 % (D-020).
+
+**D-027 (2026-12-18) Precision and resolution of the composition steps are not negotiable.** (1) Numerics probe
+(replayed real fal-preset inputs, relative error of the noise prediction vs BF16, emulated FP8): weight-only FP8
+already gives 1.3 % at step 1 (full FP8 1.9-2.0 %); per-128-group scales reduce the mean error only from 5.8 to 5.0 %
+(activations) / 6.1 to 5.3 % (both); keeping blocks 0-1 in BF16 helps more than any granularity. So finer FP8 cannot
+make the composition steps safe. (2) Low-resolution composition (`engine/loop.py`: the first K steps at half width and
+height with the condition image at half size, then x0 upsampled and re-noised with the reference run's
+full-resolution noise): 5.4-6.9 s instead of 8.5 s on the `fast` recipe, sharp images, but on the 6-image screen the
+"right side view" sneaker comes out mirrored for every K tried (2, 4, 6, 8) and at 0.5 area too (LPIPS 0.24-0.29 on
+that image); the pose is decided at the first steps and depends on resolution. Rejected after the 6-image screen;
+the loop stays (K = 0 reproduces the stock pipeline image for image).
