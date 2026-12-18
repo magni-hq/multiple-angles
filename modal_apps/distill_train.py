@@ -3,10 +3,15 @@ at a time without CFG (7 steps instead of 28 x 2 forwards).
 
 Data: modal_apps/distill_data.py teacher trajectories (latents before teacher steps 0, 4, ..., 24 and the final
 latents of the 28-step, CFG-4.5 fal-preset run). For student step k the target velocity is the straight line between
-the teacher's latents at steps 4k and 4k+4: v* = (x_{4k+4} - x_{4k}) / (sigma_{4k+4} - sigma_{4k}). The teacher's ODE
-with fixed noise is deterministic, so this is a well-posed regression (no averaging over outcomes).
+the teacher's latents at steps 4k and 4k+4: v* = (x_{4k+4} - x_{4k}) / (sigma_{4k+4} - sigma_{4k}).
 
-  modal run --detach modal_apps/distill_train.py --steps 6000 --tag s7r64     # same command resumes a stopped run
+The first jump (pure noise -> composition) does not learn this way: the map is deterministic but so sensitive to the
+noise that the regression averages over poses (blended views). The later jumps are easy (< 1 % relative error), so the
+LoRA is trained with --first-jump 1 and used by the hybrid sampler (engine/loop.py), which runs the composition steps
+with the real teacher.
+
+  modal run --detach modal_apps/distill_train.py --steps 3000 --tag h4r64 --first-jump 1 --init-from s7r64
+  (the same command resumes a stopped run)
 """
 
 import sys
