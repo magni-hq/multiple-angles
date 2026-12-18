@@ -126,4 +126,7 @@ mode) it gives 1.45 -> 1.37 s at equal LPIPS and better pose agreement than befo
 adopted there. FP8 down-projection alone: 1.55 s, no quality gain; all step-1 linears FP8 in blocks 20-59: worse
 LPIPS. Implementation note: the per-linear choice must be a bool resolved at load; reading a per-block index inside
 the compiled block made torch.compile specialise on 60 index values, hit its recompile limit and fall back to eager
-on most requests (2.28 s).
+on most requests (2.28 s). On the fal preset (`fast` + FP8 MLPs in its 12 BF16 steps): 10.46 -> 9.26 s, but LPIPS vs
+vLLM-Omni + cache-dit +0.019 [+0.004, +0.033] and pose agreement 91.7 % (-0.057 [-0.118, +0.001]): the 28-step
+composition phase is more precision-sensitive than Lightning's single step; not adopted
+(`results/20261217-195632_fast_fal_RTXPRO6000_x72_fast_e8mlp.json`).
