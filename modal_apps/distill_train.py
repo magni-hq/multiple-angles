@@ -6,7 +6,7 @@ latents of the 28-step, CFG-4.5 fal-preset run). For student step k the target v
 the teacher's latents at steps 4k and 4k+4: v* = (x_{4k+4} - x_{4k}) / (sigma_{4k+4} - sigma_{4k}). The teacher's ODE
 with fixed noise is deterministic, so this is a well-posed regression (no averaging over outcomes).
 
-  modal run modal_apps/distill_train.py --steps 6000 --tag s7r64
+  modal run --detach modal_apps/distill_train.py --steps 6000 --tag s7r64     # same command resumes a stopped run
 """
 
 import sys
@@ -26,9 +26,10 @@ TARGETS = ["to_q", "to_k", "to_v", "add_q_proj", "add_k_proj", "add_v_proj", "to
            "img_mlp.net.0.proj", "img_mlp.net.2", "txt_mlp.net.0.proj", "txt_mlp.net.2"]
 
 
-@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=24 * 3600, memory=65536)
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=24 * 3600, memory=65536,
+              retries=2)                     # a retry resumes from the last saved state
 def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
-          save_every: int = 1000) -> dict:
+          save_every: int = 1000, state_every: int = 200) -> dict:
     import glob
     import json
     import os
@@ -116,12 +117,38 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
     out_dir = f"{DATA}/distill/ckpt/{tag}"
     os.makedirs(out_dir, exist_ok=True)
     hist = {"val": [], "train": []}
-    v0 = val()
-    hist["val"].append((0, v0))
-    print("val rel-mse at step 0:", v0, flush=True)
+    # resumable state: LoRA weights (fp32), optimizer, schedule, sampler RNG, history
+    state_path, start = f"{out_dir}/state.pt", 0
+    names = [n for n, _ in tr.named_parameters() if "lora_" in n]
+
+    def save_state(step):
+        t = time.time()
+        torch.save({"step": step, "lora": {n: p.detach().cpu() for n, p in zip(names, params)},
+                    "opt": opt.state_dict(), "sched": sched.state_dict(), "rng": rng.getstate(), "hist": hist,
+                    "rank": rank, "lr": lr}, state_path + ".tmp")
+        os.replace(state_path + ".tmp", state_path)
+        VOLUMES[DATA].commit()
+        print(f"state saved at step {step} ({time.time() - t:.0f} s)", flush=True)
+
+    if os.path.exists(state_path):
+        st = torch.load(state_path, map_location="cpu", weights_only=False)
+        assert st["rank"] == rank and st["lr"] == lr, "state was written with other settings: use a new --tag"
+        with torch.no_grad():
+            for n, p in zip(names, params):
+                p.copy_(st["lora"][n])
+        opt.load_state_dict(st["opt"])
+        sched.load_state_dict(st["sched"])
+        rng.setstate(st["rng"])
+        hist, start = st["hist"], st["step"]
+        del st
+        print(f"resumed at step {start}; val rel-mse now {val()}, last recorded {hist['val'][-1]}", flush=True)
+    else:
+        v0 = val()
+        hist["val"].append((0, v0))
+        print("val rel-mse at step 0:", v0, flush=True)
     tr.train()
     run, t0 = 0.0, time.time()
-    for step in range(1, steps + 1):
+    for step in range(start + 1, steps + 1):
         f = rng.choice(loaded_tr)
         k = rng.choices(range(n_jumps), weights=K_WEIGHTS)[0]     # early (composition) jumps are the hard ones
         with torch.autocast("cuda", dtype=torch.bfloat16):
@@ -134,7 +161,7 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
         run += l.item()
         if step % 50 == 0:
             hist["train"].append((step, run / 50))
-            print(f"step {step} loss {run / 50:.5f} {(time.time() - t0) / step:.2f} s/it", flush=True)
+            print(f"step {step} loss {run / 50:.5f} {(time.time() - t0) / (step - start):.2f} s/it", flush=True)
             run = 0.0
         if step % val_every == 0 or step == steps:
             v = val()
@@ -147,11 +174,14 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
             json.dump({"sigmas": [float(x) for x in data[tr_files[0]]["sigmas"][::JUMP]], "rank": rank,
                        "step": step, "hist": hist}, open(f"{out_dir}/step{step}/meta.json", "w"))
             VOLUMES[DATA].commit()
-    return {"hist": hist, "seconds": time.time() - t_start, "s_per_it": (time.time() - t0) / steps}
+        if step % state_every == 0 or step == steps:
+            save_state(step)
+    return {"hist": hist, "seconds": time.time() - t_start, "s_per_it": (time.time() - t0) / max(1, steps - start)}
 
 
 @app.local_entrypoint()
-def main(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64"):
+def main(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
+         save_every: int = 1000, state_every: int = 200):
     import json
-    r = train.remote(steps, rank, lr, tag)
+    r = train.remote(steps, rank, lr, tag, val_every, save_every, state_every)
     print(json.dumps({k: v for k, v in r.items() if k != "hist"}), r["hist"]["val"])
