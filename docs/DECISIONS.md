@@ -194,7 +194,8 @@ weights, compile and pre-warm (3.5-5.5 min) before its first request. `serve.py`
 `@modal.enter(snap=True)` with `enable_memory_snapshot` and Modal's experimental GPU snapshot, so later cold starts
 restore the warmed process and GPU memory (~70 GB). The first attempt never produced a snapshot; with Inductor's
 compile workers forced in-process (`TORCHINDUCTOR_COMPILE_THREADS=1`; a live subprocess pool blocks the snapshot) it
-did. Over two deployments: 7 cold starts rebuilt in 218-325 s, the 4 that restored were ready in 12, 36, 38 and 74 s;
+did. Over two deployments with that setting: 5 cold starts built from scratch (ready after 262-324 s), the 4 that
+restored were ready after 12, 36, 38 and 74 s;
 generation after restore 1.46-1.50 s (first call up to 1.69 s) and bit-identical to the source container. Fresh
 containers are not bit-identical to each other (kernel selection), so the comparison is against the container the
 snapshot came from. Applies to deployed apps only; `modal run` smokes build from scratch.

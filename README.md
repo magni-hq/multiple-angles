@@ -139,9 +139,9 @@ volume, CFG batching (+2.5 % only), whole-transformer CUDA graphs (-0.8 %: alrea
 by default). Building a container from scratch takes ~4 min (model load, `torch.compile`, and a warm-up that runs every
 encoded text length the 96-pose grammar produces, repeating rounds until no length is slower than 1.25x the best, so no
 user request pays a recompile). The deployed class uses a Modal memory snapshot including GPU memory: once a container
-has built and warmed the engine, later cold starts restore it instead, ready in 12-74 s instead of 226-325 s
-(`modal_apps/snapshot_probe.py`, 7 measured cold starts; Modal creates the snapshot over the first 2-3 cold starts after
-a deploy). A restored engine produced bit-identical images to the container it was snapshotted from, and generation
+has built and warmed the engine, later cold starts restore it instead: ready in 12-74 s (4 restores) instead of
+262-324 s (5 full builds) (`modal_apps/snapshot_probe.py`; Modal created the snapshot within the first 2-3 cold starts
+after each deploy). A restored engine produced bit-identical images to the container it was snapshotted from, and generation
 speed is unchanged (first one or two requests up to 0.2 s slower). Measured through `serve.py` after warm-up, every
 request: turbo 1.50 s, turbo-max 1.27 s, fast 8.64-8.79 s; all 96 poses of the grammar through one warmed turbo
 container (before K/V reuse): min 1.593 s, max 1.610 s (`modal run modal_apps/serve.py::grammar`). Compiled graphs are
