@@ -5,6 +5,7 @@ benchmark set; this set is only used to confirm the chosen ones.
   modal run modal_apps/heldout.py::refs
   modal run modal_apps/heldout.py::main --preset hybrid-h4r64-step3000-h4 --tag k5s --fast-cfg "..."
   modal run modal_apps/judge.py::score --ref heldout_ref --cands heldout_<tag>
+  --split confirm: the 144 confirmation requests (objects in neither the training nor the benchmark categories)
 """
 
 import sys
@@ -27,6 +28,16 @@ def records() -> list[str]:
     subj = sorted({os.path.basename(f).split("_")[0] for f in files})
     held = set(subj[::20])
     return [f for f in files if os.path.basename(f).split("_")[0] in held]
+
+
+def requests(split: str) -> list[tuple[dict, str]]:
+    """(request record, output file name) of the held-out split or of the confirmation set (distill_data.py::confirm)."""
+    import glob
+    import json
+    if split == "confirm":
+        return [(json.load(open(f)), f"{Path(f).stem}.png") for f in sorted(glob.glob(f"{DATA}/distill/confirm/*.json"))]
+    import torch
+    return [(torch.load(f, weights_only=False), name_of(f)) for f in records()]
 
 
 def name_of(f: str) -> str:
@@ -61,7 +72,7 @@ def make_refs() -> int:
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=2 * 3600)
-def run(preset: str, tag: str, fast_cfg: str) -> dict:
+def run(preset: str, tag: str, fast_cfg: str, split: str = "heldout") -> dict:
     import os
     import time
     from dataclasses import fields
@@ -78,23 +89,22 @@ def run(preset: str, tag: str, fast_cfg: str) -> dict:
         kw[a] = (b not in ("0", "false", "")) if typ in (bool, "bool") else b
     p = ref.preset(preset)
     pipe = fast.load(p, fast.FastCfg(**kw))
-    odir = f"{DATA}/out/heldout_{tag}"
+    odir = f"{DATA}/out/{split}_{tag}"
     os.makedirs(odir, exist_ok=True)
     walls = []
-    for f in records():
-        r = torch.load(f, weights_only=False)
+    for r, fname in requests(split):
         img = Image.open(f"{DATA}/distill/subjects/{r['subject']}.png").convert("RGB")
         torch.cuda.synchronize()
         t = time.perf_counter()
         out = ref.generate(pipe, p, img, r["prompt"], r["seed"])
         torch.cuda.synchronize()
         walls.append(round(time.perf_counter() - t, 3))
-        out.save(f"{odir}/{name_of(f)}")
+        out.save(f"{odir}/{fname}")
     VOLUMES[DATA].commit()
     del pipe
     torch.cuda.empty_cache()
     return {"env": remote_env(), "preset": preset, "fast_cfg": fast_cfg, "walls": walls, "out_dir": odir,
-            "median_wall_s": sorted(walls)[len(walls) // 2], "quality": compare(f"{DATA}/out/heldout_ref", odir)}
+            "median_wall_s": sorted(walls)[len(walls) // 2], "quality": compare(f"{DATA}/out/{split}_ref", odir)}
 
 
 @app.local_entrypoint()
@@ -104,8 +114,8 @@ def refs():
 
 
 @app.local_entrypoint()
-def main(preset: str, tag: str, fast_cfg: str):
+def main(preset: str, tag: str, fast_cfg: str, split: str = "heldout"):
     with Timer() as t:
-        r = run.remote(preset, tag, fast_cfg)
+        r = run.remote(preset, tag, fast_cfg, split)
     r["git"] = git_state()
-    print("median", r["median_wall_s"], r["quality"]["summary"], write_result(f"heldout_{tag}_RTXPRO6000", r))
+    print("median", r["median_wall_s"], r["quality"]["summary"], write_result(f"{split}_{tag}_RTXPRO6000", r))

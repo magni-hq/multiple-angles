@@ -30,6 +30,27 @@ EXCLUDE = ("red laces", "blue ceramic teapot", "tin toy robot", "green upholster
            "red vintage convertible", "red convertible")
 
 
+# Confirmation set (modal_apps/heldout.py, --split confirm): categories in neither OBJECTS nor bench/inputs.py. Used only to
+# confirm a configuration that was already chosen on the benchmark and held-out sets.
+CONFIRM = [
+    "a red wheelbarrow", "a yellow excavator", "a wooden rocking horse", "a brass telescope on a tripod",
+    "a green garden watering can", "a silver espresso machine", "a blue stroller", "a black grand piano",
+    "a white drum kit", "a copper cooking pot with a lid", "a striped beach umbrella", "a wicker picnic basket",
+    "an orange camping tent", "a red tractor", "a yellow taxi", "a steam locomotive", "a hot air balloon",
+    "a red double-decker bus", "a blue canoe", "a black wheelchair", "a wooden chess knight piece",
+    "a pair of ice skates", "a boxing glove", "a tennis racket", "a golf bag with clubs", "a red fire extinguisher",
+    "a green parrot", "an elephant", "a penguin", "a turtle", "a fox", "an owl", "a goldfish",
+    "a stack of pancakes", "an ice cream cone", "a croissant", "a wedding dress on a mannequin", "a samurai armor",
+    "a treasure chest", "a cuckoo clock", "a grandfather clock", "a vending machine", "a barber chair",
+    "a wooden barrel", "a stone gargoyle statue", "a desktop computer monitor with a keyboard",
+    "a chef in a white uniform, full body, standing", "a firefighter in full gear, full body, standing",
+]
+
+
+def confirm_subjects() -> list[tuple[str, str]]:
+    return [(f"c{i:03d}", d) for i, d in enumerate(CONFIRM)]
+
+
 def subjects(n: int = 300, seed: int = 7) -> list[tuple[str, str]]:
     rng = random.Random(seed)
     out, seen = [], set()

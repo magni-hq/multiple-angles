@@ -24,7 +24,7 @@ POSES_PER_SUBJECT = 6
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3600)
-def make_subjects(start: int, end: int) -> dict:
+def make_subjects(start: int, end: int, confirm: bool = False) -> dict:
     import math
     import os
 
@@ -33,7 +33,7 @@ def make_subjects(start: int, end: int) -> dict:
     from PIL import Image
     sys.path.insert(0, "/root/repo")
     from bench.inputs import SIZE, canvas_prompt
-    from distill.subjects import subjects
+    from distill.subjects import confirm_subjects, subjects
     from engine.ref import BASE_ID, LIGHTNING_ID
     t0 = time.time()
     pipe = QwenImageEditPlusPipeline.from_pretrained(BASE_ID, torch_dtype=torch.bfloat16)
@@ -50,13 +50,39 @@ def make_subjects(start: int, end: int) -> dict:
     pipe.set_progress_bar_config(disable=True)
     os.makedirs(f"{DATA}/distill/subjects", exist_ok=True)
     canvas = Image.new("RGB", (SIZE, SIZE), (235, 235, 235))
-    for k, (name, desc) in enumerate(subjects()[start:end]):
-        g = torch.Generator(device="cuda").manual_seed(5000 + start + k)
+    for k, (name, desc) in enumerate((confirm_subjects if confirm else subjects)()[start:end]):
+        g = torch.Generator(device="cuda").manual_seed((9000 if confirm else 5000) + start + k)
         img = pipe(image=[canvas], prompt=canvas_prompt(desc), negative_prompt=" ", true_cfg_scale=1.0,
                    guidance_scale=1.0, num_inference_steps=4, generator=g).images[0]
         img.save(f"{DATA}/distill/subjects/{name}.png")
     VOLUMES[DATA].commit()
     return {"n": end - start, "seconds": time.time() - t0}
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
+def confirm_refs(shard: list) -> dict:
+    """28-step `exact` outputs for the confirmation set (images + request records, no trajectories)."""
+    import json
+    import os
+
+    from PIL import Image
+    sys.path.insert(0, "/root/repo")
+    from engine import api
+    from engine.prompts import pose_prompt
+    t0 = time.time()
+    VOLUMES[DATA].reload()
+    eng = api.Engine("exact")
+    odir, rdir = f"{DATA}/out/confirm_ref", f"{DATA}/distill/confirm"
+    os.makedirs(odir, exist_ok=True)
+    os.makedirs(rdir, exist_ok=True)
+    for name, pose, seed in shard:
+        stem = f"{name}_{pose[0]}_{pose[1]}_{pose[2]}".replace(".", "p")
+        img = Image.open(f"{DATA}/distill/subjects/{name}.png").convert("RGB")
+        eng.generate(img, *pose, seed=seed).save(f"{odir}/{stem}.png")
+        with open(f"{rdir}/{stem}.json", "w") as f:
+            json.dump({"subject": name, "pose": list(pose), "seed": seed, "prompt": pose_prompt(*pose)}, f)
+    VOLUMES[DATA].commit()
+    return {"done": len(shard), "seconds": time.time() - t0}
 
 
 def jobs() -> list[tuple]:
@@ -124,4 +150,20 @@ def teacher_main(shards: int = 12, limit: int = 0):
         js = js[:limit]
     parts = [js[i::shards] for i in range(shards)]
     res = list(teacher.map(parts))
+    print(res, len(js))
+
+
+@app.local_entrypoint()
+def confirm(shards: int = 4, poses_per_subject: int = 3):
+    """Build the confirmation set: new subject images, then their 28-step reference outputs."""
+    import random
+
+    from distill.subjects import confirm_subjects
+    from engine.prompts import all_poses
+    subj = confirm_subjects()
+    r = make_subjects.remote(0, len(subj), True)
+    rng = random.Random(23)
+    js = [(name, tuple(p), rng.randrange(1 << 30)) for name, _ in subj
+          for p in rng.sample(all_poses(), poses_per_subject)]
+    res = list(confirm_refs.map([js[i::shards] for i in range(shards)]))
     print(res, len(js))

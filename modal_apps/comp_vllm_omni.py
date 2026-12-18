@@ -377,7 +377,15 @@ def _bench(variant: str, preset: str, n_inputs: int, n_poses: int, tag: str, n_w
     odir = f"{DATA}/out/vllmomni_{preset}_{variant}_{tag}"
     os.makedirs(odir, exist_ok=True)
     runs = []
-    if tag == "heldout":                    # the 90 held-out pairs of modal_apps/heldout.py instead of the bench set
+    if tag == "confirm":                    # the confirmation set of modal_apps/heldout.py
+        import glob
+        import json
+        jobs = []
+        for f in sorted(glob.glob(f"{DATA}/distill/confirm/*.json")):
+            rec = json.load(open(f))
+            src_img = Image.open(f"{DATA}/distill/subjects/{rec['subject']}.png").convert("RGB")
+            jobs.append((rec["subject"], src_img, rec["pose"], rec["prompt"], rec["seed"], Path(f).stem))
+    elif tag == "heldout":                  # the 90 held-out pairs of modal_apps/heldout.py instead of the bench set
         jobs = []
         for f in heldout_records():
             rec = torch.load(f, weights_only=False)
