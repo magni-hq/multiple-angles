@@ -117,7 +117,8 @@ Only clearly lower rows (SGLang + cache-dit 86 %, ours FP8+Sage+cache 92 %) indi
 | `turbo` (static-shape text encoder, shipped) | lightning4 | 1.58 | 98.6 % | 0.036 | 0.986 | `results/20261217-124256_fast_lightning4_RTXPRO6000_x72_turbo_testatic.json` |
 | `turbo-max` (before static text encoder) | lightning4 | 1.48 | 95.8 % | 0.047 | 0.981 | `results/20261217-093449_fast_lightning4_RTXPRO6000_x72_turbomax_v.json` |
 | `turbo-max` (static-shape text encoder) | lightning4 | 1.45 | 95.8 % | 0.045 | 0.981 | `results/20261217-130541_fast_lightning4_RTXPRO6000_x72_turbomax_ts.json` |
-| `turbo-max` (+ FP8 MLPs in step 1, shipped) | lightning4 | 1.37 | 100 % | 0.047 | 0.981 | `results/20261217-193206_fast_lightning4_RTXPRO6000_x72_turbomax_e8mlp.json` |
+| `turbo-max` (+ FP8 MLPs in step 1) | lightning4 | 1.37 | 100 % | 0.047 | 0.981 | `results/20261217-193206_fast_lightning4_RTXPRO6000_x72_turbomax_e8mlp.json` |
+| `turbo-max` (condition K/V reuse + FP8 step-1 MLPs, no step cache, shipped) | lightning4 | 1.26 | 100 % | 0.045 | 0.981 | `results/20261217-202110_fast_lightning4_RTXPRO6000_x72_turbo_ckv2e8.json` |
 
 Paired 95 % bootstrap intervals vs each competitor (same images): README "Is the quality difference real?" and
 `scripts/paired_compare.py`. Both `fast` options are statistically indistinguishable from vLLM-Omni + cache-dit

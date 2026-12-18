@@ -130,3 +130,14 @@ on most requests (2.28 s). On the fal preset (`fast` + FP8 MLPs in its 12 BF16 s
 vLLM-Omni + cache-dit +0.019 [+0.004, +0.033] and pose agreement 91.7 % (-0.057 [-0.118, +0.001]): the 28-step
 composition phase is more precision-sensitive than Lightning's single step; not adopted
 (`results/20261217-195632_fast_fal_RTXPRO6000_x72_fast_e8mlp.json`).
+
+**D-022 (2026-12-17) Condition-image K/V reuse.** Half of each forward's tokens are the condition image's latents,
+modulated as a clean image (`zero_cond_t`) and changing only through joint attention. `engine/ckv.py` records every
+block's condition K/V (after QK-norm + RoPE) in the full-sequence steps and, from step K on, runs only the noisy
+image + text tokens through the blocks, attending to the recorded K/V: an FP8 Lightning step drops from ~370 to
+~170 ms. Control: recording every step without reuse reproduces `turbo` (same per-image LPIPS). Reusing from step 3
+(record in steps 1-2) is statistically equal to the cached `turbo-max`; with FP8 step-1 MLPs (D-021) it is 1.26 s and
+equal to the 1.37 s `turbo-max` (LPIPS -0.002 [-0.007, +0.003], pose +0.003 [-0.005, +0.012]), with no step cache, so
+it replaces it. Reusing from step 2 (K/V recorded on pure noise): 1.18 s, torchao-FP8-level fidelity; kept as an option
+(`ckv=1`). Not yet tried on the fal preset (CFG: separate records per branch are implemented; step caching is not
+combined with it).

@@ -67,7 +67,9 @@ def attention(q, k, v, mask):
 
 class FusedQwenAttnProcessor:
     def __call__(self, attn, hidden_states, encoder_hidden_states=None, encoder_hidden_states_mask=None,
-                 attention_mask=None, image_rotary_emb=None):
+                 attention_mask=None, image_rotary_emb=None, ckv=None, record_from: int = -1):
+        """ckv: (K, V) [B, H, S_cond, D] appended to the keys/values (engine/ckv.py reuse); record_from >= 0: also
+        return K[:, :, record_from:], V[:, :, record_from:] (the condition tokens' part of the joint sequence)."""
         b, s_img, _ = hidden_states.shape
         s_txt = encoder_hidden_states.shape[1]
         hd = attn.inner_dim // attn.heads
@@ -79,10 +81,16 @@ class FusedQwenAttnProcessor:
             q, k, v = joint_qkv(attn.img_qkv(hidden_states), attn.txt_qkv(encoder_hidden_states),
                                 attn.norm_q.weight, attn.norm_k.weight, attn.norm_added_q.weight,
                                 attn.norm_added_k.weight, img_freqs, txt_freqs, h, attn.norm_q.eps)
-            o = attention(q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2), None)
+            q, k, v = q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2)
+            if ckv is not None:
+                k, v = torch.cat([k, ckv[0]], 2), torch.cat([v, ckv[1]], 2)
+            o = attention(q, k, v, None)
             o = o.transpose(1, 2).flatten(2, 3).to(q.dtype)
             txt_o, img_o = o[:, :s_txt], o[:, s_txt:]
-            return attn.to_out[0](img_o.contiguous()), attn.to_add_out(txt_o.contiguous())
+            outs = (attn.to_out[0](img_o.contiguous()), attn.to_add_out(txt_o.contiguous()))
+            if record_from >= 0:
+                return outs + (k[:, :, record_from:].contiguous(), v[:, :, record_from:].contiguous())
+            return outs
         img = attn.img_qkv(hidden_states).view(b, s_img, 3, h, hd)
         txt = attn.txt_qkv(encoder_hidden_states).view(b, s_txt, 3, h, hd)
         iq, ik, iv = img.unbind(2)
@@ -98,13 +106,18 @@ class FusedQwenAttnProcessor:
         v = torch.cat([tv, iv], 1).transpose(1, 2)
         if LAYOUT["bhsd"]:     # one fused norm+rope+cat+transpose write; cuDNN then needs no layout copies
             q, k, v = q.contiguous(), k.contiguous(), v.contiguous()
+        if ckv is not None:
+            k, v = torch.cat([k, ckv[0]], 2), torch.cat([v, ckv[1]], 2)
         mask = None
         if encoder_hidden_states_mask is not None:
             im = torch.ones((b, s_img), dtype=torch.bool, device=hidden_states.device)
             mask = torch.cat([encoder_hidden_states_mask, im], 1)[:, None, None, :]
         o = attention(q, k, v, mask).transpose(1, 2).flatten(2, 3).to(q.dtype)
         txt_o, img_o = o[:, :s_txt], o[:, s_txt:]
-        return attn.to_out[0](img_o.contiguous()), attn.to_add_out(txt_o.contiguous())
+        outs = (attn.to_out[0](img_o.contiguous()), attn.to_add_out(txt_o.contiguous()))
+        if record_from >= 0:
+            return outs + (k[:, :, record_from:].contiguous(), v[:, :, record_from:].contiguous())
+        return outs
 
 
 def install(transformer):

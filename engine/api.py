@@ -13,8 +13,9 @@ Modes (settings and measured numbers in README.md / CHANGELOG.md):
   fast-max : fast + SageAttention 2 in the FP8 steps.
   turbo : 4-step Lightning LoRA stacked with the angles LoRA, CFG off; step 1 in BF16 (composition/pose), steps 2-4
           FP8 linears + SageAttention 2; compiled VAE + text encoder.
-  turbo-max : turbo + cache-dit's Lightning preset (F16B16, rdt 0.8, one cached step), and the MLP linears of the
-          BF16 first step in FP8 too (attention projections and attention stay BF16 / cuDNN there).
+  turbo-max : turbo + condition-image K/V reuse in steps 3-4 (engine/ckv.py: only the noisy image and text tokens
+          run through the blocks, attending to the condition K/V recorded in step 2), and the MLP linears of the BF16
+          first step in FP8 too (attention projections and attention stay BF16 / cuDNN there).
 
 Compiled graphs are specialised per text length and image token count; every prompt length of the 96-pose grammar is
 warmed at start-up for each size in `warm_sizes` (default: square). An input whose ~1 MP resize gives a size that was
@@ -50,7 +51,7 @@ MODES = {
                                            late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True,
                                            te_static=True)),
     "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
-                                             late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True, cache="dbc_l",
+                                             late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True, ckv="2",
                                              early8="mlp_up.mlp_down")),
 }
 
