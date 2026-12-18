@@ -65,17 +65,29 @@ def _modulate_index(self, img_shapes, device):
     return t
 
 
+from diffusers.models.modeling_outputs import Transformer2DModelOutput  # noqa: E402
+
+
 def transformer_forward(self, hidden_states, encoder_hidden_states=None, encoder_hidden_states_mask=None,
                         timestep=None, img_shapes=None, guidance=None, attention_kwargs=None,
                         controlnet_block_samples=None, additional_t_cond=None, return_dict=True):
-    from diffusers.models.modeling_outputs import Transformer2DModelOutput
     assert encoder_hidden_states_mask is None and controlnet_block_samples is None
     branch = CKV["calls"]
     CKV["calls"] += 1
+    if branch > 0 and CKV["cfg_from"] and CKV["step"] >= CKV["cfg_from"] and branch in CKV["cfg_out"]:
+        # late steps: the negative branch = this step's positive prediction minus the guidance difference
+        # (positive - negative) of the last step where both were computed
+        cond_now = CKV["cfg_out"]["cond_now"]
+        out = cond_now - CKV["cfg_out"][("delta", branch)]
+        return (out,) if not return_dict else Transformer2DModelOutput(sample=out)
     n = prod(img_shapes[0][0])                      # noisy-image tokens (first image of each sample)
     store = CKV["store"]
     reuse = CKV["from"] > 0 and CKV["step"] >= CKV["from"] and branch in store
     record = CKV["from"] > 0 and CKV["step"] < CKV["from"]
+    src = branch
+    if CKV["share"] and branch > 0 and 0 in store:
+        # CFG: the negative-prompt branch attends to the positive branch's condition K/V of this step
+        reuse, record, src = True, False, 0
 
     mi = _modulate_index(self, img_shapes, hidden_states.device) if self.zero_cond_t else None
     if reuse:
@@ -114,7 +126,7 @@ def transformer_forward(self, hidden_states, encoder_hidden_states=None, encoder
         if i == 0:
             h_in, e_in = hidden_states, encoder_hidden_states
         if reuse:
-            kc, vc = store[branch][i]
+            kc, vc = store[src][i]
             encoder_hidden_states, hidden_states = block(hidden_states, encoder_hidden_states, temb, rope, mi,
                                                          kc, vc)
         elif record:
@@ -130,6 +142,12 @@ def transformer_forward(self, hidden_states, encoder_hidden_states=None, encoder
     if self.zero_cond_t:
         temb = temb.chunk(2, dim=0)[0]
     output = self.proj_out(self.norm_out(hidden_states, temb))
+    if CKV["cfg_from"]:
+        if branch == 0:
+            CKV["cfg_out"]["cond_now"] = output
+        else:
+            CKV["cfg_out"][branch] = True
+            CKV["cfg_out"][("delta", branch)] = CKV["cfg_out"]["cond_now"] - output
     if not return_dict:
         return (output,)
     return Transformer2DModelOutput(sample=output)
@@ -159,9 +177,11 @@ def _cache_check(cache, branch, h_in, e_in, h1, e1) -> bool:
     return False
 
 
-def install(transformer, from_step: int, cache: str = ""):
+def install(transformer, from_step: int, cache: str = "", share: bool = False, cfg_from: int = 0):
     """Swap in the K/V-aware forwards (before torch.compile of the blocks and before the nomask wrapper)."""
     CKV["from"] = from_step
+    CKV["share"] = share
+    CKV["cfg_from"] = cfg_from
     if cache:
         rdt, warmup, mcc = cache.split(":")
         CKV["cache"] = {"rdt": float(rdt), "warmup": int(warmup), "mcc": int(mcc), "store": {}, "hits": 0}
@@ -174,6 +194,7 @@ def reset():
     CKV["step"] = 0
     CKV["calls"] = 0
     CKV["store"].clear()
+    CKV["cfg_out"].clear()
     if CKV["cache"] is not None:
         CKV["cache"]["store"].clear()
 

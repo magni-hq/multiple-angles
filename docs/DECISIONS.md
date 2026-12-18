@@ -161,3 +161,12 @@ new `turbo-max` at lower quality).
 [-0.033, +0.012]). Reuse from step 3 (`ckv=2`) is measurably further from the reference than vLLM-Omni and stays a
 `turbo-max` feature. On the fal preset, a 4-step cap on consecutive cached steps (8.04 s) lowers pose agreement
 measurably; `fast` keeps 3.
+
+**D-025 (2026-12-17) CFG shortcuts do not hold.** (1) The negative-prompt branch attending to the positive branch's
+condition K/V of the same step (`ckv_share`): `fast` 8.53 -> 7.54 s, `quality` 13.12 -> 11.08 s, but LPIPS +0.021
+[+0.012, +0.032] and +0.040 [+0.028, +0.053] vs the builds they would replace: the condition tokens' states depend on
+the prompt. (2) Reusing the negative branch's last prediction in late steps (`cfg_reuse_from`): from step 17 / 21,
+LPIPS 0.54 / 0.34, broken images: with guidance 4.5 a stale negative prediction is amplified 3.5x. Reusing the
+guidance difference instead (negative = this step's positive minus the last computed positive-negative difference)
+from step 21: 7.47 s, LPIPS 0.074, but pose agreement 90.3 %, measurably below vLLM-Omni + cache-dit (-0.067
+[-0.122, -0.021]). Both stay options, off in every mode.
