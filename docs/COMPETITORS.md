@@ -122,9 +122,27 @@ Only clearly lower rows (SGLang + cache-dit 86 %, ours FP8+Sage+cache 92 %) indi
 | `turbo-max` (condition K/V reuse + FP8 step-1 MLPs, no step cache, shipped) | lightning4 | 1.26 | 100 % | 0.045 | 0.981 | `results/20261217-202110_fast_lightning4_RTXPRO6000_x72_turbo_ckv2e8.json` |
 | `quality` (K/V reuse from step 13 + own step cache, shipped) | fal | 13.12 | 97.2 % | 0.045 | 0.981 | `results/20261217-215433_fast_fal_RTXPRO6000_x72_bf16_own14_ckv12.json` |
 | `balanced` (K/V reuse from step 13 + own step cache, shipped) | fal | 9.09 | 95.8 % | 0.049 | 0.967 | `results/20261217-210813_fast_fal_RTXPRO6000_x72_mix12_own20_ckv12.json` |
-| `fast` (K/V reuse from step 5 + own step cache, shipped) | fal | 8.53 | 93.1 % | 0.060 | 0.966 | `results/20261217-212854_fast_fal_RTXPRO6000_x72_mix12_own20_ckv4.json` |
+| `fast` (K/V reuse from step 5 + own step cache, retired 2026-12-18) | fal | 8.53 | 93.1 % | 0.060 | 0.966 | `results/20261217-212854_fast_fal_RTXPRO6000_x72_mix12_own20_ckv4.json` |
+| `fast` (6 real steps + 6 distilled jumps, shipped) | fal | 7.44 | 95.8 % | 0.062 | 0.973 | `results/20261218-093441_fast_hybrid-h4r64-step3000-h6j2.4.4.4.4.4_RTXPRO6000_x72_h6.json` |
+| `fast-max` (5 real steps + 6 distilled jumps, shipped) | fal | 6.42 | 91.7 % | 0.066 | 0.972 | `results/20261218-093320_fast_hybrid-h4r64-step3000-h5j3.4.4.4.4.4_RTXPRO6000_x72_h5.json` |
 
 Paired 95 % bootstrap intervals vs each competitor (same images): README "Is the quality difference real?" and
-`scripts/paired_compare.py`. Both `fast` options are statistically indistinguishable from vLLM-Omni + cache-dit
+`scripts/paired_compare.py`. Both options of the 2026-12-17 `fast` are statistically indistinguishable from vLLM-Omni + cache-dit
 (LPIPS +0.006 [-0.006, +0.017] and +0.003 [-0.011, +0.017]) while 14-15 % faster; `fast` keeps the slightly more
 conservative config.
+
+## Held-out and confirmation sets (fal preset)
+
+Held-out: 90 subject-pose pairs the LoRA never trained on, used for choosing the schedule. Confirmation: 144 requests on
+48 unseen object categories, run once. Defects: Qwen3-VL-32B (`modal_apps/judge.py::defects`).
+
+| system | held-out s | defects | pose | LPIPS | confirmation s | defects | pose | LPIPS |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 28-step reference | - | 3.3 % | - | 0 | - | 2.8 % | - | 0 |
+| vLLM-Omni + cache-dit | 11.89 | 4.4 % | 93.3 % | 0.074 | 11.83 | 9.0 % | 94.4 % | 0.087 |
+| step-cache `fast` (retired) | 8.40 | 7.8 % | 94.4 % | 0.078 | 8.52 | 10.4 % | 95.1 % | 0.084 |
+| `fast` | 7.47 | 3.3 % | 94.4 % | 0.064 | 7.44 | 7.6 % | 97.9 % | 0.065 |
+| `fast-max` | 6.46 | 4.4 % | 92.2 % | 0.073 | 6.49 | 7.6 % | 95.1 % | 0.072 |
+
+Results: `results/*_heldout_*.json`, `results/*_confirm_*.json`, `results/*_judge_heldout_ref.json`,
+`results/*_judge_confirm_ref.json`, `results/*_judge_defects.json`.

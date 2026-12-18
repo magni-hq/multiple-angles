@@ -26,7 +26,8 @@ FAL = [
     ("exact", 27.70, 0.036, 97.2, True),
     ("quality", 13.12, 0.045, 97.2, True),
     ("balanced", 9.09, 0.049, 95.8, True),
-    ("fast", 8.53, 0.060, 93.1, True),
+    ("fast", 7.44, 0.062, 95.8, True),
+    ("fast-max", 6.42, 0.066, 91.7, True),
 ]
 L4 = [
     ("diffusers stock", 2.90, 0.0, None, False),
@@ -62,8 +63,8 @@ def main():
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.8), dpi=150)
     panel(axes[0], FAL, "fal preset: 28 steps, true CFG 4.5", {
         "diffusers stock": (-6, 6, "right"), "vLLM-Omni exact": (6, 4, "left"), "exact": (6, -12, "left"),
-        "SGLang + cache-dit": (6, -2, "left"), "vLLM-Omni + cache-dit": (6, 6, "left"),
-        "fast": (-8, 6, "right"), "balanced": (-10, -50, "left"), "cache-dit": (20, -66, "left"),
+        "SGLang + cache-dit": (6, -2, "left"), "vLLM-Omni + cache-dit": (6, 6, "left"), "fast-max": (-4, 24, "center"),
+        "fast": (-24, -46, "center"), "balanced": (-10, -50, "left"), "cache-dit": (20, -66, "left"),
         "quality": (22, 22, "left")})
     axes[0].set_xlim(0, 42)
     panel(axes[1], L4, "lightning4 preset: 4 steps, CFG off", {

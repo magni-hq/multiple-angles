@@ -210,3 +210,25 @@ were distilled from the base model without the angles LoRA and CFG 4.5, so their
 viewpoints. Next: distil the fal preset itself (`distill/`, `modal_apps/distill_data.py`, `distill_train.py`): 300
 new subjects (disjoint from the benchmark's six), 1,800 teacher trajectories from the `exact` engine, a rank-64 LoRA
 student that jumps 4 teacher steps per step without CFG (7 steps, 7 forwards instead of 56).
+
+**D-030 (2026-12-18) Distillation works only after the composition steps: the hybrid sampler.** The 7-step student
+planned in D-029 failed at its first jump: noise -> composition is so sensitive to the noise that the regression averages
+over poses and gives blended views. The later jumps are easy (validation relative MSE 0.0066 for the `h4r64` LoRA at
+step 3000). So `engine/loop.py` runs H real steps with CFG and then jumps with the LoRA, without CFG. H = 2 and 3 change
+poses. H = 4 (5.45 s) matched vLLM-Omni + cache-dit on LPIPS and pose but showed visible damage (D-031).
+
+**D-031 (2026-12-18) LPIPS and pose agreement do not see damage; a defect judge does.** Contact sheets of the H = 4
+hybrid showed smoky edges, ghosting and broken geometry with normal LPIPS and pose scores. Added
+`bench/pose_judge.py::defects` (Qwen3-VL-32B, one image at a time); it agreed with by-eye labels on nearly all of ~12
+images. On the 90 held-out pairs: reference 3.3 %, vLLM-Omni + cache-dit 4.4 %, step-cache `fast` 7.8 %, H = 4 hybrid
+12.2 % (+0.081 [+0.030, +0.141] vs vLLM-Omni + cache-dit). On the 72-image set, FP8 + K/V reuse without a step cache
+flags 0 and with it 2.8 % (2 images), so the step cache, not FP8 or K/V reuse, is the likely cause in the 28-step modes;
+in the hybrid it is the first jumps.
+
+**D-032 (2026-12-18) `fast` = 6 real steps, `fast-max` = 5.** Schedules screened on the held-out pairs: H = 4 with two
+2-step jumps first 5.66 s, 6.7 % defects; H = 4 with only 2-step jumps 6.68 s, 10.0 % and worse LPIPS (the LoRA is
+trained on 4-step jumps); H = 5 with a first jump of 3 6.46 s, 4.4 %; H = 6 with a first jump of 2 7.47 s, 3.3 %. H = 5 and
+H = 6 then ran once on 144 images of unseen categories under a rule fixed beforehand (not measurably worse than
+vLLM-Omni + cache-dit or the previous `fast` on defects, LPIPS or pose). Both passed, with measurably lower LPIPS than
+either. H = 6 takes the default name because H = 5's pose agreement on the 72-image set is borderline (-0.051 [-0.116,
++0.005]). Every accelerated system, these included, still shows measurably more defects than the 28-step reference.
