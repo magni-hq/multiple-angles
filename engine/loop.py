@@ -45,10 +45,13 @@ def _resize(lat5, h, w, mode):
 
 @torch.no_grad()
 def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, low_area: float = 0.25,
-             up_mode: str = "bilinear", capture: tuple = (), sigmas_override: list | None = None):
+             up_mode: str = "bilinear", capture: tuple = (), sigmas_override: list | None = None,
+             cfg_until: int = 0, jump: int = 4):
     """capture: step indices k whose latents (before step k; k = steps means the final latents) are returned with the
     conditioning, as (image, record) - the teacher side of distill/. sigmas_override: an explicit, already shifted
-    sigma schedule ending in 0 (Euler steps between consecutive values) - the student side."""
+    sigma schedule ending in 0 (Euler steps between consecutive values) - the student side.
+    cfg_until: H > 0 runs the preset's own first H steps with CFG, then jumps `jump` of its steps at a time without CFG
+    (with the distilled LoRA switched on, if one is loaded)."""
     dev = pipe._execution_device
     sf = pipe.vae_scale_factor
     c = pipe.transformer.config.in_channels // 4
@@ -87,6 +90,14 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
         timesteps, _ = retrieve_timesteps(pipe.scheduler, preset.steps, dev, sigmas=sigmas, mu=mu)
         pipe.scheduler.set_begin_index(0)
         sig = pipe.scheduler.sigmas.float()
+    if cfg_until:
+        n_t = preset.steps
+        sig = sig[list(range(cfg_until)) + list(range(cfg_until, n_t, jump)) + [n_t]].to(dev)
+        timesteps = sig[:-1] * 1000
+        sigmas_override = sig
+        peft_student = bool(preset.student) and getattr(pipe, "_angles_generate", None) is None
+        if peft_student:
+            pipe.disable_lora()
     rec = {}
 
     if low_steps > 0:
@@ -106,6 +117,10 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
         reset()
     tr = pipe.transformer
     for i, t in enumerate(timesteps):
+        if cfg_until and i == cfg_until:
+            cfg = False
+            if peft_student:
+                pipe.enable_lora()
         if i in capture:
             rec[i] = latents.detach().to(torch.bfloat16).cpu()
         x_in = torch.cat([latents, img_lat], dim=1)

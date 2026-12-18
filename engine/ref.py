@@ -25,6 +25,8 @@ class Preset:
     lora_scale: float = 1.0
     lightning: bool = False
     lightning_steps: int = 4            # which lightx2v Lightning LoRA: the 4-step or the 8-step one
+    student_scale: float = 1.0          # 0 = control: the student's schedule without its trained weights
+    cfg_until: int = 0                  # > 0: hybrid; this many teacher steps (CFG, no student), then 4-step jumps
     student: str = ""                   # distilled few-step LoRA dir (modal_apps/distill_train.py), fused on top
 
 
@@ -95,12 +97,18 @@ class StageTimer:
 def preset(name: str) -> Preset:
     """PRESETS[name], or a distilled student: "student-<tag>-<step>" -> the checkpoint saved by distill_train.py on the
     data volume (sampled with its own sigma schedule through engine/loop.py)."""
+    if name.startswith("hybrid-"):                     # "hybrid-<tag>-<step>-h<H>" or "hybrid-off-x-h<H>" (no LoRA)
+        _, tag, step, h = name.split("-")
+        h = int(h[1:])
+        off = tag == "off"
+        return Preset(name, steps=28, true_cfg=4.5, cfg_until=h, student_scale=0.0 if off else 1.0,
+                      student="" if off else f"/data/distill/ckpt/{tag}/{step}")
     if name.startswith("student-"):
-        _, tag, step = name.split("-")
+        _, tag, step, *off = name.split("-")          # "student-<tag>-<step>-off": control without the LoRA
         d = f"/data/distill/ckpt/{tag}/{step}"
         import json
         n = len(json.load(open(f"{d}/meta.json"))["sigmas"]) - 1
-        return Preset(name, steps=n, true_cfg=1.0, student=d)
+        return Preset(name, steps=n, true_cfg=1.0, student=d, student_scale=0.0 if off else 1.0)
     return PRESETS[name]
 
 
@@ -133,10 +141,11 @@ def load(preset: Preset, device: str = "cuda"):
     pipe.set_adapters(names, adapter_weights=scales)
     pipe.fuse_lora(adapter_names=names, lora_scale=1.0)
     pipe.unload_lora_weights()
-    if preset.student:
+    if preset.student and preset.student_scale:
         pipe.load_lora_weights(preset.student, weight_name="pytorch_lora_weights.safetensors", adapter_name="student")
-        pipe.fuse_lora(adapter_names=["student"], lora_scale=1.0)
-        pipe.unload_lora_weights()
+        if not preset.cfg_until:
+            pipe.fuse_lora(adapter_names=["student"], lora_scale=preset.student_scale)
+            pipe.unload_lora_weights()      # hybrid keeps it unfused: off for the teacher steps, on for the jumps
     pipe.to(device)
     pipe.set_progress_bar_config(disable=True)
     return pipe
@@ -146,6 +155,9 @@ def generate(pipe, preset: Preset, image, prompt: str, seed: int):
     own = getattr(pipe, "_angles_generate", None)       # engine/loop.py (low-resolution composition phase)
     if own is not None:
         return own(pipe, preset, image, prompt, seed)
+    if preset.cfg_until:
+        from engine import loop
+        return loop.generate(pipe, preset, image, prompt, seed, cfg_until=preset.cfg_until)
     if preset.student:
         from engine import loop
         return loop.generate(pipe, preset, image, prompt, seed, sigmas_override=student_sigmas(preset))

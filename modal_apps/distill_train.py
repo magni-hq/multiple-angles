@@ -29,9 +29,11 @@ TARGETS = ["to_q", "to_k", "to_v", "add_q_proj", "add_k_proj", "add_v_proj", "to
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=24 * 3600, memory=65536,
               retries=2)                     # a retry resumes from the last saved state
 def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
-          save_every: int = 1000, state_every: int = 200) -> dict:
+          save_every: int = 1000, state_every: int = 200,
+          first_jump: int = 0, init_from: str = "") -> dict:
     import glob
     import json
+    import math
     import os
     import random
 
@@ -58,7 +60,11 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
         p.requires_grad_(True)
     print("lora params (M):", round(sum(p.numel() for p in params) / 1e6, 1), flush=True)
     opt = torch.optim.AdamW(params, lr=lr, weight_decay=0.0, betas=(0.9, 0.99))
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 200))
+    # hybrid student (first_jump > 0: the teacher runs the composition jumps): cosine decay over the continued run
+    def lr_at(s):
+        up = min(1.0, (s + 1) / 200)
+        return up * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps)))) if first_jump else up
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_at)
 
     files = sorted(glob.glob(f"{DATA}/distill/teacher/*.pt"))
     rng = random.Random(0)
@@ -84,6 +90,7 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
         time.sleep(1)
     print(f"{len(tr_files)} train / {len(va_files)} val records; loading in background", flush=True)
     n_jumps = 28 // JUMP
+    kw = [0 if k < first_jump else (1 if first_jump else w) for k, w in enumerate(K_WEIGHTS)]
 
     def batch(rec, k):
         st, sg = rec["states"], rec["sigmas"]
@@ -130,8 +137,9 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
         VOLUMES[DATA].commit()
         print(f"state saved at step {step} ({time.time() - t:.0f} s)", flush=True)
 
-    if os.path.exists(state_path):
-        st = torch.load(state_path, map_location="cpu", weights_only=False)
+    src = state_path if os.path.exists(state_path) else f"{DATA}/distill/ckpt/{init_from}/state.pt"
+    if os.path.exists(state_path) or init_from:
+        st = torch.load(src, map_location="cpu", weights_only=False)
         assert st["rank"] == rank and st["lr"] == lr, "state was written with other settings: use a new --tag"
         with torch.no_grad():
             for n, p in zip(names, params):
@@ -150,7 +158,7 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
     run, t0 = 0.0, time.time()
     for step in range(start + 1, steps + 1):
         f = rng.choice(loaded_tr)
-        k = rng.choices(range(n_jumps), weights=K_WEIGHTS)[0]     # early (composition) jumps are the hard ones
+        k = rng.choices(range(n_jumps), weights=kw)[0]     # early (composition) jumps are the hard ones
         with torch.autocast("cuda", dtype=torch.bfloat16):
             l, _ = loss_of(data[f], k)
         l.backward()
@@ -181,7 +189,7 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
 
 @app.local_entrypoint()
 def main(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
-         save_every: int = 1000, state_every: int = 200):
+         save_every: int = 1000, state_every: int = 200, first_jump: int = 0, init_from: str = ""):
     import json
-    r = train.remote(steps, rank, lr, tag, val_every, save_every, state_every)
+    r = train.remote(steps, rank, lr, tag, val_every, save_every, state_every, first_jump, init_from)
     print(json.dumps({k: v for k, v in r.items() if k != "hist"}), r["hist"]["val"])

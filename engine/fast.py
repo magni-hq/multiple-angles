@@ -11,6 +11,7 @@ Levers (each switchable, so every one is A/B'd against the reference):
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 import torch
@@ -202,6 +203,32 @@ def quantize_fp8(transformer, fp4: str = "", fused: bool = False, keep: frozense
     torch.cuda.empty_cache()
 
 
+@torch.no_grad()
+def merge_student_fp8(transformer, student_dir: str):
+    """Hybrid presets: the BF16 copy of each SwitchLinear keeps the teacher's weights (CFG steps), the FP8 copy gets
+    teacher + distilled LoRA (the jumps), so switching precision also switches the weights at no runtime cost."""
+    from safetensors.torch import load_file
+    sd = load_file(f"{student_dir}/pytorch_lora_weights.safetensors", device="cuda")
+
+    def delta(bi, name):
+        k = f"transformer.transformer_blocks.{bi}.{name}"
+        return sd.pop(f"{k}.lora_B.weight").float() @ sd.pop(f"{k}.lora_A.weight").float()
+    fused = {"attn.img_qkv": ("attn.to_q", "attn.to_k", "attn.to_v"),
+             "attn.txt_qkv": ("attn.add_q_proj", "attn.add_k_proj", "attn.add_v_proj")}
+    for bi, blk in enumerate(transformer.transformer_blocks):
+        for p in FUSED_LINEARS:
+            sw = blk.get_submodule(p)
+            w = sw.lin.weight.float() + torch.cat([delta(bi, n) for n in fused.get(p, (p,))], 0)
+            tmp = nn.Linear(sw.lin.in_features, sw.lin.out_features, bias=sw.lin.bias is not None, device="cuda",
+                            dtype=sw.lin.weight.dtype)
+            tmp.weight.copy_(w)
+            if sw.lin.bias is not None:
+                tmp.bias.copy_(sw.lin.bias)
+            sw.f8 = FP8Linear(tmp)
+    assert not sd, f"unused LoRA keys: {list(sd)[:3]}"
+    torch.cuda.empty_cache()
+
+
 def _patch_nomask(transformer):
     orig = transformer.forward
 
@@ -214,7 +241,8 @@ def _patch_nomask(transformer):
 
 
 def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
-    pipe = ref.load(preset)
+    hybrid_student = preset.student if preset.cfg_until else ""
+    pipe = ref.load(dataclasses.replace(preset, student="") if hybrid_student else preset)
     tr = pipe.transformer
     if cfg.fused:
         from engine import processor
@@ -224,6 +252,9 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
     if cfg.fp8 or cfg.fp4:
         keep = frozenset(int(i) for i in cfg.bf16_blocks.split(".") if i)
         quantize_fp8(tr, cfg.fp4, cfg.fused, keep, switch=bool(cfg.fp8_from_step))
+    if hybrid_student:
+        assert cfg.fused and cfg.fp8_from_step == str(preset.cfg_until), "student weights live in the FP8 copies"
+        merge_student_fp8(tr, hybrid_student)
     lo, _, hi = (cfg.early8_blocks or "0-1000").partition("-")
     groups = set(filter(None, cfg.early8.split(".")))
     for m in tr.modules():
@@ -295,13 +326,14 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
             max_warmup_steps=d["warmup"], max_cached_steps=d["mc"], max_continuous_cached_steps=d["mcc"],
             enable_separate_cfg=d["sep"], **extra),
             calibrator_config=TaylorSeerCalibratorConfig(taylorseer_order=d["ts"]) if d["ts"] else None)
-    if cfg.low_steps != "" or preset.student:
+    if cfg.low_steps != "" or preset.student or preset.cfg_until:
         import functools
 
         from engine import loop
         pipe._angles_generate = functools.partial(
             loop.generate, low_steps=int(cfg.low_steps or 0), low_area=float(cfg.low_area or 0.25),
-            sigmas_override=ref.student_sigmas(preset) if preset.student else None)
+            sigmas_override=ref.student_sigmas(preset) if preset.student and not preset.cfg_until else None,
+            cfg_until=preset.cfg_until)
     if cfg.compile:
         torch._dynamo.config.cache_size_limit = 64
         for blk in tr.transformer_blocks:
