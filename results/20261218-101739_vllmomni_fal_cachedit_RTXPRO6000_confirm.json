@@ -1,0 +1,2227 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-18T14:47:17.476618Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.42.0",
+  "transformers_version": "5.22.2",
+  "triton_version": "3.8.0",
+  "peft_version": "0.22.0"
+ },
+ "variant": "cachedit",
+ "preset": "fal",
+ "omni_kwargs": {
+  "cache_backend": "cache_dit",
+  "cache_config": {
+   "Fn_compute_blocks": 1,
+   "Bn_compute_blocks": 0,
+   "max_warmup_steps": 4,
+   "residual_diff_threshold": 0.24,
+   "max_continuous_cached_steps": 3,
+   "enable_taylorseer": false,
+   "taylorseer_order": 1,
+   "scm_steps_mask_policy": null,
+   "scm_steps_policy": "dynamic"
+  }
+ },
+ "env_vars": {},
+ "lora_mode": "fused",
+ "lora_dir": null,
+ "model": "/tmp/models/fused",
+ "prep": {
+  "snapshot": "/hf/hub/models--Qwen--Qwen-Image-Edit-2511/snapshots/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9"
+ },
+ "versions": {
+  "vllm": "0.34.0",
+  "vllm-omni": "0.34.0",
+  "torch": "2.14.0",
+  "diffusers": "0.42.0",
+  "cache-dit": "1.5.0",
+  "transformers": "5.22.2"
+ },
+ "load_s": 46.0,
+ "warmup": [
+  12.862,
+  11.778
+ ],
+ "warmup_s": 24.64,
+ "runs": [
+  {
+   "subject": "c000",
+   "pose": [
+    0,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> front view low-angle shot wide shot",
+   "seed": 814293600,
+   "wall_s": 11.749,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c000",
+   "pose": [
+    0,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front view high-angle shot medium shot",
+   "seed": 909990628,
+   "wall_s": 11.795,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c000",
+   "pose": [
+    135,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view low-angle shot medium shot",
+   "seed": 658727549,
+   "wall_s": 11.83,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c001",
+   "pose": [
+    135,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> back-right quarter view high-angle shot close-up",
+   "seed": 574198346,
+   "wall_s": 11.837,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c001",
+   "pose": [
+    225,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view elevated shot medium shot",
+   "seed": 412310753,
+   "wall_s": 11.866,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c001",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 954714481,
+   "wall_s": 11.837,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c002",
+   "pose": [
+    0,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> front view low-angle shot medium shot",
+   "seed": 977175829,
+   "wall_s": 11.868,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c002",
+   "pose": [
+    270,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> left side view elevated shot medium shot",
+   "seed": 227418003,
+   "wall_s": 11.815,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c002",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 53186663,
+   "wall_s": 11.827,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c003",
+   "pose": [
+    0,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front view high-angle shot medium shot",
+   "seed": 904623979,
+   "wall_s": 11.826,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c003",
+   "pose": [
+    225,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> back-left quarter view eye-level shot close-up",
+   "seed": 926196329,
+   "wall_s": 11.81,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c003",
+   "pose": [
+    315,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view elevated shot close-up",
+   "seed": 42046783,
+   "wall_s": 11.806,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c004",
+   "pose": [
+    0,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> front view elevated shot medium shot",
+   "seed": 792648344,
+   "wall_s": 11.842,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c004",
+   "pose": [
+    135,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> back-right quarter view high-angle shot close-up",
+   "seed": 75826944,
+   "wall_s": 11.852,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c004",
+   "pose": [
+    90,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> right side view low-angle shot wide shot",
+   "seed": 369218185,
+   "wall_s": 11.857,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c005",
+   "pose": [
+    270,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> left side view elevated shot medium shot",
+   "seed": 779090998,
+   "wall_s": 11.857,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c005",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 604031239,
+   "wall_s": 11.845,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c005",
+   "pose": [
+    90,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> right side view eye-level shot close-up",
+   "seed": 791742452,
+   "wall_s": 11.873,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c006",
+   "pose": [
+    135,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view eye-level shot medium shot",
+   "seed": 1018049897,
+   "wall_s": 11.844,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c006",
+   "pose": [
+    270,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> left side view low-angle shot medium shot",
+   "seed": 381461256,
+   "wall_s": 11.873,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c006",
+   "pose": [
+    315,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view low-angle shot close-up",
+   "seed": 184116920,
+   "wall_s": 11.865,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c007",
+   "pose": [
+    225,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot medium shot",
+   "seed": 351295738,
+   "wall_s": 11.861,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c007",
+   "pose": [
+    270,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> left side view eye-level shot close-up",
+   "seed": 390904767,
+   "wall_s": 11.883,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c007",
+   "pose": [
+    315,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view elevated shot medium shot",
+   "seed": 960894909,
+   "wall_s": 11.852,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c008",
+   "pose": [
+    135,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back-right quarter view eye-level shot wide shot",
+   "seed": 176796180,
+   "wall_s": 11.834,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c008",
+   "pose": [
+    225,
+    30,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view elevated shot wide shot",
+   "seed": 245459976,
+   "wall_s": 11.829,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c008",
+   "pose": [
+    45,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot medium shot",
+   "seed": 420064666,
+   "wall_s": 11.807,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c009",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 710398015,
+   "wall_s": 11.807,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c009",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 602542976,
+   "wall_s": 11.833,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c009",
+   "pose": [
+    45,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front-right quarter view low-angle shot close-up",
+   "seed": 591770163,
+   "wall_s": 11.808,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c010",
+   "pose": [
+    135,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> back-right quarter view low-angle shot close-up",
+   "seed": 468785441,
+   "wall_s": 11.808,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c010",
+   "pose": [
+    135,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> back-right quarter view high-angle shot wide shot",
+   "seed": 976521441,
+   "wall_s": 11.826,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c010",
+   "pose": [
+    45,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view low-angle shot medium shot",
+   "seed": 654526023,
+   "wall_s": 11.811,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c011",
+   "pose": [
+    45,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view low-angle shot medium shot",
+   "seed": 511157792,
+   "wall_s": 11.824,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c011",
+   "pose": [
+    45,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view elevated shot medium shot",
+   "seed": 1058740005,
+   "wall_s": 11.82,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c011",
+   "pose": [
+    90,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> right side view high-angle shot close-up",
+   "seed": 256396319,
+   "wall_s": 11.82,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c012",
+   "pose": [
+    135,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot close-up",
+   "seed": 215495857,
+   "wall_s": 11.864,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c012",
+   "pose": [
+    225,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> back-left quarter view high-angle shot close-up",
+   "seed": 822560774,
+   "wall_s": 11.858,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c012",
+   "pose": [
+    45,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> front-right quarter view elevated shot close-up",
+   "seed": 359187592,
+   "wall_s": 11.859,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c013",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 844781140,
+   "wall_s": 11.838,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c013",
+   "pose": [
+    0,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> front view elevated shot medium shot",
+   "seed": 50171247,
+   "wall_s": 11.852,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c013",
+   "pose": [
+    180,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> back view high-angle shot close-up",
+   "seed": 893832779,
+   "wall_s": 11.825,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c014",
+   "pose": [
+    315,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view eye-level shot close-up",
+   "seed": 122134562,
+   "wall_s": 11.816,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c014",
+   "pose": [
+    45,
+    30,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view elevated shot wide shot",
+   "seed": 27350217,
+   "wall_s": 11.803,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c014",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 477175863,
+   "wall_s": 11.811,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c015",
+   "pose": [
+    180,
+    30,
+    1.8
+   ],
+   "prompt": "<sks> back view elevated shot wide shot",
+   "seed": 743335473,
+   "wall_s": 11.813,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c015",
+   "pose": [
+    225,
+    30,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view elevated shot wide shot",
+   "seed": 199317936,
+   "wall_s": 11.801,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c015",
+   "pose": [
+    315,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot wide shot",
+   "seed": 34291855,
+   "wall_s": 11.862,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c016",
+   "pose": [
+    180,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> back view low-angle shot close-up",
+   "seed": 79442809,
+   "wall_s": 11.818,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c016",
+   "pose": [
+    225,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot wide shot",
+   "seed": 162944771,
+   "wall_s": 11.822,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c016",
+   "pose": [
+    90,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> right side view low-angle shot close-up",
+   "seed": 567616064,
+   "wall_s": 11.801,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c017",
+   "pose": [
+    180,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> back view high-angle shot wide shot",
+   "seed": 985664434,
+   "wall_s": 11.807,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c017",
+   "pose": [
+    225,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view high-angle shot medium shot",
+   "seed": 634890210,
+   "wall_s": 11.817,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c017",
+   "pose": [
+    90,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> right side view low-angle shot medium shot",
+   "seed": 463751484,
+   "wall_s": 11.846,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c018",
+   "pose": [
+    0,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front view high-angle shot wide shot",
+   "seed": 364384906,
+   "wall_s": 11.804,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c018",
+   "pose": [
+    225,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view high-angle shot wide shot",
+   "seed": 543447278,
+   "wall_s": 11.816,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c018",
+   "pose": [
+    45,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view low-angle shot medium shot",
+   "seed": 512472416,
+   "wall_s": 11.81,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c019",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 954969931,
+   "wall_s": 11.83,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c019",
+   "pose": [
+    45,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front-right quarter view low-angle shot close-up",
+   "seed": 25295240,
+   "wall_s": 11.82,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c019",
+   "pose": [
+    45,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot close-up",
+   "seed": 736106335,
+   "wall_s": 11.814,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c020",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 149411462,
+   "wall_s": 11.834,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c020",
+   "pose": [
+    315,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view low-angle shot close-up",
+   "seed": 886099454,
+   "wall_s": 11.856,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c020",
+   "pose": [
+    45,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot close-up",
+   "seed": 512012020,
+   "wall_s": 11.841,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c021",
+   "pose": [
+    135,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view low-angle shot medium shot",
+   "seed": 641786383,
+   "wall_s": 11.823,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c021",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 110629869,
+   "wall_s": 11.869,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c021",
+   "pose": [
+    225,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> back-left quarter view high-angle shot close-up",
+   "seed": 879644546,
+   "wall_s": 11.876,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c022",
+   "pose": [
+    0,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> front view eye-level shot close-up",
+   "seed": 924395771,
+   "wall_s": 11.85,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c022",
+   "pose": [
+    135,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> back-right quarter view low-angle shot close-up",
+   "seed": 298956103,
+   "wall_s": 11.815,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c022",
+   "pose": [
+    45,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view low-angle shot medium shot",
+   "seed": 714043256,
+   "wall_s": 11.836,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c023",
+   "pose": [
+    315,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view low-angle shot close-up",
+   "seed": 244035904,
+   "wall_s": 11.868,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c023",
+   "pose": [
+    45,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot close-up",
+   "seed": 725591107,
+   "wall_s": 11.835,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c023",
+   "pose": [
+    90,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> right side view elevated shot medium shot",
+   "seed": 168739387,
+   "wall_s": 11.835,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c024",
+   "pose": [
+    225,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot close-up",
+   "seed": 8465348,
+   "wall_s": 11.834,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c024",
+   "pose": [
+    225,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view high-angle shot wide shot",
+   "seed": 584369866,
+   "wall_s": 11.859,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c024",
+   "pose": [
+    90,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> right side view elevated shot close-up",
+   "seed": 965497803,
+   "wall_s": 11.855,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c025",
+   "pose": [
+    0,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> front view eye-level shot close-up",
+   "seed": 437207474,
+   "wall_s": 11.834,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c025",
+   "pose": [
+    135,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot medium shot",
+   "seed": 304649214,
+   "wall_s": 11.82,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c025",
+   "pose": [
+    180,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> back view low-angle shot close-up",
+   "seed": 862763594,
+   "wall_s": 11.846,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c026",
+   "pose": [
+    0,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> front view eye-level shot close-up",
+   "seed": 907419725,
+   "wall_s": 11.818,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c026",
+   "pose": [
+    315,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view eye-level shot close-up",
+   "seed": 964915929,
+   "wall_s": 11.821,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c026",
+   "pose": [
+    45,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot medium shot",
+   "seed": 175663574,
+   "wall_s": 11.856,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c027",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 1031167821,
+   "wall_s": 11.862,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c027",
+   "pose": [
+    315,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> front-left quarter view eye-level shot wide shot",
+   "seed": 381493760,
+   "wall_s": 11.829,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c027",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 639508903,
+   "wall_s": 11.835,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c028",
+   "pose": [
+    0,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front view high-angle shot wide shot",
+   "seed": 1069031280,
+   "wall_s": 11.823,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c028",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 810342222,
+   "wall_s": 11.845,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c028",
+   "pose": [
+    90,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> right side view high-angle shot close-up",
+   "seed": 133592901,
+   "wall_s": 11.823,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c029",
+   "pose": [
+    0,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> front view low-angle shot wide shot",
+   "seed": 884470567,
+   "wall_s": 11.849,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c029",
+   "pose": [
+    180,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> back view high-angle shot medium shot",
+   "seed": 686440714,
+   "wall_s": 11.818,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c029",
+   "pose": [
+    315,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> front-left quarter view low-angle shot wide shot",
+   "seed": 626263512,
+   "wall_s": 11.845,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c030",
+   "pose": [
+    135,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> back-right quarter view low-angle shot wide shot",
+   "seed": 344556001,
+   "wall_s": 11.828,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c030",
+   "pose": [
+    135,
+    30,
+    1.8
+   ],
+   "prompt": "<sks> back-right quarter view elevated shot wide shot",
+   "seed": 732886723,
+   "wall_s": 11.821,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c030",
+   "pose": [
+    180,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> back view eye-level shot medium shot",
+   "seed": 587742896,
+   "wall_s": 11.81,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c031",
+   "pose": [
+    0,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> front view eye-level shot wide shot",
+   "seed": 548643371,
+   "wall_s": 11.863,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c031",
+   "pose": [
+    180,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back view low-angle shot medium shot",
+   "seed": 1025979190,
+   "wall_s": 11.831,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c031",
+   "pose": [
+    180,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back view eye-level shot wide shot",
+   "seed": 597150574,
+   "wall_s": 11.828,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c032",
+   "pose": [
+    0,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front view high-angle shot wide shot",
+   "seed": 566695484,
+   "wall_s": 11.822,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c032",
+   "pose": [
+    180,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back view low-angle shot medium shot",
+   "seed": 314109690,
+   "wall_s": 11.828,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c032",
+   "pose": [
+    315,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view eye-level shot medium shot",
+   "seed": 466559443,
+   "wall_s": 11.842,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c033",
+   "pose": [
+    135,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> back-right quarter view high-angle shot wide shot",
+   "seed": 259693763,
+   "wall_s": 11.834,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c033",
+   "pose": [
+    225,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> back-left quarter view eye-level shot medium shot",
+   "seed": 993689715,
+   "wall_s": 11.819,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c033",
+   "pose": [
+    45,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view low-angle shot wide shot",
+   "seed": 596000592,
+   "wall_s": 11.829,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c034",
+   "pose": [
+    0,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front view low-angle shot close-up",
+   "seed": 239038482,
+   "wall_s": 11.885,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c034",
+   "pose": [
+    180,
+    30,
+    1.8
+   ],
+   "prompt": "<sks> back view elevated shot wide shot",
+   "seed": 556784674,
+   "wall_s": 11.885,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c034",
+   "pose": [
+    270,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> left side view low-angle shot close-up",
+   "seed": 79548711,
+   "wall_s": 11.84,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c035",
+   "pose": [
+    270,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> left side view low-angle shot close-up",
+   "seed": 91653800,
+   "wall_s": 11.816,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c035",
+   "pose": [
+    270,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> left side view high-angle shot close-up",
+   "seed": 873721241,
+   "wall_s": 11.814,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c035",
+   "pose": [
+    90,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> right side view elevated shot medium shot",
+   "seed": 1008209827,
+   "wall_s": 11.816,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c036",
+   "pose": [
+    0,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front view high-angle shot medium shot",
+   "seed": 777916495,
+   "wall_s": 11.821,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c036",
+   "pose": [
+    90,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> right side view low-angle shot medium shot",
+   "seed": 194076680,
+   "wall_s": 11.862,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c036",
+   "pose": [
+    90,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> right side view high-angle shot wide shot",
+   "seed": 314785779,
+   "wall_s": 11.8,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c037",
+   "pose": [
+    225,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view eye-level shot wide shot",
+   "seed": 629354220,
+   "wall_s": 11.826,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c037",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 775594180,
+   "wall_s": 11.842,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c037",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 849813153,
+   "wall_s": 11.849,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c038",
+   "pose": [
+    0,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front view high-angle shot medium shot",
+   "seed": 364390492,
+   "wall_s": 11.824,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c038",
+   "pose": [
+    270,
+    30,
+    1.0
+   ],
+   "prompt": "<sks> left side view elevated shot medium shot",
+   "seed": 88079892,
+   "wall_s": 11.797,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c038",
+   "pose": [
+    315,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> front-left quarter view eye-level shot wide shot",
+   "seed": 258271167,
+   "wall_s": 11.806,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c039",
+   "pose": [
+    0,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> front view low-angle shot wide shot",
+   "seed": 632499269,
+   "wall_s": 11.876,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c039",
+   "pose": [
+    315,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot wide shot",
+   "seed": 292241247,
+   "wall_s": 11.924,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c039",
+   "pose": [
+    45,
+    60,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view high-angle shot wide shot",
+   "seed": 298825996,
+   "wall_s": 11.837,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c040",
+   "pose": [
+    135,
+    -30,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view low-angle shot medium shot",
+   "seed": 219925110,
+   "wall_s": 11.818,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c040",
+   "pose": [
+    225,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot close-up",
+   "seed": 101971360,
+   "wall_s": 11.807,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c040",
+   "pose": [
+    315,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view elevated shot close-up",
+   "seed": 92496908,
+   "wall_s": 11.808,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c041",
+   "pose": [
+    0,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> front view eye-level shot close-up",
+   "seed": 198618809,
+   "wall_s": 11.832,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c041",
+   "pose": [
+    135,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> back-right quarter view eye-level shot wide shot",
+   "seed": 752750745,
+   "wall_s": 11.863,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c041",
+   "pose": [
+    45,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot wide shot",
+   "seed": 343668705,
+   "wall_s": 11.853,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c042",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 936391722,
+   "wall_s": 11.899,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c042",
+   "pose": [
+    90,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> right side view low-angle shot wide shot",
+   "seed": 477775481,
+   "wall_s": 11.866,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c042",
+   "pose": [
+    90,
+    0,
+    0.6
+   ],
+   "prompt": "<sks> right side view eye-level shot close-up",
+   "seed": 680215920,
+   "wall_s": 11.823,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c043",
+   "pose": [
+    135,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view high-angle shot medium shot",
+   "seed": 669651209,
+   "wall_s": 11.832,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c043",
+   "pose": [
+    225,
+    30,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view elevated shot wide shot",
+   "seed": 980299344,
+   "wall_s": 11.809,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c043",
+   "pose": [
+    315,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view low-angle shot close-up",
+   "seed": 471205135,
+   "wall_s": 11.836,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c044",
+   "pose": [
+    270,
+    60,
+    0.6
+   ],
+   "prompt": "<sks> left side view high-angle shot close-up",
+   "seed": 816283674,
+   "wall_s": 11.849,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c044",
+   "pose": [
+    315,
+    -30,
+    0.6
+   ],
+   "prompt": "<sks> front-left quarter view low-angle shot close-up",
+   "seed": 765795901,
+   "wall_s": 11.871,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c044",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 666501794,
+   "wall_s": 11.87,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c045",
+   "pose": [
+    0,
+    0,
+    1.8
+   ],
+   "prompt": "<sks> front view eye-level shot wide shot",
+   "seed": 752193817,
+   "wall_s": 11.881,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c045",
+   "pose": [
+    180,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> back view low-angle shot wide shot",
+   "seed": 347415579,
+   "wall_s": 11.846,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c045",
+   "pose": [
+    225,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> back-left quarter view low-angle shot wide shot",
+   "seed": 451727400,
+   "wall_s": 11.862,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c046",
+   "pose": [
+    135,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view eye-level shot medium shot",
+   "seed": 125724497,
+   "wall_s": 11.869,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c046",
+   "pose": [
+    180,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> back view eye-level shot medium shot",
+   "seed": 87347869,
+   "wall_s": 11.866,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c046",
+   "pose": [
+    90,
+    -30,
+    1.8
+   ],
+   "prompt": "<sks> right side view low-angle shot wide shot",
+   "seed": 907736960,
+   "wall_s": 11.833,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c047",
+   "pose": [
+    135,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> back-right quarter view eye-level shot medium shot",
+   "seed": 1014743621,
+   "wall_s": 11.823,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c047",
+   "pose": [
+    180,
+    30,
+    0.6
+   ],
+   "prompt": "<sks> back view elevated shot close-up",
+   "seed": 889843566,
+   "wall_s": 11.33,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "subject": "c047",
+   "pose": [
+    315,
+    60,
+    1.0
+   ],
+   "prompt": "<sks> front-left quarter view high-angle shot medium shot",
+   "seed": 344214365,
+   "wall_s": 11.849,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "out_dir": "/data/out/vllmomni_fal_cachedit_confirm",
+ "median_wall_s": 11.833,
+ "p90_wall_s": 11.868,
+ "mean_wall_s": 11.833,
+ "container_s": 1840.5,
+ "nvidia_smi_mem_used": "62327 MiB",
+ "git": {
+  "commit": "0e6d8bd5415024f7720dac47cd264b3339fa830b",
+  "dirty": false
+ },
+ "wall_clock_local_s": 1849.4
+}
