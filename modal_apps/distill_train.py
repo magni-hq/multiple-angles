@@ -12,6 +12,12 @@ with the real teacher.
 
   modal run --detach modal_apps/distill_train.py --steps 3000 --tag h4r64 --first-jump 1 --init-from s7r64
   (the same command resumes a stopped run)
+
+--mixed trains the jumps the hybrid schedules really start with (4->6, 5->8, 6->8; intermediate latents from
+distill_data.py::early) plus the 4-step jumps from step 8 on. The model only sees the start noise level, so every start
+step has exactly one jump size. It starts from the weights of --init-from with a new optimizer and schedule:
+
+  modal run --detach modal_apps/distill_train.py --steps 1500 --tag m4r64 --mixed --init-from h4r64
 """
 
 import sys
@@ -24,9 +30,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import DATA, GPU, VOLUMES, hf_secret, sage, with_repo  # noqa: E402
 
 app = modal.App("angles-distill-train")
-image = with_repo(sage)
+image = with_repo(sage).add_local_dir(Path(__file__).resolve().parent.parent / "distill", "/root/repo/distill")
 JUMP = 4
 K_WEIGHTS = (3, 2, 1, 1, 1, 1, 1)
+MIXED = {(4, 6): 2, (5, 8): 2, (6, 8): 2, (8, 12): 1, (12, 16): 1, (16, 20): 1, (20, 24): 1, (24, 28): 1}
 TARGETS = ["to_q", "to_k", "to_v", "add_q_proj", "add_k_proj", "add_v_proj", "to_out.0", "to_add_out",
            "img_mlp.net.0.proj", "img_mlp.net.2", "txt_mlp.net.0.proj", "txt_mlp.net.2"]
 
@@ -35,8 +42,7 @@ TARGETS = ["to_q", "to_k", "to_v", "add_q_proj", "add_k_proj", "add_v_proj", "to
               retries=2)                     # a retry resumes from the last saved state
 def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
           save_every: int = 1000, state_every: int = 200,
-          first_jump: int = 0, init_from: str = "") -> dict:
-    import glob
+          first_jump: int = 0, init_from: str = "", mixed: bool = False) -> dict:
     import json
     import math
     import os
@@ -68,39 +74,51 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
     # hybrid student (first_jump > 0: the teacher runs the composition jumps): cosine decay over the continued run
     def lr_at(s):
         up = min(1.0, (s + 1) / 200)
-        return up * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps)))) if first_jump else up
+        return up * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps)))) if first_jump or mixed else up
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_at)
 
-    files = sorted(glob.glob(f"{DATA}/distill/teacher/*.pt"))
+    from distill.split import split_files
+    tr_files, va_files = split_files(f"{DATA}/distill/teacher")
+    early = f"{DATA}/distill/early"
+    if mixed:
+        have = set(os.listdir(early))
+        tr_files = [f for f in tr_files if os.path.basename(f) in have]
     rng = random.Random(0)
-    rng.shuffle(files)
-    subj = sorted({os.path.basename(f).split("_")[0] for f in files})
-    val_subj = set(subj[:: 20])                       # 5 % of subjects held out entirely
-    tr_files = [f for f in files if os.path.basename(f).split("_")[0] not in val_subj]
-    va_files = [f for f in files if os.path.basename(f).split("_")[0] in val_subj]
+
+    def load_rec(f):
+        r = torch.load(f, weights_only=False)
+        if mixed:
+            e = torch.load(f"{early}/{os.path.basename(f)}", weights_only=False)
+            r["end8"] = e.pop(8)                       # same rerun as the latents before steps 5-7
+            r["states"].update(e)
+        return r
     # records load at ~1.3 s each from the volume: validation set first, the rest on a background thread while
     # training samples from whatever has arrived
     import threading
     data = {}
     for f in va_files[:12]:
-        data[f] = torch.load(f, weights_only=False)
+        data[f] = load_rec(f)
     loaded_tr = []
 
     def loader():
         for f in tr_files:
-            data[f] = torch.load(f, weights_only=False)
+            data[f] = load_rec(f)
             loaded_tr.append(f)
     threading.Thread(target=loader, daemon=True).start()
     while len(loaded_tr) < 50:
         time.sleep(1)
     print(f"{len(tr_files)} train / {len(va_files)} val records; loading in background", flush=True)
-    n_jumps = 28 // JUMP
-    kw = [0 if k < first_jump else (1 if first_jump else w) for k, w in enumerate(K_WEIGHTS)]
+    if mixed:
+        pairs, kw = list(MIXED), list(MIXED.values())
+    else:
+        pairs = [(i, i + JUMP) for i in range(0, 28, JUMP)]
+        kw = [0 if k < first_jump else (1 if first_jump else w) for k, w in enumerate(K_WEIGHTS)]
+    n_jumps = len(pairs)
 
     def batch(rec, k):
-        st, sg = rec["states"], rec["sigmas"]
-        x, x2 = st[JUMP * k].cuda(), st[JUMP * k + JUMP].cuda()
-        s, s2 = sg[JUMP * k].item(), sg[JUMP * k + JUMP].item()
+        (a, b), st, sg = pairs[k], rec["states"], rec["sigmas"]
+        x, x2 = st[a].cuda(), (rec["end8"] if mixed and b == 8 else st[b]).cuda()
+        s, s2 = sg[a].item(), sg[b].item()
         target = (x2.float() - x.float()) / (s2 - s)
         hs = torch.cat([x, rec["img_lat"].cuda()], 1)
         return hs, rec["pe"].cuda(), rec["shapes"], s, target, x.shape[1]
@@ -149,12 +167,15 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
         with torch.no_grad():
             for n, p in zip(names, params):
                 p.copy_(st["lora"][n])
-        opt.load_state_dict(st["opt"])
-        sched.load_state_dict(st["sched"])
-        rng.setstate(st["rng"])
-        hist, start = st["hist"], st["step"]
+        if mixed and src != state_path:               # new jump sizes: keep only the weights
+            hist["val"].append((0, val()))
+        else:
+            opt.load_state_dict(st["opt"])
+            sched.load_state_dict(st["sched"])
+            rng.setstate(st["rng"])
+            hist, start = st["hist"], st["step"]
         del st
-        print(f"resumed at step {start}; val rel-mse now {val()}, last recorded {hist['val'][-1]}", flush=True)
+        print(f"{src}: start at step {start}; val rel-mse now {val()}, last recorded {hist['val'][-1]}", flush=True)
     else:
         v0 = val()
         hist["val"].append((0, v0))
@@ -194,7 +215,8 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
 
 @app.local_entrypoint()
 def main(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
-         save_every: int = 1000, state_every: int = 200, first_jump: int = 0, init_from: str = ""):
+         save_every: int = 1000, state_every: int = 200, first_jump: int = 0, init_from: str = "",
+         mixed: bool = False):
     import json
-    r = train.remote(steps, rank, lr, tag, val_every, save_every, state_every, first_jump, init_from)
+    r = train.remote(steps, rank, lr, tag, val_every, save_every, state_every, first_jump, init_from, mixed)
     print(json.dumps({k: v for k, v in r.items() if k != "hist"}), r["hist"]["val"])

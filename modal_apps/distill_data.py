@@ -2,6 +2,7 @@
 
   modal run modal_apps/distill_data.py::subjects                  # ~300 subject images (blank canvas -> base model)
   modal run modal_apps/distill_data.py::teacher --shards 12        # fal-preset (28 steps, CFG 4.5) trajectories
+  modal run --detach modal_apps/distill_data.py::early --n 900     # latents before steps 5, 6, 7, resumed from the saved step 4
 
 Teacher = this engine's `exact` mode (BF16 math) through engine/loop.py, recording the latents before steps
 0, 4, ..., 24 and the final latents, plus the prompt embedding, condition-image latents and sigma schedule.
@@ -131,6 +132,66 @@ def teacher(shard: list) -> dict:
             VOLUMES[DATA].commit()
     VOLUMES[DATA].commit()
     return {"done": done, "seconds": time.time() - t0}
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=4 * 3600, retries=1)
+def early_steps(shard: int, shards: int, n: int) -> dict:
+    """Teacher steps 4-7 rerun from the recorded step-4 latents: adds the latents before steps 5, 6, 7 (distill/early/).
+    Its own step-8 latents are
+    kept too, as the target of the jumps that end there (kernel rounding makes them differ slightly from the record)."""
+    import os
+
+    import torch
+    from diffusers.pipelines.qwenimage.pipeline_qwenimage_edit_plus import CONDITION_IMAGE_SIZE, calculate_dimensions
+    from PIL import Image
+    sys.path.insert(0, "/root/repo")
+    from distill.split import split_files
+    from engine import api
+    t0 = time.time()
+    tr_files, va_files = split_files(f"{DATA}/distill/teacher")
+    files = (va_files[:12] + tr_files[:n])[shard::shards]
+    eng = api.Engine("exact", prewarm=False)
+    pipe, g = eng.pipe, eng.preset.true_cfg
+    os.makedirs(f"{DATA}/distill/early", exist_ok=True)
+    errs = []
+    for k, f in enumerate(files):
+        path = f"{DATA}/distill/early/{os.path.basename(f)}"
+        if os.path.exists(path):
+            continue
+        r = torch.load(f, weights_only=False)
+        img = Image.open(f"{DATA}/distill/subjects/{r['subject']}.png").convert("RGB")
+        cw, ch = calculate_dimensions(CONDITION_IMAGE_SIZE, img.width / img.height)
+        cond, out, sg = pipe.image_processor.resize(img, ch, cw), {}, r["sigmas"].cuda()
+        with torch.no_grad():
+            ne, nm = pipe.encode_prompt(image=[cond], prompt=" ", device="cuda")
+            x, il, pe = r["states"][4].cuda(), r["img_lat"].cuda(), r["pe"].cuda()
+            for i in range(4, 8):
+                kw = dict(hidden_states=torch.cat([x, il], 1), timestep=sg[i].expand(1).to(x.dtype), guidance=None,
+                          img_shapes=r["shapes"], attention_kwargs={}, return_dict=False)
+                v = pipe.transformer(encoder_hidden_states=pe, encoder_hidden_states_mask=None, **kw)[0]
+                v = v[:, :x.size(1)].clone()
+                nv = pipe.transformer(encoder_hidden_states=ne, encoder_hidden_states_mask=nm, **kw)[0][:, :x.size(1)]
+                comb = nv + g * (v - nv)
+                v = comb * (torch.norm(v, dim=-1, keepdim=True) / torch.norm(comb, dim=-1, keepdim=True))
+                x = (x.float() + (sg[i + 1] - sg[i]) * v.float()).to(x.dtype)
+                out[i + 1] = x.cpu()
+        x8 = r["states"][8].float()
+        move = (x8 - r["states"][4].float()).norm()
+        errs.append(((out[8].float() - x8).norm() / move).item())
+        torch.save(out, path + ".tmp")
+        os.replace(path + ".tmp", path)
+        if len(errs) % 25 == 0:
+            VOLUMES[DATA].commit()
+            print(shard, k, "median rel. error at step 8", sorted(errs)[len(errs) // 2], round(time.time() - t0), "s", flush=True)
+    VOLUMES[DATA].commit()
+    return {"done": len(errs), "err_median": sorted(errs)[len(errs) // 2] if errs else None,
+            "err_max": max(errs, default=None), "seconds": time.time() - t0}
+
+
+@app.local_entrypoint()
+def early(n: int = 900, shards: int = 3):
+    res = list(early_steps.starmap([(i, shards, n) for i in range(shards)]))
+    print(res)
 
 
 @app.local_entrypoint()
