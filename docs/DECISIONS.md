@@ -188,3 +188,13 @@ full-resolution noise): 5.4-6.9 s instead of 8.5 s on the `fast` recipe, sharp i
 "right side view" sneaker comes out mirrored for every K tried (2, 4, 6, 8) and at 0.5 area too (LPIPS 0.24-0.29 on
 that image); the pose is decided at the first steps and depends on resolution. Rejected after the 6-image screen;
 the loop stays (K = 0 reproduces the stock pipeline image for image).
+
+**D-028 (2026-12-18) Cold start: restore a memory snapshot instead of rebuilding.** Every container used to load the
+weights, compile and pre-warm (3.5-5.5 min) before its first request. `serve.py` now runs that in
+`@modal.enter(snap=True)` with `enable_memory_snapshot` and Modal's experimental GPU snapshot, so later cold starts
+restore the warmed process and GPU memory (~70 GB). The first attempt never produced a snapshot; with Inductor's
+compile workers forced in-process (`TORCHINDUCTOR_COMPILE_THREADS=1`; a live subprocess pool blocks the snapshot) it
+did. Over two deployments: 7 cold starts rebuilt in 218-325 s, the 4 that restored were ready in 12, 36, 38 and 74 s;
+generation after restore 1.46-1.50 s (first call up to 1.69 s) and bit-identical to the source container. Fresh
+containers are not bit-identical to each other (kernel selection), so the comparison is against the container the
+snapshot came from. Applies to deployed apps only; `modal run` smokes build from scratch.

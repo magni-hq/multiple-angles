@@ -1,0 +1,65 @@
+{
+ "rows": [
+  {
+   "round": 0,
+   "call_wall_s": 267.3,
+   "ready_after_s": 265.5,
+   "gen_s": [
+    1.509,
+    1.482,
+    1.481
+   ],
+   "md5": [
+    "c46b57e3da0c",
+    "f28d9b4b73a4",
+    "68b74eb964bf"
+   ],
+   "restored": false,
+   "build_s": 244.1,
+   "ready_at": 1797573762.63521,
+   "env": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W"
+  },
+  {
+   "round": 1,
+   "call_wall_s": 274.9,
+   "ready_after_s": 273.2,
+   "gen_s": [
+    1.5,
+    1.469,
+    1.473
+   ],
+   "md5": [
+    "61a384212e56",
+    "9a70aefeb697",
+    "2ce654ff8972"
+   ],
+   "restored": false,
+   "build_s": 251.5,
+   "ready_at": 1797574077.6187181,
+   "env": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W"
+  },
+  {
+   "round": 2,
+   "call_wall_s": 325.7,
+   "ready_after_s": 323.7,
+   "gen_s": [
+    1.503,
+    1.477,
+    1.478
+   ],
+   "md5": [
+    "f94e08533b9e",
+    "75e9e9133a4f",
+    "c96bfdc26f98"
+   ],
+   "restored": false,
+   "build_s": 295.3,
+   "ready_at": 1797574443.0594282,
+   "env": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W"
+  }
+ ],
+ "git": {
+  "commit": "f8445cd7e81758a134dfcc1f8f6e589704170199",
+  "dirty": true
+ }
+}

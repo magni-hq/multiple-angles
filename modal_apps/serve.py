@@ -23,14 +23,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from common import DATA, GPU, VOLUMES, Timer, git_state, hf_secret, remote_env, sage, with_repo, write_result  # noqa: E402
 
 app = modal.App("angles-serve")
-image = with_repo(sage.pip_install("fastapi[standard]", "python-multipart"))
+# Inductor's compile-worker subprocess pool would block the memory snapshot (live child processes).
+image = with_repo(sage.pip_install("fastapi[standard]", "python-multipart")
+                  .env({"TORCHINDUCTOR_COMPILE_THREADS": "1"}))
 
 
-@app.cls(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3600, scaledown_window=300)
+# Memory snapshot incl. GPU memory: once a deployed container has loaded, compiled and pre-warmed the engine, Modal
+# snapshots it and later cold starts restore the warmed engine (~12 s instead of ~4 min; modal_apps/snapshot_probe.py).
+# Snapshots apply to deployed apps; `modal run` (the smoke below) always builds from scratch.
+@app.cls(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3600, scaledown_window=300,
+         enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True})
 class AnglesEngine:
     mode: str = modal.parameter(default="fast")
 
-    @modal.enter()
+    @modal.enter(snap=True)
     def start(self):
         sys.path.insert(0, "/root/repo")
         from engine.api import Engine
