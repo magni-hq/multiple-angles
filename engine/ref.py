@@ -5,6 +5,7 @@ This is the correctness oracle and the "stock" speed baseline. Every faster path
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import asdict, dataclass
 
@@ -13,6 +14,8 @@ import torch
 BASE_ID = "Qwen/Qwen-Image-Edit-2511"
 LORA_ID = "fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA"
 LORA_FILE = "qwen-image-edit-2511-multiple-angles-lora.safetensors"
+# distilled LoRA checkpoints (modal_apps/distill_train.py): <dir>/<tag>/<step>/pytorch_lora_weights.safetensors
+DISTILL_DIR = os.environ.get("ANGLES_DISTILL_DIR", "/data/distill/ckpt")
 LORA_REV = "e3066224ab74263f4a5b6179cd1a3b0a15577e44"
 LIGHTNING_ID = "lightx2v/Qwen-Image-Edit-2511-Lightning"
 
@@ -105,10 +108,10 @@ def preset(name: str) -> Preset:
         h, jumps = int(h), tuple(int(x) for x in j.split(".") if x)
         off = tag == "off"
         return Preset(name, steps=28, true_cfg=4.5, cfg_until=h, jumps=jumps, student_scale=0.0 if off else 1.0,
-                      student="" if off else f"/data/distill/ckpt/{tag}/{step}")
+                      student="" if off else f"{DISTILL_DIR}/{tag}/{step}")
     if name.startswith("student-"):
         _, tag, step, *off = name.split("-")          # "student-<tag>-<step>-off": control without the LoRA
-        d = f"/data/distill/ckpt/{tag}/{step}"
+        d = f"{DISTILL_DIR}/{tag}/{step}"
         import json
         n = len(json.load(open(f"{d}/meta.json"))["sigmas"]) - 1
         return Preset(name, steps=n, true_cfg=1.0, student=d, student_scale=0.0 if off else 1.0)

@@ -1,7 +1,7 @@
 """Public engine API.
 
     from engine.api import Engine
-    eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "turbo" | "turbo-max"; loads, compiles, pre-warms
+    eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max"
     img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 
 Modes (settings and measured numbers in README.md / CHANGELOG.md):
@@ -10,7 +10,11 @@ Modes (settings and measured numbers in README.md / CHANGELOG.md):
           step cache (rdt 0.14, warm-up 8, <= 3 consecutive cached steps).
   balanced : fal preset, BF16 for the first 12 denoising steps (composition / pose), FP8 linears afterwards; K/V reuse
           from step 13; step cache (rdt 0.20, warm-up 4, <= 3 consecutive).
-  fast  : as balanced with K/V reuse from step 5.
+  fast  : 6 fal-preset steps (BF16, true CFG 4.5) decide composition and pose; 6 jumps (2, then 4 teacher steps each)
+          without CFG finish the image with a LoRA distilled from the fal preset (modal_apps/distill_train.py), FP8
+          linears + SageAttention 2, condition K/V reuse from the second jump. 18 forwards instead of 56, no step cache.
+  fast-max : as fast with 5 fal-preset steps and jumps of 3, then 4 (16 forwards).
+          Both need the distilled LoRA under $ANGLES_DISTILL_DIR (default /data/distill/ckpt, the Modal volume).
   turbo : 4-step Lightning LoRA stacked with the angles LoRA, CFG off; step 1 in BF16 (composition/pose), steps 2-4
           FP8 linears + SageAttention 2; step 4 reuses the condition-image K/V of step 3; compiled VAE + text encoder.
   turbo-max : turbo + condition-image K/V reuse in steps 3-4 (engine/ckv.py: only the noisy image and text tokens
@@ -31,14 +35,17 @@ from PIL import Image
 from engine import fast, ref
 from engine.prompts import all_poses, pose_prompt
 
+_HYBRID = dict(fused=True, qkv_kernel=True, gelu_epi=True, late_attn="sage2", vae_compile=True, vae2d=True,
+               te_compile=True, te_static=True)
+
 MODES = {
     "exact": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, vae_compile=True, vae2d=True)),
     "quality": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, own_cache="0.14:8:3",
                                     ckv="12", vae_compile=True, vae2d=True)),
     "balanced": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", own_cache="0.20:4:3", ckv="12",
                                      vae_compile=True, vae2d=True)),
-    "fast": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", own_cache="0.20:4:3", ckv="4",
-                                 vae_compile=True, vae2d=True)),
+    "fast": ("hybrid-h4r64-step3000-h6j2.4.4.4.4.4", fast.FastCfg(fp8_from_step="6", ckv="7", **_HYBRID)),
+    "fast-max": ("hybrid-h4r64-step3000-h5j3.4.4.4.4.4", fast.FastCfg(fp8_from_step="5", ckv="6", **_HYBRID)),
     "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
                                          late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True,
                                          ckv="3")),
