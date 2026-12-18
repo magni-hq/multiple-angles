@@ -295,12 +295,13 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
             max_warmup_steps=d["warmup"], max_cached_steps=d["mc"], max_continuous_cached_steps=d["mcc"],
             enable_separate_cfg=d["sep"], **extra),
             calibrator_config=TaylorSeerCalibratorConfig(taylorseer_order=d["ts"]) if d["ts"] else None)
-    if cfg.low_steps != "":
+    if cfg.low_steps != "" or preset.student:
         import functools
 
         from engine import loop
-        pipe._angles_generate = functools.partial(loop.generate, low_steps=int(cfg.low_steps),
-                                                  low_area=float(cfg.low_area or 0.25))
+        pipe._angles_generate = functools.partial(
+            loop.generate, low_steps=int(cfg.low_steps or 0), low_area=float(cfg.low_area or 0.25),
+            sigmas_override=ref.student_sigmas(preset) if preset.student else None)
     if cfg.compile:
         torch._dynamo.config.cache_size_limit = 64
         for blk in tr.transformer_blocks:

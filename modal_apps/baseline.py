@@ -72,7 +72,7 @@ def _bench(preset: str = "fal", n_inputs: int = 2, n_poses: int = 3, tag: str = 
     from bench.inputs import SUBJECTS
     from engine import ref
     from engine.prompts import BENCH_POSES, pose_prompt
-    p = ref.PRESETS[preset]
+    p = ref.preset(preset)
     out = {"env": remote_env(), "preset": preset, "engine": engine}
     t0 = time.perf_counter()
     if engine == "fast":

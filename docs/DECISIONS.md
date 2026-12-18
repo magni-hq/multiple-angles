@@ -201,3 +201,12 @@ restored were ready after 12, 36, 38 and 74 s;
 generation after restore 1.46-1.50 s (first call up to 1.69 s) and bit-identical to the source container. Fresh
 containers are not bit-identical to each other (kernel selection), so the comparison is against the container the
 snapshot came from. Applies to deployed apps only; `modal run` smokes build from scratch.
+
+**D-029 (2026-12-18) Off-the-shelf 8-step Lightning does not reproduce the fal preset's poses.** lightx2v's 8-step
+Lightning LoRA stacked with the angles LoRA (CFG off): pose agreement with the fal-preset 28-step output 79.2 %
+(stock BF16, 5.68 s) and 75.0 % with this engine's `turbo` treatment (2.81 s), the same as the 4-step LoRA (75 %) and
+far below the fal-preset modes (93-97 %; paired -0.20 [-0.30, -0.11] vs vLLM-Omni + cache-dit). The Lightning LoRAs
+were distilled from the base model without the angles LoRA and CFG 4.5, so their trajectories settle on different
+viewpoints. Next: distil the fal preset itself (`distill/`, `modal_apps/distill_data.py`, `distill_train.py`): 300
+new subjects (disjoint from the benchmark's six), 1,800 teacher trajectories from the `exact` engine, a rank-64 LoRA
+student that jumps 4 teacher steps per step without CFG (7 steps, 7 forwards instead of 56).

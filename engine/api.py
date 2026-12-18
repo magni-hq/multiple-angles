@@ -63,7 +63,7 @@ class Engine:
             raise RuntimeError("one Engine per process (shared per-step precision state); start another process")
         Engine._instances += 1
         preset_name, cfg = MODES[mode]
-        self.mode, self.preset, self.cfg = mode, ref.PRESETS[preset_name], cfg
+        self.mode, self.preset, self.cfg = mode, ref.preset(preset_name), cfg
         t0 = time.perf_counter()
         self.pipe = fast.load(self.preset, cfg)
         self.load_s = time.perf_counter() - t0

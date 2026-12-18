@@ -24,6 +24,8 @@ class Preset:
     true_cfg: float
     lora_scale: float = 1.0
     lightning: bool = False
+    lightning_steps: int = 4            # which lightx2v Lightning LoRA: the 4-step or the 8-step one
+    student: str = ""                   # distilled few-step LoRA dir (modal_apps/distill_train.py), fused on top
 
 
 PRESETS = {
@@ -37,6 +39,8 @@ PRESETS = {
     "fal20": Preset("fal20", steps=20, true_cfg=4.5),
     # Experimental: the 4-step Lightning LoRA run for 3 steps (judged against the 4-step reference).
     "lightning3": Preset("lightning3", steps=3, true_cfg=1.0, lightning=True),
+    # lightx2v 8-step Lightning LoRA stacked with the angles LoRA, CFG-free (judged against the fal preset).
+    "lightning8": Preset("lightning8", steps=8, true_cfg=1.0, lightning=True, lightning_steps=8),
 }
 
 
@@ -88,6 +92,23 @@ class StageTimer:
         return out
 
 
+def preset(name: str) -> Preset:
+    """PRESETS[name], or a distilled student: "student-<tag>-<step>" -> the checkpoint saved by distill_train.py on the
+    data volume (sampled with its own sigma schedule through engine/loop.py)."""
+    if name.startswith("student-"):
+        _, tag, step = name.split("-")
+        d = f"/data/distill/ckpt/{tag}/{step}"
+        import json
+        n = len(json.load(open(f"{d}/meta.json"))["sigmas"]) - 1
+        return Preset(name, steps=n, true_cfg=1.0, student=d)
+    return PRESETS[name]
+
+
+def student_sigmas(p: Preset) -> list:
+    import json
+    return json.load(open(f"{p.student}/meta.json"))["sigmas"]
+
+
 def load(preset: Preset, device: str = "cuda"):
     from diffusers import QwenImageEditPlusPipeline
 
@@ -99,7 +120,7 @@ def load(preset: Preset, device: str = "cuda"):
 
         from diffusers import FlowMatchEulerDiscreteScheduler
         pipe.load_lora_weights(LIGHTNING_ID, adapter_name="lightning",
-                               weight_name="Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors")
+                               weight_name=f"Qwen-Image-Edit-2511-Lightning-{preset.lightning_steps}steps-V1.0-bf16.safetensors")
         names.append("lightning")
         scales.append(1.0)
         # Scheduler from ModelTC/Qwen-Image-Lightning generate_with_diffusers.py.
@@ -112,6 +133,10 @@ def load(preset: Preset, device: str = "cuda"):
     pipe.set_adapters(names, adapter_weights=scales)
     pipe.fuse_lora(adapter_names=names, lora_scale=1.0)
     pipe.unload_lora_weights()
+    if preset.student:
+        pipe.load_lora_weights(preset.student, weight_name="pytorch_lora_weights.safetensors", adapter_name="student")
+        pipe.fuse_lora(adapter_names=["student"], lora_scale=1.0)
+        pipe.unload_lora_weights()
     pipe.to(device)
     pipe.set_progress_bar_config(disable=True)
     return pipe
@@ -121,6 +146,9 @@ def generate(pipe, preset: Preset, image, prompt: str, seed: int):
     own = getattr(pipe, "_angles_generate", None)       # engine/loop.py (low-resolution composition phase)
     if own is not None:
         return own(pipe, preset, image, prompt, seed)
+    if preset.student:
+        from engine import loop
+        return loop.generate(pipe, preset, image, prompt, seed, sigmas_override=student_sigmas(preset))
     g = torch.Generator(device="cuda").manual_seed(seed)
     extra = {}
     if getattr(pipe, "_angles_step_cb", None) is not None:      # engine/fast.py per-step precision switch

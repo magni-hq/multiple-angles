@@ -1,0 +1,157 @@
+"""Train the few-step student: a LoRA on the fal-preset model (base + angles LoRA, fused) that jumps 4 teacher steps
+at a time without CFG (7 steps instead of 28 x 2 forwards).
+
+Data: modal_apps/distill_data.py teacher trajectories (latents before teacher steps 0, 4, ..., 24 and the final
+latents of the 28-step, CFG-4.5 fal-preset run). For student step k the target velocity is the straight line between
+the teacher's latents at steps 4k and 4k+4: v* = (x_{4k+4} - x_{4k}) / (sigma_{4k+4} - sigma_{4k}). The teacher's ODE
+with fixed noise is deterministic, so this is a well-posed regression (no averaging over outcomes).
+
+  modal run modal_apps/distill_train.py --steps 6000 --tag s7r64
+"""
+
+import sys
+import time
+from pathlib import Path
+
+import modal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import DATA, GPU, VOLUMES, hf_secret, sage, with_repo  # noqa: E402
+
+app = modal.App("angles-distill-train")
+image = with_repo(sage)
+JUMP = 4
+K_WEIGHTS = (3, 2, 1, 1, 1, 1, 1)
+TARGETS = ["to_q", "to_k", "to_v", "add_q_proj", "add_k_proj", "add_v_proj", "to_out.0", "to_add_out",
+           "img_mlp.net.0.proj", "img_mlp.net.2", "txt_mlp.net.0.proj", "txt_mlp.net.2"]
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=24 * 3600, memory=65536)
+def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
+          save_every: int = 1000) -> dict:
+    import glob
+    import json
+    import os
+    import random
+
+    import torch
+    from peft import LoraConfig
+    from peft.utils import get_peft_model_state_dict
+    sys.path.insert(0, "/root/repo")
+    from diffusers import QwenImageEditPlusPipeline
+    from engine import ref
+
+    t_start = time.time()
+    pipe = ref.load(ref.PRESETS["fal"])
+    tr = pipe.transformer
+    pipe.text_encoder.to("cpu")
+    pipe.vae.to("cpu")
+    torch.cuda.empty_cache()
+    tr.set_attention_backend("_native_flash")
+    tr.enable_gradient_checkpointing()
+    tr.requires_grad_(False)
+    tr.add_adapter(LoraConfig(r=rank, lora_alpha=rank, init_lora_weights="gaussian", target_modules=TARGETS))
+    params = [p for n, p in tr.named_parameters() if "lora_" in n]
+    for p in params:
+        p.data = p.data.float()
+        p.requires_grad_(True)
+    print("lora params (M):", round(sum(p.numel() for p in params) / 1e6, 1), flush=True)
+    opt = torch.optim.AdamW(params, lr=lr, weight_decay=0.0, betas=(0.9, 0.99))
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 200))
+
+    files = sorted(glob.glob(f"{DATA}/distill/teacher/*.pt"))
+    rng = random.Random(0)
+    rng.shuffle(files)
+    subj = sorted({os.path.basename(f).split("_")[0] for f in files})
+    val_subj = set(subj[:: 20])                       # 5 % of subjects held out entirely
+    tr_files = [f for f in files if os.path.basename(f).split("_")[0] not in val_subj]
+    va_files = [f for f in files if os.path.basename(f).split("_")[0] in val_subj]
+    # records load at ~1.3 s each from the volume: validation set first, the rest on a background thread while
+    # training samples from whatever has arrived
+    import threading
+    data = {}
+    for f in va_files[:12]:
+        data[f] = torch.load(f, weights_only=False)
+    loaded_tr = []
+
+    def loader():
+        for f in tr_files:
+            data[f] = torch.load(f, weights_only=False)
+            loaded_tr.append(f)
+    threading.Thread(target=loader, daemon=True).start()
+    while len(loaded_tr) < 50:
+        time.sleep(1)
+    print(f"{len(tr_files)} train / {len(va_files)} val records; loading in background", flush=True)
+    n_jumps = 28 // JUMP
+
+    def batch(rec, k):
+        st, sg = rec["states"], rec["sigmas"]
+        x, x2 = st[JUMP * k].cuda(), st[JUMP * k + JUMP].cuda()
+        s, s2 = sg[JUMP * k].item(), sg[JUMP * k + JUMP].item()
+        target = (x2.float() - x.float()) / (s2 - s)
+        hs = torch.cat([x, rec["img_lat"].cuda()], 1)
+        return hs, rec["pe"].cuda(), rec["shapes"], s, target, x.shape[1]
+
+    def loss_of(rec, k):
+        hs, pe, shapes, s, target, n = batch(rec, k)
+        ts = torch.tensor([s], device="cuda", dtype=torch.bfloat16)
+        v = tr(hidden_states=hs, timestep=ts, encoder_hidden_states=pe, encoder_hidden_states_mask=None,
+               img_shapes=shapes, return_dict=False)[0][:, :n]
+        return torch.nn.functional.mse_loss(v.float(), target), target.pow(2).mean()
+
+    val_set = [(f, k) for f in va_files[:12] for k in range(n_jumps)]
+
+    @torch.no_grad()
+    def val():
+        tr.eval()
+        tot, per_k = 0.0, [0.0] * n_jumps
+        for f, k in val_set:
+            l, ref_ = loss_of(data[f], k)
+            r = (l / ref_).item()
+            tot += r
+            per_k[k] += r / (len(val_set) / n_jumps)
+        tr.train()
+        return tot / len(val_set), [round(x, 4) for x in per_k]
+
+    out_dir = f"{DATA}/distill/ckpt/{tag}"
+    os.makedirs(out_dir, exist_ok=True)
+    hist = {"val": [], "train": []}
+    v0 = val()
+    hist["val"].append((0, v0))
+    print("val rel-mse at step 0:", v0, flush=True)
+    tr.train()
+    run, t0 = 0.0, time.time()
+    for step in range(1, steps + 1):
+        f = rng.choice(loaded_tr)
+        k = rng.choices(range(n_jumps), weights=K_WEIGHTS)[0]     # early (composition) jumps are the hard ones
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            l, _ = loss_of(data[f], k)
+        l.backward()
+        torch.nn.utils.clip_grad_norm_(params, 1.0)
+        opt.step()
+        sched.step()
+        opt.zero_grad(set_to_none=True)
+        run += l.item()
+        if step % 50 == 0:
+            hist["train"].append((step, run / 50))
+            print(f"step {step} loss {run / 50:.5f} {(time.time() - t0) / step:.2f} s/it", flush=True)
+            run = 0.0
+        if step % val_every == 0 or step == steps:
+            v = val()
+            hist["val"].append((step, v))
+            print("val rel-mse", step, v, flush=True)
+        if step % save_every == 0 or step == steps:
+            sd = get_peft_model_state_dict(tr)
+            sd = {kk: vv.to(torch.bfloat16) for kk, vv in sd.items()}
+            QwenImageEditPlusPipeline.save_lora_weights(f"{out_dir}/step{step}", transformer_lora_layers=sd)
+            json.dump({"sigmas": [float(x) for x in data[tr_files[0]]["sigmas"][::JUMP]], "rank": rank,
+                       "step": step, "hist": hist}, open(f"{out_dir}/step{step}/meta.json", "w"))
+            VOLUMES[DATA].commit()
+    return {"hist": hist, "seconds": time.time() - t_start, "s_per_it": (time.time() - t0) / steps}
+
+
+@app.local_entrypoint()
+def main(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64"):
+    import json
+    r = train.remote(steps, rank, lr, tag)
+    print(json.dumps({k: v for k, v in r.items() if k != "hist"}), r["hist"]["val"])

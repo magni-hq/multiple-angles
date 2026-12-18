@@ -45,7 +45,10 @@ def _resize(lat5, h, w, mode):
 
 @torch.no_grad()
 def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, low_area: float = 0.25,
-             up_mode: str = "bilinear"):
+             up_mode: str = "bilinear", capture: tuple = (), sigmas_override: list | None = None):
+    """capture: step indices k whose latents (before step k; k = steps means the final latents) are returned with the
+    conditioning, as (image, record) - the teacher side of distill/. sigmas_override: an explicit, already shifted
+    sigma schedule ending in 0 (Euler steps between consecutive values) - the student side."""
     dev = pipe._execution_device
     sf = pipe.vae_scale_factor
     c = pipe.transformer.config.in_channels // 4
@@ -77,8 +80,14 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
     sc = pipe.scheduler.config
     mu = calculate_shift(full_noise.shape[1], sc.get("base_image_seq_len", 256), sc.get("max_image_seq_len", 4096),
                          sc.get("base_shift", 0.5), sc.get("max_shift", 1.15))
-    timesteps, _ = retrieve_timesteps(pipe.scheduler, preset.steps, dev, sigmas=sigmas, mu=mu)
-    pipe.scheduler.set_begin_index(0)
+    if sigmas_override is not None:
+        sig = torch.tensor(sigmas_override, dtype=torch.float32, device=dev)
+        timesteps = sig[:-1] * 1000
+    else:
+        timesteps, _ = retrieve_timesteps(pipe.scheduler, preset.steps, dev, sigmas=sigmas, mu=mu)
+        pipe.scheduler.set_begin_index(0)
+        sig = pipe.scheduler.sigmas.float()
+    rec = {}
 
     if low_steps > 0:
         lw, lh = calculate_dimensions(VAE_IMAGE_SIZE * low_area, W0 / H0)
@@ -97,6 +106,8 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
         reset()
     tr = pipe.transformer
     for i, t in enumerate(timesteps):
+        if i in capture:
+            rec[i] = latents.detach().to(torch.bfloat16).cpu()
         x_in = torch.cat([latents, img_lat], dim=1)
         ts = t.expand(1).to(latents.dtype) / 1000
         v = tr(hidden_states=x_in, timestep=ts, guidance=None, encoder_hidden_states_mask=pm,
@@ -116,6 +127,8 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
             x0_up = _pack(_resize(_unpack(x0, h, wl, c), H, Wl, up_mode), H, Wl, c)
             latents = ((1 - s_next) * x0_up + s_next * full_noise.float()).to(pe.dtype)
             img_lat, shapes = img_lat_full, shapes_full
+        elif sigmas_override is not None:
+            latents = (latents.float() + (sig[i + 1] - sig[i]) * v.float()).to(latents.dtype)
         else:
             latents = pipe.scheduler.step(v, t, latents, return_dict=False)[0]
         if cb:
@@ -125,4 +138,10 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
     mean = torch.tensor(pipe.vae.config.latents_mean).view(1, pipe.vae.config.z_dim, 1, 1, 1).to(lat)
     inv_std = 1.0 / torch.tensor(pipe.vae.config.latents_std).view(1, pipe.vae.config.z_dim, 1, 1, 1).to(lat)
     img = pipe.vae.decode(lat / inv_std + mean, return_dict=False)[0][:, :, 0]
-    return pipe.image_processor.postprocess(img, output_type="pil")[0]
+    out = pipe.image_processor.postprocess(img, output_type="pil")[0]
+    if capture:
+        if len(timesteps) in capture:
+            rec[len(timesteps)] = latents.detach().to(torch.bfloat16).cpu()
+        return out, {"states": rec, "sigmas": sig.cpu(), "pe": pe.detach().cpu(), "img_lat": img_lat_full.detach().cpu(),
+                     "shapes": shapes_full}
+    return out
