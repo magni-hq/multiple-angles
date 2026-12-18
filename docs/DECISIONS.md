@@ -187,7 +187,9 @@ height with the condition image at half size, then x0 upsampled and re-noised wi
 full-resolution noise): 5.4-6.9 s instead of 8.5 s on the `fast` recipe, sharp images, but on the 6-image screen the
 "right side view" sneaker comes out mirrored for every K tried (2, 4, 6, 8) and at 0.5 area too (LPIPS 0.24-0.29 on
 that image); the pose is decided at the first steps and depends on resolution. Rejected after the 6-image screen;
-the loop stays (K = 0 reproduces the stock pipeline image for image).
+the loop stays (K = 0 reproduces the stock pipeline image for image). Same for `turbo`: its single BF16 first step at
+half size gives 1.12 s instead of 1.48 s but LPIPS 0.107 vs 0.016 on the screen (one image 0.36); at 0.5 area 1.23 s
+and 0.093.
 
 **D-028 (2026-12-18) Cold start: restore a memory snapshot instead of rebuilding.** Every container used to load the
 weights, compile and pre-warm (3.5-5.5 min) before its first request. `serve.py` now runs that in

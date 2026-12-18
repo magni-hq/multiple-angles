@@ -1,0 +1,384 @@
+{
+ "env": {
+  "captured_at_utc": "2026-12-18T06:26:30.307052Z",
+  "nvidia_smi": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 97887 MiB, 2430 MHz, 600.00 W",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "torch_version": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "device_capability": [
+   12,
+   0
+  ],
+  "diffusers_version": "0.44.0.dev0",
+  "transformers_version": "5.27.1",
+  "triton_version": "3.9.0",
+  "peft_version": "0.22.0"
+ },
+ "preset": "lightning4",
+ "engine": "fast",
+ "fast_cfg": {
+  "nomask": true,
+  "attn": "_native_cudnn",
+  "fp8": true,
+  "compile": true,
+  "fp4": "",
+  "vae_compile": true,
+  "te_compile": true,
+  "te_static": true,
+  "bf16_blocks": "",
+  "cache": "",
+  "cache_rdt": "",
+  "cache_warmup": "",
+  "fp8_from_step": "1",
+  "late_attn": "sage2",
+  "qkv_kernel": true,
+  "gelu_epi": true,
+  "vae2d": true,
+  "early8": "",
+  "early8_blocks": "",
+  "ckv": "3",
+  "ckv_share": false,
+  "cfg_reuse_from": "",
+  "low_steps": "1",
+  "low_area": "0.5",
+  "own_cache": "",
+  "cudagraph": false,
+  "fused": true
+ },
+ "load_s": 86.3,
+ "peak_mem_gb_after_load": 66.69,
+ "warmup": [
+  58.538,
+  1.238,
+  24.003,
+  24.133,
+  1.238,
+  1.23,
+  1.227
+ ],
+ "runs": [
+  {
+   "wall_s": 1.229,
+   "stages": {
+    "text_encoder": {
+     "calls": 1,
+     "total_ms": 41.94,
+     "mean_ms": 41.94
+    },
+    "transformer": {
+     "calls": 4,
+     "total_ms": 1091.86,
+     "mean_ms": 272.97
+    },
+    "vae_encode": {
+     "calls": 2,
+     "total_ms": 25.14,
+     "mean_ms": 12.57
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 24.13,
+     "mean_ms": 24.13
+    }
+   },
+   "preset": {
+    "name": "lightning4",
+    "steps": 4,
+    "true_cfg": 1.0,
+    "lora_scale": 1.0,
+    "lightning": true
+   },
+   "subject": "sneaker",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 1.229,
+   "stages": {
+    "text_encoder": {
+     "calls": 1,
+     "total_ms": 43.06,
+     "mean_ms": 43.06
+    },
+    "transformer": {
+     "calls": 4,
+     "total_ms": 1088.31,
+     "mean_ms": 272.08
+    },
+    "vae_encode": {
+     "calls": 2,
+     "total_ms": 25.96,
+     "mean_ms": 12.98
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 24.33,
+     "mean_ms": 24.33
+    }
+   },
+   "preset": {
+    "name": "lightning4",
+    "steps": 4,
+    "true_cfg": 1.0,
+    "lora_scale": 1.0,
+    "lightning": true
+   },
+   "subject": "sneaker",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 1.233,
+   "stages": {
+    "text_encoder": {
+     "calls": 1,
+     "total_ms": 43.15,
+     "mean_ms": 43.15
+    },
+    "transformer": {
+     "calls": 4,
+     "total_ms": 1090.43,
+     "mean_ms": 272.61
+    },
+    "vae_encode": {
+     "calls": 2,
+     "total_ms": 25.75,
+     "mean_ms": 12.87
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 24.43,
+     "mean_ms": 24.43
+    }
+   },
+   "preset": {
+    "name": "lightning4",
+    "steps": 4,
+    "true_cfg": 1.0,
+    "lora_scale": 1.0,
+    "lightning": true
+   },
+   "subject": "sneaker",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 1.235,
+   "stages": {
+    "text_encoder": {
+     "calls": 1,
+     "total_ms": 42.32,
+     "mean_ms": 42.32
+    },
+    "transformer": {
+     "calls": 4,
+     "total_ms": 1090.62,
+     "mean_ms": 272.66
+    },
+    "vae_encode": {
+     "calls": 2,
+     "total_ms": 25.16,
+     "mean_ms": 12.58
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 24.22,
+     "mean_ms": 24.22
+    }
+   },
+   "preset": {
+    "name": "lightning4",
+    "steps": 4,
+    "true_cfg": 1.0,
+    "lora_scale": 1.0,
+    "lightning": true
+   },
+   "subject": "teapot",
+   "pose": [
+    0,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front view eye-level shot medium shot",
+   "seed": 0,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 1.232,
+   "stages": {
+    "text_encoder": {
+     "calls": 1,
+     "total_ms": 42.8,
+     "mean_ms": 42.8
+    },
+    "transformer": {
+     "calls": 4,
+     "total_ms": 1089.63,
+     "mean_ms": 272.41
+    },
+    "vae_encode": {
+     "calls": 2,
+     "total_ms": 25.38,
+     "mean_ms": 12.69
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 24.6,
+     "mean_ms": 24.6
+    }
+   },
+   "preset": {
+    "name": "lightning4",
+    "steps": 4,
+    "true_cfg": 1.0,
+    "lora_scale": 1.0,
+    "lightning": true
+   },
+   "subject": "teapot",
+   "pose": [
+    45,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> front-right quarter view eye-level shot medium shot",
+   "seed": 1,
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "wall_s": 1.239,
+   "stages": {
+    "text_encoder": {
+     "calls": 1,
+     "total_ms": 42.66,
+     "mean_ms": 42.66
+    },
+    "transformer": {
+     "calls": 4,
+     "total_ms": 1091.82,
+     "mean_ms": 272.95
+    },
+    "vae_encode": {
+     "calls": 2,
+     "total_ms": 25.21,
+     "mean_ms": 12.61
+    },
+    "vae_decode": {
+     "calls": 1,
+     "total_ms": 24.57,
+     "mean_ms": 24.57
+    }
+   },
+   "preset": {
+    "name": "lightning4",
+    "steps": 4,
+    "true_cfg": 1.0,
+    "lora_scale": 1.0,
+    "lightning": true
+   },
+   "subject": "teapot",
+   "pose": [
+    90,
+    0,
+    1.0
+   ],
+   "prompt": "<sks> right side view eye-level shot medium shot",
+   "seed": 2,
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "peak_mem_gb": 71.99,
+ "median_wall_s": 1.233,
+ "out_dir": "/data/out/fast_lightning4_smk_t1a5",
+ "quality": {
+  "summary": {
+   "n": 6,
+   "lpips_mean": 0.0934,
+   "lpips_median": 0.1214,
+   "psnr_mean": 23.48,
+   "dino_cos_mean": 0.984,
+   "pass": false
+  },
+  "gate": {
+   "lpips_mean_max": 0.06,
+   "dino_cos_mean_min": 0.985
+  },
+  "rows": [
+   {
+    "file": "sneaker_00.png",
+    "lpips": 0.0287,
+    "psnr": 24.49,
+    "dino_cos": 0.992
+   },
+   {
+    "file": "sneaker_01.png",
+    "lpips": 0.1735,
+    "psnr": 16.58,
+    "dino_cos": 0.9844
+   },
+   {
+    "file": "sneaker_02.png",
+    "lpips": 0.2108,
+    "psnr": 17.02,
+    "dino_cos": 0.9687
+   },
+   {
+    "file": "teapot_00.png",
+    "lpips": 0.0068,
+    "psnr": 34.83,
+    "dino_cos": 0.9984
+   },
+   {
+    "file": "teapot_01.png",
+    "lpips": 0.019,
+    "psnr": 28.44,
+    "dino_cos": 0.9956
+   },
+   {
+    "file": "teapot_02.png",
+    "lpips": 0.1214,
+    "psnr": 19.52,
+    "dino_cos": 0.965
+   }
+  ]
+ },
+ "git": {
+  "commit": "5bd9535a5856005ed05bf24dbdddbb27c2c27fcd",
+  "dirty": false
+ }
+}
