@@ -109,3 +109,21 @@ than a shorter schedule (`results/20261217-133446_fast_fal20_RTXPRO6000_x72_fast
 worse (+0.013 [+0.005, +0.022]). TaylorSeer on top of the aggressive `fast` cache (rdt 0.24, warm-up 4): same speed
 (10.44 s) but LPIPS 0.109 (+0.047 [+0.031, +0.065] vs vLLM-Omni + cache-dit): extrapolating across long cached runs
 amplifies errors; `fast` keeps TaylorSeer off.
+
+**D-020 (2026-12-17) Whole-transformer CUDA graphs: not worth it.** `engine/graphs.py` captures one graph per
+(shapes, precision state); it needs the zero_cond_t `modulate_index` cached per image shape (diffusers rebuilds it
+from a Python list each forward, a host-to-device copy that is illegal during capture). With all 8 turbo graphs
+captured: 1.582 s vs 1.594 s eager on the same warmed engine (-0.8 %): the per-block compiled forward is already
+GPU-bound, so launch overhead is not where the time goes. Graphed and eager outputs also differ (mean 3.0 / 255 per
+pixel), not yet explained. Kept opt-in (`cudagraph=1`), off in every mode
+(`results/*_graphprobe_turbo_RTXPRO6000.json`).
+
+**D-021 (2026-12-17) The composition step tolerates FP8 MLPs, not FP8 attention projections.** D-017 showed step 1
+needs accurate attention. Splitting the linears: FP8 MLP up/down projections in step 1 (attention projections and
+cuDNN attention stay BF16) cut `turbo` 1.58 -> 1.51 s with pose agreement unchanged (98.6 %) but LPIPS vs
+vLLM-Omni +0.014 [+0.004, +0.028], so `turbo` keeps BF16 to hold parity. On `turbo-max` (already a fidelity-for-speed
+mode) it gives 1.45 -> 1.37 s at equal LPIPS and better pose agreement than before (+0.035 [+0.004, +0.077]):
+adopted there. FP8 down-projection alone: 1.55 s, no quality gain; all step-1 linears FP8 in blocks 20-59: worse
+LPIPS. Implementation note: the per-linear choice must be a bool resolved at load; reading a per-block index inside
+the compiled block made torch.compile specialise on 60 index values, hit its recompile limit and fall back to eager
+on most requests (2.28 s).

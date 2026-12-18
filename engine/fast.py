@@ -44,6 +44,9 @@ class FastCfg:
     qkv_kernel: bool = False # engine/kernels/joint_qkv.py fused norm+RoPE+cat (needs fused=1)
     gelu_epi: bool = False   # BF16 MLP up-proj with cuBLASLt GELU epilogue (torch._addmm_activation)
     vae2d: bool = False      # single-frame VAE: causal Conv3d -> exact Conv2d on the last temporal kernel slice
+    early8: str = ""         # with fp8_from_step: linear groups kept FP8 in the BF16 steps (mlp_up.mlp_down.qkv.out)
+    early8_blocks: str = ""  # "lo-hi" block range for early8 (default all 60)
+    cudagraph: bool = False  # engine/graphs.py: whole-transformer CUDA graph per shape/precision (no step cache)
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
 
@@ -83,11 +86,11 @@ BLOCK_LINEARS = ("attn.to_q", "attn.to_k", "attn.to_v", "attn.to_out.0", "attn.a
 MLP_LINEARS = ("img_mlp.net.0.proj", "img_mlp.net.2", "txt_mlp.net.0.proj", "txt_mlp.net.2")
 
 
-def _swap(block: nn.Module, path: str, cls=None):
+def _swap(block: nn.Module, path: str, cls=None, **kw):
     parent_path, _, leaf = path.rpartition(".")
     parent = block.get_submodule(parent_path)
     old = getattr(parent, leaf) if not leaf.isdigit() else parent[int(leaf)]
-    new = (cls or FP8Linear)(old)
+    new = (cls or FP8Linear)(old, **kw)
     if leaf.isdigit():
         parent[int(leaf)] = new
     else:
@@ -98,16 +101,34 @@ def _swap(block: nn.Module, path: str, cls=None):
 from engine.state import PREC  # noqa: E402  (flipped per denoising step; torch.compile guards on it)
 
 
-class SwitchLinear(nn.Module):
-    """BF16 and FP8 copies of one linear; PREC["fp8"] picks the path."""
+def _group(path: str) -> str:
+    if path.endswith("net.0.proj"):
+        return "mlp_up"
+    if path.endswith("net.2"):
+        return "mlp_down"
+    if path.endswith("qkv") or path.split(".")[-1] in ("to_q", "to_k", "to_v", "add_q_proj", "add_k_proj",
+                                                        "add_v_proj"):
+        return "qkv"
+    return "out"
 
-    def __init__(self, lin: nn.Linear):
+
+class SwitchLinear(nn.Module):
+    """BF16 and FP8 copies of one linear; PREC["fp8"] picks the path. `early` (FastCfg.early8 / early8_blocks) keeps
+    this linear FP8 in the BF16 steps too."""
+
+    def __init__(self, lin: nn.Linear, group: str = "", bidx: int = -1):
         super().__init__()
         self.lin = lin
         self.f8 = FP8Linear(lin)
+        self.group, self.block = group, bidx
+
+        self.early = False   # resolved once in load(): a bool guard, not a per-block int (60 recompiles)
+
+    def use_fp8(self) -> bool:
+        return PREC["fp8"] or self.early
 
     def forward(self, x):
-        return self.f8(x) if PREC["fp8"] else self.lin(x)
+        return self.f8(x) if self.use_fp8() else self.lin(x)
 
 
 class GeluProj(nn.Module):
@@ -120,7 +141,7 @@ class GeluProj(nn.Module):
 
     def forward(self, x):
         p = self.proj
-        lin = p if isinstance(p, nn.Linear) else (p.lin if isinstance(p, SwitchLinear) and not PREC["fp8"] else None)
+        lin = p if isinstance(p, nn.Linear) else (p.lin if isinstance(p, SwitchLinear) and not p.use_fp8() else None)
         if lin is not None:
             shp = x.shape
             y = torch._addmm_activation(lin.bias, x.reshape(-1, shp[-1]), lin.weight.t(), use_gelu=True)
@@ -168,7 +189,10 @@ def quantize_fp8(transformer, fp4: str = "", fused: bool = False, keep: frozense
             continue
         for p in (FUSED_LINEARS if fused else BLOCK_LINEARS):
             use4 = fp4 == "all" or (fp4 == "mlp" and p in MLP_LINEARS)
-            _swap(blk, p, NVFP4Linear if use4 else (SwitchLinear if switch else None))
+            if switch and not use4:
+                _swap(blk, p, SwitchLinear, group=_group(p), bidx=bi)
+            else:
+                _swap(blk, p, NVFP4Linear if use4 else None)
     torch.cuda.empty_cache()
 
 
@@ -194,6 +218,11 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
     if cfg.fp8 or cfg.fp4:
         keep = frozenset(int(i) for i in cfg.bf16_blocks.split(".") if i)
         quantize_fp8(tr, cfg.fp4, cfg.fused, keep, switch=bool(cfg.fp8_from_step))
+    lo, _, hi = (cfg.early8_blocks or "0-1000").partition("-")
+    groups = set(filter(None, cfg.early8.split(".")))
+    for m in tr.modules():
+        if isinstance(m, SwitchLinear):
+            m.early = m.group in groups and int(lo) <= m.block < int(hi)
     if cfg.fp8_from_step:
         k = int(cfg.fp8_from_step)
 
@@ -209,6 +238,9 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
         _pr.QKV_KERNEL["on"] = True
     if cfg.attn and not cfg.fused:
         tr.set_attention_backend(cfg.attn)
+    if cfg.cudagraph and not cfg.cache:
+        from engine import graphs
+        graphs.install(tr)               # inside the nomask wrapper: its mask check syncs, outside the capture
     if cfg.nomask:
         _patch_nomask(tr)
     if cfg.vae2d:
