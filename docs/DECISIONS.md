@@ -170,3 +170,10 @@ LPIPS 0.54 / 0.34, broken images: with guidance 4.5 a stale negative prediction 
 guidance difference instead (negative = this step's positive minus the last computed positive-negative difference)
 from step 21: 7.47 s, LPIPS 0.074, but pose agreement 90.3 %, measurably below vLLM-Omni + cache-dit (-0.067
 [-0.122, -0.021]). Both stay options, off in every mode.
+
+**D-026 (2026-12-17) The fal-preset modes are at the quality edge.** `fast` with step-cache warm-up 3 (was 4): 7.60 s
+but pose agreement below vLLM-Omni + cache-dit (-0.037 [-0.070, -0.010]); warm-up 2 with K/V reuse from step 4:
+6.99 s, LPIPS +0.037 [+0.022, +0.053]; `quality` with K/V reuse from step 9 instead of 13: no faster (13.15 s), the
+cache then skips fewer steps. What remains in these modes is mostly the computed BF16 composition steps, whose
+kernels are near this GPU's limits: BF16 GEMMs ~590 TFLOPS, cuDNN attention ~360 TFLOPS at 8.4k tokens,
+elementwise ~15 % of a block, and whole-forward CUDA graphs gain < 1 % (D-020).
