@@ -135,3 +135,29 @@ def azimuth_accuracy(judge: "Judge", inputs_dir: str, cand_dir: str, poses: list
     return {"n": n, "exact_acc": round(sum(r["err_deg"] == 0 for r in rows) / max(n, 1), 4),
             "within45_acc": round(sum(r["err_deg"] <= 45 for r in rows) / max(n, 1), 4),
             "p_requested_mean": round(sum(r["p_requested"] for r in rows) / max(n, 1), 4), "rows": rows}
+
+
+DEFECT_QUESTION = ("Look closely at this image, including the edges of the object. Does it contain image-generation "
+                   "defects: smoky or smeared regions, ghosted or half-transparent parts, melted or broken "
+                   "geometry, or duplicated parts? A normal blurred background, soft shadows and an unusual crop are "
+                   "not defects. Answer with one word: yes or no.")
+
+
+def defect_probs(judge: "Judge", img) -> float:
+    """P(visible generation defects) of one image on its own, so the reference outputs are a real control."""
+    import torch
+    msgs = [{"role": "user", "content": [{"type": "image", "image": img}, {"type": "text", "text": DEFECT_QUESTION}]}]
+    inputs = judge.proc.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True, return_dict=True,
+                                            return_tensors="pt").to(judge.device)
+    with torch.no_grad():
+        logits = judge.model(**inputs).logits[0, -1].float()
+    return float(torch.sigmoid(torch.logsumexp(logits[judge.yes], 0) - torch.logsumexp(logits[judge.no], 0)))
+
+
+def defects(judge: "Judge", cand_dir: str) -> dict:
+    from PIL import Image
+    rows = [{"file": f, "p_defect": round(defect_probs(judge, Image.open(os.path.join(cand_dir, f)).convert("RGB")), 4)}
+            for f in sorted(os.listdir(cand_dir)) if f.endswith(".png")]
+    n = max(len(rows), 1)
+    return {"n": len(rows), "defect_rate": round(sum(r["p_defect"] >= 0.5 for r in rows) / n, 4),
+            "p_defect_mean": round(sum(r["p_defect"] for r in rows) / n, 4), "rows": rows, "judge": judge.model_id}

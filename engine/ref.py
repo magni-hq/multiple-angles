@@ -27,6 +27,7 @@ class Preset:
     lightning_steps: int = 4            # which lightx2v Lightning LoRA: the 4-step or the 8-step one
     student_scale: float = 1.0          # 0 = control: the student's schedule without its trained weights
     cfg_until: int = 0                  # > 0: hybrid; this many teacher steps (CFG, no student), then 4-step jumps
+    jumps: tuple = ()                   # hybrid: teacher steps covered by each jump (sum = steps - cfg_until); () = all 4
     student: str = ""                   # distilled few-step LoRA dir (modal_apps/distill_train.py), fused on top
 
 
@@ -97,11 +98,13 @@ class StageTimer:
 def preset(name: str) -> Preset:
     """PRESETS[name], or a distilled student: "student-<tag>-<step>" -> the checkpoint saved by distill_train.py on the
     data volume (sampled with its own sigma schedule through engine/loop.py)."""
-    if name.startswith("hybrid-"):                     # "hybrid-<tag>-<step>-h<H>" or "hybrid-off-x-h<H>" (no LoRA)
+    if name.startswith("hybrid-"):
+        # "hybrid-<tag>-<step>-h<H>[j<a.b.c...>]" (jump sizes; default all 4), or "hybrid-off-x-h<H>" (no LoRA)
         _, tag, step, h = name.split("-")
-        h = int(h[1:])
+        h, _, j = h[1:].partition("j")
+        h, jumps = int(h), tuple(int(x) for x in j.split(".") if x)
         off = tag == "off"
-        return Preset(name, steps=28, true_cfg=4.5, cfg_until=h, student_scale=0.0 if off else 1.0,
+        return Preset(name, steps=28, true_cfg=4.5, cfg_until=h, jumps=jumps, student_scale=0.0 if off else 1.0,
                       student="" if off else f"/data/distill/ckpt/{tag}/{step}")
     if name.startswith("student-"):
         _, tag, step, *off = name.split("-")          # "student-<tag>-<step>-off": control without the LoRA

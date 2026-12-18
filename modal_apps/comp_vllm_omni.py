@@ -296,6 +296,14 @@ def bench_fa4(variant: str = "fused_fa4", preset: str = "fal", n_inputs: int = 2
     return _bench(variant, preset, n_inputs, n_poses, tag, n_warmup)
 
 
+def heldout_records() -> list[str]:
+    """Same split as heldout.py / distill_train.py: every 20th distillation subject."""
+    import glob
+    files = sorted(glob.glob(f"{DATA}/distill/teacher/*.pt"))
+    held = set(sorted({Path(f).name.split("_")[0] for f in files})[::20])
+    return [f for f in files if Path(f).name.split("_")[0] in held]
+
+
 def _bench(variant: str, preset: str, n_inputs: int, n_poses: int, tag: str, n_warmup: int) -> dict:
     import os
     import time
@@ -369,14 +377,22 @@ def _bench(variant: str, preset: str, n_inputs: int, n_poses: int, tag: str, n_w
     odir = f"{DATA}/out/vllmomni_{preset}_{variant}_{tag}"
     os.makedirs(odir, exist_ok=True)
     runs = []
-    for s in subj:
-        for k, pose in enumerate(BENCH_POSES[:n_poses]):
-            prompt = pose_prompt(*pose)
-            img, w = gen(imgs[s], prompt, seed=k)
-            img.save(f"{odir}/{s}_{k:02d}.png")
-            runs.append({"subject": s, "pose": pose, "prompt": prompt, "seed": k, "wall_s": round(w, 3),
-                         "size": list(img.size)})
-            print(f"{s} {prompt}: {w:.2f}s", flush=True)
+    if tag == "heldout":                    # the 90 held-out pairs of modal_apps/heldout.py instead of the bench set
+        jobs = []
+        for f in heldout_records():
+            rec = torch.load(f, weights_only=False)
+            src_img = Image.open(f"{DATA}/distill/subjects/{rec['subject']}.png").convert("RGB")
+            jobs.append((rec["subject"], src_img, rec["pose"], rec["prompt"], rec["seed"],
+                         Path(f).name[:-3].replace(".", "p")))
+    else:
+        jobs = [(s, imgs[s], pose, pose_prompt(*pose), k, f"{s}_{k:02d}")
+                for s in subj for k, pose in enumerate(BENCH_POSES[:n_poses])]
+    for s, src_img, pose, prompt, seed, fname in jobs:
+        img, w = gen(src_img, prompt, seed=seed)
+        img.save(f"{odir}/{fname}.png")
+        runs.append({"subject": s, "pose": pose, "prompt": prompt, "seed": seed, "wall_s": round(w, 3),
+                     "size": list(img.size)})
+        print(f"{s} {prompt}: {w:.2f}s", flush=True)
     VOLUMES[DATA].commit()
     walls = sorted(r["wall_s"] for r in runs)
     out.update(runs=runs, out_dir=odir, median_wall_s=walls[len(walls) // 2],

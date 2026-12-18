@@ -2,6 +2,7 @@
 
   modal run modal_apps/judge.py::controls --ref fal_x72 --rerun vllmomni_fal_best_x72
   modal run modal_apps/judge.py::score --ref fal_x72 --cands a,b,c
+  modal run modal_apps/judge.py::defects --cands fal_x72,a,b,c
 """
 
 from __future__ import annotations
@@ -90,3 +91,22 @@ def azimuth_big(cands: str):
     for c, v in r.items():
         print(c, {k: x for k, x in v.items() if k != "rows"})
     print(write_result("judge_azimuth32b", {"results": r, "git": git_state()}))
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
+def run_defects(cands: str, model: str) -> dict:
+    sys.path.insert(0, "/root/repo")
+    from bench import pose_judge as pj
+    j = pj.Judge(models=(model,))
+    VOLUMES["/hf"].commit()
+    return {c: pj.defects(j, f"{DATA}/out/{c}") for c in cands.split(",")}
+
+
+@app.local_entrypoint()
+def defects(cands: str, model: str = "Qwen/Qwen3-VL-32B-Instruct"):
+    """Visible smears / ghosting / broken geometry per image; include the reference dir as the control."""
+    with Timer() as t:
+        r = run_defects.remote(cands, model)
+    for c, v in r.items():
+        print(c, {k: x for k, x in v.items() if k != "rows"})
+    print(write_result("judge_defects", {"results": r, "git": git_state()}))

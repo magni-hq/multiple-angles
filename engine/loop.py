@@ -43,15 +43,26 @@ def _resize(lat5, h, w, mode):
     return y.unsqueeze(2)
 
 
+def hybrid_steps(n: int, cfg_until: int, jumps: tuple = ()) -> list[int]:
+    """Indices into the n-step sigma schedule visited by the hybrid sampler."""
+    idx = list(range(cfg_until + 1))
+    if not jumps:
+        return idx[:-1] + list(range(cfg_until, n, 4)) + [n]
+    for j in jumps:
+        idx.append(idx[-1] + j)
+    assert idx[-1] == n, f"jumps {jumps} after step {cfg_until} end at {idx[-1]}, not {n}"
+    return idx
+
+
 @torch.no_grad()
 def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, low_area: float = 0.25,
              up_mode: str = "bilinear", capture: tuple = (), sigmas_override: list | None = None,
-             cfg_until: int = 0, jump: int = 4):
+             cfg_until: int = 0):
     """capture: step indices k whose latents (before step k; k = steps means the final latents) are returned with the
     conditioning, as (image, record) - the teacher side of distill/. sigmas_override: an explicit, already shifted
     sigma schedule ending in 0 (Euler steps between consecutive values) - the student side.
-    cfg_until: H > 0 runs the preset's own first H steps with CFG, then jumps `jump` of its steps at a time without CFG
-    (with the distilled LoRA switched on, if one is loaded)."""
+    cfg_until: H > 0 runs the preset's own first H steps with CFG, then covers the rest in jumps of preset.jumps steps
+    (default 4 each) without CFG (with the distilled LoRA switched on, if one is loaded)."""
     dev = pipe._execution_device
     sf = pipe.vae_scale_factor
     c = pipe.transformer.config.in_channels // 4
@@ -92,7 +103,7 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
         sig = pipe.scheduler.sigmas.float()
     if cfg_until:
         n_t = preset.steps
-        sig = sig[list(range(cfg_until)) + list(range(cfg_until, n_t, jump)) + [n_t]].to(dev)
+        sig = sig[hybrid_steps(n_t, cfg_until, preset.jumps)].to(dev)
         timesteps = sig[:-1] * 1000
         sigmas_override = sig
         peft_student = bool(preset.student) and getattr(pipe, "_angles_generate", None) is None
