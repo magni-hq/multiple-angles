@@ -7,7 +7,7 @@ NVIDIA RTX PRO 6000 Blackwell (sm_120, 96 GB). Input: one image and a camera pos
 
 ```python
 from engine.api import Engine
-eng = Engine("fast")   # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max" | "turbo-3"
+eng = Engine("fast")   # "exact" | "quality" | "balanced" | "fast" | "turbo" | "turbo-max"
 img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 ```
 
@@ -35,11 +35,11 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | vLLM-Omni 0.34.0 | best exact config | 28.69 | 1.28x | 97.2 % | 0.039 | 0.986 |
 | **this engine, `exact`** | BF16, fused QKV + norm/RoPE kernel, GELU epilogue, 2D VAE | **27.70** | **1.33x** | 97.2 % | 0.036 | 0.986 |
 | cache-dit 1.5.10 | BF16, DBCache + TaylorSeer + compile | 17.66 | 2.08x | 93.1 % | 0.045 | 0.979 |
-| **this engine, `quality`** | BF16 + DBCache (cache-dit's recipe, threshold 0.14) | **15.20** | **2.42x** | 95.8 % | 0.047 | 0.978 |
+| **this engine, `quality`** | BF16 + condition-image K/V reuse from step 13 + first-block step cache (threshold 0.14) | **13.12** | **2.80x** | 97.2 % | 0.045 | 0.981 |
 | SGLang Diffusion 1.0.0 | + cache-dit | 11.98 | 3.06x | 86.1 % | 0.107 | 0.946 |
 | vLLM-Omni 0.34.0 | + cache-dit (F1B0, rdt 0.24) | 11.85 | 3.10x | 97.2 % | 0.062 | 0.968 |
-| **this engine, `balanced`** | BF16 steps 1-12, FP8 after, DBCache (threshold 0.20) | **11.20** | **3.28x** | 97.2 % | **0.051** | 0.972 |
-| **this engine, `fast`** | BF16 steps 1-12, FP8 after, same cache config as vLLM-Omni | **10.46** | **3.51x** | 95.8 % | 0.064 | 0.962 |
+| **this engine, `balanced`** | BF16 steps 1-12, FP8 after, K/V reuse from step 13, step cache (threshold 0.20) | **9.09** | **4.04x** | 95.8 % | **0.049** | 0.967 |
+| **this engine, `fast`** | as `balanced`, K/V reuse from step 5 | **8.53** | **4.30x** | 93.1 % | 0.060 | 0.966 |
 
 ### lightning4 preset: angles LoRA + 4-step Lightning LoRA, CFG off
 
@@ -53,7 +53,6 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | diffusers + torchao FP8 | image-stream FP8 + compile | 1.87 | 1.55x | 98.6 % | 0.060 | 0.980 |
 | **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels, 2D VAE, static-shape text encoder | **1.58** | **1.83x** | 98.6 % | 0.036 | 0.986 |
 | **this engine, `turbo-max`** | `turbo` + condition-image K/V reuse in steps 3-4 + FP8 MLPs in step 1 | **1.26** | **2.31x** | 100 % | 0.045 | 0.981 |
-| this engine, `turbo-3` (experimental) | `turbo` config, 3 steps of the 4-step LoRA | **1.27** | **2.28x** | 98.6 % | 0.054 | 0.979 |
 
 ### Is the quality difference real? Paired comparisons on the same 72 images
 
@@ -63,10 +62,11 @@ Per-image differences (ours minus competitor) with 95 % bootstrap confidence int
 | ours vs competitor | speed | LPIPS diff [95 % CI] | pose P(same) diff [95 % CI] | reading |
 |---|---|---|---|---|
 | `exact` vs vLLM-Omni exact | 27.70 vs 28.69 s | -0.002 [-0.018, +0.013] | -0.007 [-0.059, +0.045] | same quality, 3.5 % faster |
-| `quality` vs cache-dit | 15.20 vs 17.66 s | +0.001 [-0.008, +0.010] | +0.029 [-0.019, +0.081] | same quality, 14 % faster |
-| `balanced` vs cache-dit | 11.20 vs 17.66 s | +0.005 [-0.005, +0.014] | +0.033 [-0.010, +0.085] | same quality, 37 % faster |
-| `balanced` vs vLLM-Omni + cache-dit | 11.20 vs 11.85 s | **-0.012 [-0.023, -0.001]** | -0.009 [-0.054, +0.037] | closer to the reference and 5.5 % faster |
-| `fast` vs vLLM-Omni + cache-dit | 10.46 vs 11.85 s | +0.002 [-0.011, +0.015] | -0.018 [-0.077, +0.037] | same quality, 12 % faster |
+| `quality` vs cache-dit | 13.12 vs 17.66 s | -0.001 [-0.010, +0.009] | +0.038 [-0.015, +0.095] | same quality, 26 % faster |
+| `quality` vs vLLM-Omni + cache-dit | 13.12 vs 11.85 s | **-0.018 [-0.032, -0.004]** | -0.004 [-0.054, +0.044] | closer to the reference, 11 % slower |
+| `balanced` vs cache-dit | 9.09 vs 17.66 s | +0.004 [-0.007, +0.013] | +0.025 [-0.011, +0.071] | same quality, 49 % faster |
+| `balanced` vs vLLM-Omni + cache-dit | 9.09 vs 11.85 s | **-0.013 [-0.024, -0.006]** | -0.017 [-0.058, +0.025] | closer to the reference and 23 % faster |
+| `fast` vs vLLM-Omni + cache-dit | 8.53 vs 11.85 s | -0.002 [-0.014, +0.008] | -0.030 [-0.082, +0.019] | same quality (pose point estimate 3 points lower, within noise), 28 % faster |
 | `turbo` vs vLLM-Omni (lightning) | 1.58 vs 2.27 s | +0.004 [-0.002, +0.011] | -0.003 [-0.031, +0.020] | same quality, 30 % faster |
 | `turbo` (1.62 s build) vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
 | `turbo-max` vs torchao FP8 | 1.26 vs 1.87 s | -0.016 [-0.030, -0.005] | +0.015 [-0.009, +0.049] | better LPIPS, same pose, 33 % faster |
@@ -100,7 +100,13 @@ SGLang's own B200 cookbook 35 s); we did not call hosted APIs.
 * **SageAttention 2 (INT8 QK, FP8 PV)** built from source for sm_120: 1.68 ms vs 2.5 ms (cuDNN) per joint
   attention at 8.4k tokens; used only in FP8 steps.
 * **Fused QKV** projections per stream, custom attention processor calling exactly one SDPA backend (cuDNN).
-* **Step caching** (cache-dit DBCache, first-block residual check, TaylorSeer) only after the BF16 phase.
+* **Condition-image K/V reuse** (`engine/ckv.py`): half of each forward's tokens are the input image's latents, which
+  the model treats as a clean image and which change only through attention. Each block's condition K/V is recorded
+  in the early full-sequence steps; later steps run only the noisy image and text tokens against it (an FP8 step at
+  1 MP: ~370 -> ~170 ms). Without step caching on the fal preset it costs no measurable quality (LPIPS 0.041 vs 0.044).
+* **Step caching**: a first-block residual cache (DBCache F1B0 semantics, own implementation so it composes with K/V
+  reuse: cache-dit hooks the stock block forwards) skips the other 59 blocks when the first block's residual barely
+  changed; separate per CFG branch, warm-up steps, at most 3 consecutive cached steps.
 * **Exact 2D VAE**: the causal 3D (video) VAE on one frame reduces exactly to Conv2d on the last temporal kernel slice
   (encode 44 -> 17 ms, decode 70 -> 25 ms).
 * **Compiled VAE and text encoder**, per-block `torch.compile`, every prompt length of the pose grammar pre-warmed,
@@ -110,20 +116,22 @@ What did not work on this GPU (details in [`docs/DECISIONS.md`](docs/DECISIONS.m
 bit-exact kernels; 13 % per-layer error, washes images or flips poses), MXFP8 (30 % slower than row-wise FP8 in
 cuBLAS), SageAttention 3 FP4 attention (cosine 0.93), SmoothQuant, BF16 end blocks, static step-skipping masks,
 SageAttention in the composition step, 20 instead of 28 steps, Inductor max-autotune, a compile cache on a network
-volume, CFG batching (+2.5 % only).
+volume, CFG batching (+2.5 % only), whole-transformer CUDA graphs (-0.8 %: already GPU-bound), FP8 MLPs in the
+28-step composition phase.
 
 ## Modes
 
 | mode | preset | s / image (72-image median) | what it does |
 |---|---|---:|---|
 | `exact` | fal | 27.70 | BF16 math, same as stock diffusers up to kernel rounding |
-| `quality` | fal | 15.20 | BF16 + DBCache step caching (cache-dit's recipe, threshold 0.14) |
-| `balanced` | fal | 11.20 | BF16 for steps 1-12, FP8 after, DBCache (threshold 0.20) |
-| `fast` | fal | 10.46 | as `balanced` with a more aggressive cache threshold (0.24) |
-| `fast-max` | fal | 10.06 | `fast` + SageAttention 2 in the FP8 steps |
+| `quality` | fal | 13.12 | BF16 math; condition-image K/V reuse from step 13; step cache (threshold 0.14, warm-up 8) |
+| `balanced` | fal | 9.09 | BF16 for steps 1-12, FP8 after; K/V reuse from step 13; step cache (threshold 0.20, warm-up 4) |
+| `fast` | fal | 8.53 | as `balanced` with K/V reuse from step 5 |
 | `turbo` | lightning4 | 1.58 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
 | `turbo-max` | lightning4 | 1.26 | `turbo` + condition-image K/V reuse in steps 3-4 + FP8 MLPs in step 1 (trades some fidelity for speed) |
-| `turbo-3` (experimental) | lightning4 LoRA, 3 steps | 1.27 | `turbo` with 3 instead of 4 steps; crisp, but weaker high-angle elevation on some subjects |
+
+`fast-max` and the experimental `turbo-3` were retired on 2026-12-17: the new `fast` (8.53 s) and `turbo-max`
+(1.26 s) are faster at equal or better quality.
 
 ## Serving
 
@@ -131,7 +139,7 @@ volume, CFG batching (+2.5 % only).
 by default). Start-up per container is ~1 min model load plus ~1-3 min compile and warm-up: the engine runs every
 encoded text length the 96-pose grammar produces, and repeats warm rounds until no length is slower than 1.25x the
 best, so no user request pays a `torch.compile` recompile (measured through `serve.py` after warm-up, every request:
-turbo 1.600-1.610 s before the static text-encoder compile, turbo-3 1.273-1.282 s, fast 10.34-10.38 s; all 96 poses
+turbo 1.600-1.610 s before the static text-encoder compile, turbo-max 1.268-1.277 s; all 96 poses
 of the grammar through one warmed turbo container: min 1.593 s, median 1.600 s, max 1.610 s,
 `modal run modal_apps/serve.py::grammar`). Compiled graphs are specialised on image size: inputs are resized to ~1 MP keeping
 aspect, so warm the aspect ratios you expect with `Engine(mode, warm_sizes=Engine.COMMON_SIZES)`; an unwarmed
@@ -144,6 +152,7 @@ ratio compiles once on first use.
 | `engine/api.py` | `Engine(mode)`: load, compile, pre-warm, `generate(image, azimuth, elevation, distance, seed)` |
 | `engine/fast.py` | engine configuration: FP8 linears, per-step precision switch, caching, compile |
 | `engine/processor.py` | fused-QKV attention processor, pluggable attention kernel |
+| `engine/ckv.py` | transformer/block forwards with condition-image K/V reuse and the first-block step cache |
 | `engine/kernels/joint_qkv.py` | fused QK-RMSNorm + RoPE + joint-concat Triton kernel (used by every mode) |
 | `engine/kernels/nvfp4.py`, `mxfp8.py` | NVFP4 / MXFP8 quantization kernels for `torch._scaled_mm` (measured, not used by default) |
 | `engine/ref.py` | stock diffusers reference pipeline (correctness oracle) |
@@ -160,7 +169,7 @@ modal run modal_apps/baseline.py::inputs              # benchmark inputs
 modal run modal_apps/serve.py::main --mode fast       # engine smoke: load, pre-warm, 4 timed requests
 modal run modal_apps/baseline.py::main --preset fal --n-inputs 6 --n-poses 12 --tag x72   # BF16 reference -> fal_x72
 modal run modal_apps/baseline.py::main --engine fast --preset fal --n-inputs 6 --n-poses 12 --tag x72_fast \
-    --fast-cfg fused=1,fp8_from_step=12,cache=dbc_v,vae_compile=1,vae2d=1 --ref-dir fal_x72      # = Engine("fast")
+    --fast-cfg fused=1,fp8_from_step=12,own_cache=0.20:4:3,ckv=4,vae_compile=1,vae2d=1 --ref-dir fal_x72   # = Engine("fast")
 modal run modal_apps/judge.py::score --ref fal_x72 --cands fast_fal_x72_fast
 python scripts/paired_compare.py fast_fal_x72_fast vllmomni_fal_cachedit_x72
 ```

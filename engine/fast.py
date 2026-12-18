@@ -47,6 +47,7 @@ class FastCfg:
     early8: str = ""         # with fp8_from_step: linear groups kept FP8 in the BF16 steps (mlp_up.mlp_down.qkv.out)
     early8_blocks: str = ""  # "lo-hi" block range for early8 (default all 60)
     ckv: str = ""            # int K: engine/ckv.py, reuse step K-1's condition-image K/V from step K on (no cache)
+    own_cache: str = ""      # "rdt:warmup:max_consecutive": engine/ckv.py first-block residual cache (works with ckv)
     cudagraph: bool = False  # engine/graphs.py: whole-transformer CUDA graph per shape/precision (no step cache)
     fused: bool = False    # engine/processor.py: fused QKV GEMMs + own attention call (attn: cudnn|flash|sage2|sage3)
 
@@ -224,24 +225,25 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
     for m in tr.modules():
         if isinstance(m, SwitchLinear):
             m.early = m.group in groups and int(lo) <= m.block < int(hi)
-    if cfg.ckv:
-        assert cfg.fused and not cfg.cache, "ckv needs the fused processor and no step cache"
+    own = bool(cfg.ckv or cfg.own_cache)
+    if own:
+        assert cfg.fused and not cfg.cache, "engine/ckv.py forwards need the fused processor and no cache-dit"
         from engine import ckv as _ckv
-        _ckv.install(tr, int(cfg.ckv))
-    if cfg.fp8_from_step or cfg.ckv:
+        _ckv.install(tr, int(cfg.ckv or 0), cfg.own_cache)
+    if cfg.fp8_from_step or own:
         k = int(cfg.fp8_from_step) if cfg.fp8_from_step else None
 
         def step_cb(_pipe, i, _t, kw):
             if k is not None:
                 PREC["fp8"] = (i + 1) >= k      # called after step i: sets the precision of step i + 1
-            if cfg.ckv:
+            if own:
                 _ckv.on_step_end(i)
             return kw
 
         def step_reset():
             if k is not None:
                 PREC["fp8"] = k <= 0
-            if cfg.ckv:
+            if own:
                 _ckv.reset()
         pipe._angles_step_cb = step_cb
         pipe._angles_step_reset = step_reset

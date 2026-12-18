@@ -98,7 +98,21 @@ def transformer_forward(self, hidden_states, encoder_hidden_states=None, encoder
 
     if record:
         rec = store.setdefault(branch, [None] * len(self.transformer_blocks))
+    cache = CKV["cache"]
+    skip = False
     for i, block in enumerate(self.transformer_blocks):
+        if skip:
+            break
+        if i == 1 and cache is not None:
+            skip = _cache_check(cache, branch, h_in, e_in, hidden_states, encoder_hidden_states)
+            if skip:
+                ent = cache["store"][branch]
+                hidden_states = hidden_states + _fit(ent["rh"], hidden_states)
+                encoder_hidden_states = encoder_hidden_states + ent["re"]
+                break
+            h1, e1 = hidden_states, encoder_hidden_states
+        if i == 0:
+            h_in, e_in = hidden_states, encoder_hidden_states
         if reuse:
             kc, vc = store[branch][i]
             encoder_hidden_states, hidden_states = block(hidden_states, encoder_hidden_states, temb, rope, mi,
@@ -110,6 +124,9 @@ def transformer_forward(self, hidden_states, encoder_hidden_states=None, encoder
         else:
             encoder_hidden_states, hidden_states = block(hidden_states, encoder_hidden_states, temb, rope, mi)
 
+    if cache is not None and not skip:
+        ent = cache["store"][branch]
+        ent["rh"], ent["re"] = hidden_states - h1, encoder_hidden_states - e1
     if self.zero_cond_t:
         temb = temb.chunk(2, dim=0)[0]
     output = self.proj_out(self.norm_out(hidden_states, temb))
@@ -118,9 +135,36 @@ def transformer_forward(self, hidden_states, encoder_hidden_states=None, encoder
     return Transformer2DModelOutput(sample=output)
 
 
-def install(transformer, from_step: int):
+def _fit(t, like):
+    """Previous-step tensors are full length before the first K/V-reuse step: keep the noisy-token prefix."""
+    return t[:, :like.shape[1]] if t.shape[1] != like.shape[1] else t
+
+
+def _cache_check(cache, branch, h_in, e_in, h1, e1) -> bool:
+    """First-block residual cache (DBCache F1B0 semantics, as cache-dit's `dbc_v` preset): compute block 0; if its
+    residual changed by less than `rdt` (relative mean absolute difference) since the last fully computed step, reuse
+    that step's residual of blocks 1..59. Warm-up steps and a cap on consecutive cached steps as in cache-dit."""
+    r1 = h1 - h_in
+    ent = cache["store"].get(branch)
+    hit = False
+    if ent is not None and CKV["step"] >= cache["warmup"] and ent["cont"] < cache["mcc"]:
+        prev = _fit(ent["r1"], r1)
+        diff = (r1 - prev).abs().mean() / prev.abs().mean().clamp_min(1e-12)
+        hit = bool(diff < cache["rdt"])            # one host sync per step, as in cache-dit
+    if hit:
+        ent["cont"] += 1
+        cache["hits"] += 1
+        return True
+    cache["store"][branch] = {"r1": r1, "cont": 0}
+    return False
+
+
+def install(transformer, from_step: int, cache: str = ""):
     """Swap in the K/V-aware forwards (before torch.compile of the blocks and before the nomask wrapper)."""
     CKV["from"] = from_step
+    if cache:
+        rdt, warmup, mcc = cache.split(":")
+        CKV["cache"] = {"rdt": float(rdt), "warmup": int(warmup), "mcc": int(mcc), "store": {}, "hits": 0}
     for blk in transformer.transformer_blocks:
         blk.forward = types.MethodType(block_forward, blk)
     transformer.forward = types.MethodType(transformer_forward, transformer)
@@ -130,6 +174,8 @@ def reset():
     CKV["step"] = 0
     CKV["calls"] = 0
     CKV["store"].clear()
+    if CKV["cache"] is not None:
+        CKV["cache"]["store"].clear()
 
 
 def on_step_end(i: int):

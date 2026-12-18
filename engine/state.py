@@ -8,4 +8,5 @@ PREC = {"fp8": True, "late_attn": ""}
 
 # engine/ckv.py: condition-image K/V reuse. from: first step that reuses (0 = off); step: current denoising step;
 # calls: transformer calls so far in this step (CFG branch index); store: branch -> per-block (K, V).
-CKV = {"from": 0, "step": 0, "calls": 0, "store": {}}
+# cache: engine/ckv.py's own first-block residual step cache (None = off).
+CKV = {"from": 0, "step": 0, "calls": 0, "store": {}, "cache": None}

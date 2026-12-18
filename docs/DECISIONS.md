@@ -141,3 +141,16 @@ equal to the 1.37 s `turbo-max` (LPIPS -0.002 [-0.007, +0.003], pose +0.003 [-0.
 it replaces it. Reusing from step 2 (K/V recorded on pure noise): 1.18 s, torchao-FP8-level fidelity; kept as an option
 (`ckv=1`). Not yet tried on the fal preset (CFG: separate records per branch are implemented; step caching is not
 combined with it).
+
+**D-023 (2026-12-17) K/V reuse on the fal preset; own step cache; mode line-up.** On the 28-step preset, reusing the
+condition K/V from step 13 (BF16 1-12, FP8 after, no step cache) costs nothing measurable (LPIPS 0.041 vs 0.044
+without reuse; 19.2 vs 24.7 s). cache-dit's DBCache wraps the stock block forwards, so `engine/ckv.py` carries its own
+first-block residual cache with the same semantics (relative mean-abs change of block 0's residual vs the last
+computed step, per CFG branch, warm-up, max 3 consecutive cached steps, no TaylorSeer); in the `fast` config without
+reuse it matches cache-dit exactly in quality (LPIPS +0.000 [-0.008, +0.010]) and speed (10.38 vs 10.46 s). Together:
+`quality` 15.20 -> 13.12 s, `balanced` 11.20 -> 9.09 s and `fast` 10.46 -> 8.53 s, each statistically equal to the
+build it replaces and to its competitor (README). With the cap of 3 consecutive cached steps binding, a higher
+threshold (0.24) is not faster; the remaining time is mostly the computed BF16 composition steps, which is why moving
+the reuse start earlier helps `fast`. Limits found: reuse from step 7 or SageAttention on top lowers pose agreement
+measurably vs vLLM-Omni + cache-dit, so `fast-max` was retired, as was the experimental `turbo-3` (slower than the
+new `turbo-max` at lower quality).

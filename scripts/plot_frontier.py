@@ -24,9 +24,9 @@ FAL = [
     ("vLLM-Omni + cache-dit", 11.85, 0.062, 97.2, False),
     ("SGLang + cache-dit", 11.98, 0.107, 86.1, False),
     ("exact", 27.70, 0.036, 97.2, True),
-    ("quality", 15.20, 0.047, 95.8, True),
-    ("balanced", 11.20, 0.051, 97.2, True),
-    ("fast", 10.46, 0.064, 95.8, True),
+    ("quality", 13.12, 0.045, 97.2, True),
+    ("balanced", 9.09, 0.049, 95.8, True),
+    ("fast", 8.53, 0.060, 93.1, True),
 ]
 L4 = [
     ("diffusers stock", 2.90, 0.0, None, False),
@@ -34,7 +34,6 @@ L4 = [
     ("torchao FP8", 1.87, 0.060, 98.6, False),
     ("turbo", 1.58, 0.036, 98.6, True),
     ("turbo-max", 1.26, 0.045, 100.0, True),
-    ("turbo-3 (exp.)", 1.27, 0.054, 98.6, True),
 ]
 
 

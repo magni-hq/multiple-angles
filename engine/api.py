@@ -1,16 +1,16 @@
 """Public engine API.
 
     from engine.api import Engine
-    eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max" | "turbo-3"; loads, compiles, pre-warms
+    eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "turbo" | "turbo-max"; loads, compiles, pre-warms
     img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 
 Modes (settings and measured numbers in README.md / CHANGELOG.md):
   exact : fal preset (28 steps, true CFG 4.5), BF16 math, fused QKV + cuDNN attention + compile.
-  quality : fal preset, BF16 math + DBCache step caching (F1B0, rdt 0.14, warm-up 8, TaylorSeer o1).
-  balanced : fal preset, BF16 for the first 12 denoising steps (composition / pose), FP8 linears afterwards,
-          DBCache step caching (F1B0, rdt 0.20, warm-up 4, <= 3 consecutive cached steps, no TaylorSeer).
-  fast  : as balanced with a more aggressive cache threshold (rdt 0.24).
-  fast-max : fast + SageAttention 2 in the FP8 steps.
+  quality : fal preset, BF16 math; condition-image K/V reuse from step 13 (engine/ckv.py) and a first-block residual
+          step cache (rdt 0.14, warm-up 8, <= 3 consecutive cached steps).
+  balanced : fal preset, BF16 for the first 12 denoising steps (composition / pose), FP8 linears afterwards; K/V reuse
+          from step 13; step cache (rdt 0.20, warm-up 4, <= 3 consecutive).
+  fast  : as balanced with K/V reuse from step 5.
   turbo : 4-step Lightning LoRA stacked with the angles LoRA, CFG off; step 1 in BF16 (composition/pose), steps 2-4
           FP8 linears + SageAttention 2; compiled VAE + text encoder.
   turbo-max : turbo + condition-image K/V reuse in steps 3-4 (engine/ckv.py: only the noisy image and text tokens
@@ -33,26 +33,17 @@ from engine.prompts import all_poses, pose_prompt
 
 MODES = {
     "exact": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, vae_compile=True, vae2d=True)),
-    "quality": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, cache="dbc",
-                                    cache_rdt="0.14", vae_compile=True, vae2d=True)),
-    # balanced: BF16 steps 1-12, FP8 after, cache F1B0 rdt 0.20 warm-up 4 (measured without the joint-QKV kernel /
-    # GELU epilogue, like fast: cache hits depend on exact numerics)
-    "balanced": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", cache="dbc_v", cache_rdt="0.20",
+    "quality": ("fal", fast.FastCfg(fp8=False, fused=True, qkv_kernel=True, gelu_epi=True, own_cache="0.14:8:3",
+                                    ckv="12", vae_compile=True, vae2d=True)),
+    "balanced": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", own_cache="0.20:4:3", ckv="12",
                                      vae_compile=True, vae2d=True)),
-    # fast: measured config without the joint-QKV kernel / GELU epilogue: with them, the cache's residual check
-    # skipped fewer steps on these inputs (11.17 vs 10.55 s, same quality); cache hits depend on exact numerics.
-    "fast": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", cache="dbc_v", vae_compile=True, vae2d=True)),
-    "fast-max": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", cache="dbc_v", late_attn="sage2",
-                                     vae_compile=True, vae2d=True)),
+    "fast": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", own_cache="0.20:4:3", ckv="4",
+                                 vae_compile=True, vae2d=True)),
     "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
                                          late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True)),
-    # experimental: the 4-step Lightning LoRA run for 3 steps (weaker high-angle elevation on some subjects)
-    "turbo-3": ("lightning3", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
-                                           late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True,
-                                           te_static=True)),
     "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
-                                             late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True, ckv="2",
-                                             early8="mlp_up.mlp_down")),
+                                             late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True,
+                                             te_static=True, ckv="2", early8="mlp_up.mlp_down")),
 }
 
 
