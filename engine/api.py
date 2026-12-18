@@ -12,7 +12,7 @@ Modes (settings and measured numbers in README.md / CHANGELOG.md):
           from step 13; step cache (rdt 0.20, warm-up 4, <= 3 consecutive).
   fast  : as balanced with K/V reuse from step 5.
   turbo : 4-step Lightning LoRA stacked with the angles LoRA, CFG off; step 1 in BF16 (composition/pose), steps 2-4
-          FP8 linears + SageAttention 2; compiled VAE + text encoder.
+          FP8 linears + SageAttention 2; step 4 reuses the condition-image K/V of step 3; compiled VAE + text encoder.
   turbo-max : turbo + condition-image K/V reuse in steps 3-4 (engine/ckv.py: only the noisy image and text tokens
           run through the blocks, attending to the condition K/V recorded in step 2), and the MLP linears of the BF16
           first step in FP8 too (attention projections and attention stay BF16 / cuDNN there).
@@ -40,7 +40,8 @@ MODES = {
     "fast": ("fal", fast.FastCfg(fused=True, fp8_from_step="12", own_cache="0.20:4:3", ckv="4",
                                  vae_compile=True, vae2d=True)),
     "turbo": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
-                                         late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True)),
+                                         late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True, te_static=True,
+                                         ckv="3")),
     "turbo-max": ("lightning4", fast.FastCfg(fused=True, qkv_kernel=True, gelu_epi=True, fp8_from_step="1",
                                              late_attn="sage2", vae_compile=True, vae2d=True, te_compile=True,
                                              te_static=True, ckv="2", early8="mlp_up.mlp_down")),

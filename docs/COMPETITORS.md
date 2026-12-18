@@ -114,7 +114,8 @@ Only clearly lower rows (SGLang + cache-dit 86 %, ours FP8+Sage+cache 92 %) indi
 | (option) `fast` + SageAttention 2 in FP8 steps | fal | 10.06 | 95.8 % | 0.068 | 0.957 | `results/20261217-113331_fast_fal_RTXPRO6000_x72_fast_sage.json` |
 | (option) `fast` with FP8 from step 10 | fal | 10.20 | 95.8 % | 0.065 | 0.959 | `results/20261217-113420_fast_fal_RTXPRO6000_x72_fast_m10.json` |
 | `turbo` (before static text encoder) | lightning4 | 1.62 | 100 % | 0.034 | 0.985 | `results/20261217-093441_fast_lightning4_RTXPRO6000_x72_turbo_v.json` |
-| `turbo` (static-shape text encoder, shipped) | lightning4 | 1.58 | 98.6 % | 0.036 | 0.986 | `results/20261217-124256_fast_lightning4_RTXPRO6000_x72_turbo_testatic.json` |
+| `turbo` (static-shape text encoder) | lightning4 | 1.58 | 98.6 % | 0.036 | 0.986 | `results/20261217-124256_fast_lightning4_RTXPRO6000_x72_turbo_testatic.json` |
+| `turbo` (+ K/V reuse in step 4, shipped) | lightning4 | 1.47 | 98.6 % | 0.037 | 0.984 | `results/20261217-221031_fast_lightning4_RTXPRO6000_x72_turbo_ckv3.json` |
 | `turbo-max` (before static text encoder) | lightning4 | 1.48 | 95.8 % | 0.047 | 0.981 | `results/20261217-093449_fast_lightning4_RTXPRO6000_x72_turbomax_v.json` |
 | `turbo-max` (static-shape text encoder) | lightning4 | 1.45 | 95.8 % | 0.045 | 0.981 | `results/20261217-130541_fast_lightning4_RTXPRO6000_x72_turbomax_ts.json` |
 | `turbo-max` (+ FP8 MLPs in step 1) | lightning4 | 1.37 | 100 % | 0.047 | 0.981 | `results/20261217-193206_fast_lightning4_RTXPRO6000_x72_turbomax_e8mlp.json` |

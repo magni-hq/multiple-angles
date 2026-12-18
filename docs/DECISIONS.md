@@ -154,3 +154,10 @@ threshold (0.24) is not faster; the remaining time is mostly the computed BF16 c
 the reuse start earlier helps `fast`. Limits found: reuse from step 7 or SageAttention on top lowers pose agreement
 measurably vs vLLM-Omni + cache-dit, so `fast-max` was retired, as was the experimental `turbo-3` (slower than the
 new `turbo-max` at lower quality).
+
+**D-024 (2026-12-17) `turbo` reuses the condition K/V in its last step.** `ckv=3` (record in steps 1-3, reuse in step
+4): 1.58 -> 1.47 s, statistically equal to the previous `turbo` and to vLLM-Omni Lightning (LPIPS +0.006
+[-0.000, +0.012]: the interval just reaches 0, so this is the borderline of the parity claim; pose -0.007
+[-0.033, +0.012]). Reuse from step 3 (`ckv=2`) is measurably further from the reference than vLLM-Omni and stays a
+`turbo-max` feature. On the fal preset, a 4-step cap on consecutive cached steps (8.04 s) lowers pose agreement
+measurably; `fast` keeps 3.

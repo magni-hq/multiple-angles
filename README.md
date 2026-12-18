@@ -51,7 +51,7 @@ azimuths, 4 elevations and 3 distances. Quality is measured against the stock BF
 | SGLang Diffusion 1.0.0 | best (std set; cannot set the Lightning scheduler) | 2.26 | - | - | 0.085 | 0.973 |
 | cache-dit 1.5.10 | Lightning preset (std set) | 2.18 | 1.33x | - | 0.019 | 0.991 |
 | diffusers + torchao FP8 | image-stream FP8 + compile | 1.87 | 1.55x | 98.6 % | 0.060 | 0.980 |
-| **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, fused kernels, 2D VAE, static-shape text encoder | **1.58** | **1.83x** | 98.6 % | 0.036 | 0.986 |
+| **this engine, `turbo`** | step 1 BF16, then FP8 + SageAttention 2, condition-image K/V reuse in step 4, fused kernels, 2D VAE, static-shape text encoder | **1.47** | **1.97x** | 98.6 % | 0.037 | 0.984 |
 | **this engine, `turbo-max`** | `turbo` + condition-image K/V reuse in steps 3-4 + FP8 MLPs in step 1 | **1.26** | **2.31x** | 100 % | 0.045 | 0.981 |
 
 ### Is the quality difference real? Paired comparisons on the same 72 images
@@ -67,8 +67,8 @@ Per-image differences (ours minus competitor) with 95 % bootstrap confidence int
 | `balanced` vs cache-dit | 9.09 vs 17.66 s | +0.004 [-0.007, +0.013] | +0.025 [-0.011, +0.071] | same quality, 49 % faster |
 | `balanced` vs vLLM-Omni + cache-dit | 9.09 vs 11.85 s | **-0.013 [-0.024, -0.006]** | -0.017 [-0.058, +0.025] | closer to the reference and 23 % faster |
 | `fast` vs vLLM-Omni + cache-dit | 8.53 vs 11.85 s | -0.002 [-0.014, +0.008] | -0.030 [-0.082, +0.019] | same quality (pose point estimate 3 points lower, within noise), 28 % faster |
-| `turbo` vs vLLM-Omni (lightning) | 1.58 vs 2.27 s | +0.004 [-0.002, +0.011] | -0.003 [-0.031, +0.020] | same quality, 30 % faster |
-| `turbo` (1.62 s build) vs torchao FP8 (lightning) | 1.62 vs 1.87 s | -0.026 [-0.041, -0.015] | +0.015 [-0.007, +0.049] | better and 13 % faster |
+| `turbo` vs vLLM-Omni (lightning) | 1.47 vs 2.27 s | +0.006 [-0.000, +0.012] | -0.007 [-0.033, +0.012] | same quality (LPIPS interval borderline), 35 % faster |
+| `turbo` vs torchao FP8 (lightning) | 1.47 vs 1.87 s | -0.024 [-0.040, -0.009] | +0.003 [-0.028, +0.040] | better LPIPS, same pose, 21 % faster |
 | `turbo-max` vs torchao FP8 | 1.26 vs 1.87 s | -0.016 [-0.030, -0.005] | +0.015 [-0.009, +0.049] | better LPIPS, same pose, 33 % faster |
 | `turbo-max` vs vLLM-Omni (lightning) | 1.26 vs 2.27 s | +0.014 [+0.008, +0.018] | +0.004 [-0.003, +0.013] | same pose, measurably lower LPIPS fidelity, 45 % faster: a speed option |
 
@@ -127,8 +127,8 @@ volume, CFG batching (+2.5 % only), whole-transformer CUDA graphs (-0.8 %: alrea
 | `quality` | fal | 13.12 | BF16 math; condition-image K/V reuse from step 13; step cache (threshold 0.14, warm-up 8) |
 | `balanced` | fal | 9.09 | BF16 for steps 1-12, FP8 after; K/V reuse from step 13; step cache (threshold 0.20, warm-up 4) |
 | `fast` | fal | 8.53 | as `balanced` with K/V reuse from step 5 |
-| `turbo` | lightning4 | 1.58 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2 |
-| `turbo-max` | lightning4 | 1.26 | `turbo` + condition-image K/V reuse in steps 3-4 + FP8 MLPs in step 1 (trades some fidelity for speed) |
+| `turbo` | lightning4 | 1.47 | 4-step Lightning; step 1 BF16, then FP8 + SageAttention 2; condition-image K/V reuse in step 4 |
+| `turbo-max` | lightning4 | 1.26 | `turbo` with K/V reuse from step 3 + FP8 MLPs in step 1 (trades some fidelity for speed) |
 
 `fast-max` and the experimental `turbo-3` were retired on 2026-12-17: the new `fast` (8.53 s) and `turbo-max`
 (1.26 s) are faster at equal or better quality.
