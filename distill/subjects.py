@@ -47,8 +47,26 @@ CONFIRM = [
 ]
 
 
+# Second unseen set (--split fresh): categories in none of the lists above nor in bench/inputs.py. Used once, for D-038.
+FRESH = [
+    "a red accordion", "a brass saxophone", "a wooden sled", "a red popcorn machine", "a red gumball machine",
+    "a yellow forklift", "a blue tow truck", "a white ambulance", "a green helicopter", "a wooden hay wagon",
+    "a white golf cart", "a red lawn mower", "a white baby crib", "a wooden rocking chair", "a blue dentist chair",
+    "a black treadmill", "a gray exercise bike", "a red mountain bike", "a colorful jukebox", "a pinball machine",
+    "a slot machine", "an antique brass cash register", "a white gas stove", "a black microwave oven",
+    "a white washing machine", "an old wooden television set", "a black barbecue grill", "a pink dollhouse",
+    "a golden birdcage", "a stone wishing well", "a wooden windmill", "a red and white lighthouse model", "a lion",
+    "a black and white cow", "a giraffe", "a pink pig", "a green frog", "a red crab",
+    "a construction worker in an orange vest, full body, standing", "a ballerina in a white tutu, full body, standing",
+]
+
+
 def confirm_subjects() -> list[tuple[str, str]]:
     return [(f"c{i:03d}", d) for i, d in enumerate(CONFIRM)]
+
+
+def fresh_subjects() -> list[tuple[str, str]]:
+    return [(f"f{i:03d}", d) for i, d in enumerate(FRESH)]
 
 
 def subjects(n: int = 300, seed: int = 7) -> list[tuple[str, str]]:

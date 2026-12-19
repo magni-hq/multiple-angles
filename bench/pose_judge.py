@@ -175,9 +175,13 @@ def p_better(judge: "Judge", front, a, b, pose: tuple) -> float:
     return (out[0][1] + out[1][0]) / 2
 
 
-def requested_pose(judge: "Judge", subj_dir: str, ref_dir: str, cand_dirs: list[str]) -> dict:
-    """Each candidate against the reference output, judged by the requested pose instead of by similarity.
-    Control: the reference output of the requested pose against reference outputs of the subject's other poses."""
+def requested_pose(judge: "Judge", subj_dir: str, ref_dir: str, cand_dirs: list[str],
+                   n_control: int = 0) -> dict:
+    """Each candidate against the output of `ref_dir`, judged by the requested pose instead of by similarity.
+    Control: the `ref_dir` output of the requested pose against its outputs for the subject's other poses
+    (n_control random ones per image, 0 = all)."""
+    import random
+
     from PIL import Image
 
     def load(d, f):
@@ -187,9 +191,10 @@ def requested_pose(judge: "Judge", subj_dir: str, ref_dir: str, cand_dirs: list[
     for f in files:
         s, pose = f.split("_")[0], pose_of(f)
         front, ref = load(subj_dir, f"{s}.png"), load(ref_dir, f)
-        for g in files:
-            if g != f and g.split("_")[0] == s:
-                control.append({"file": f, "other": g, "p_correct": round(p_better(judge, front, load(ref_dir, g), ref, pose), 4)})
+        others = [g for g in files if g != f and g.split("_")[0] == s]
+        for g in random.Random(f).sample(others, n_control) if n_control else others:
+            p = p_better(judge, front, load(ref_dir, g), ref, pose)
+            control.append({"file": f, "other": g, "p_correct": round(p, 4)})
         for d in cand_dirs:
             cands[os.path.basename(d)].append(
                 {"file": f, "p_cand_better": round(p_better(judge, front, ref, load(d, f), pose), 4)})

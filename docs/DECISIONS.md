@@ -294,3 +294,16 @@ Result: the judge passes its control (83.1 % of 450 pairs). Preference over the 
 `g6h6` is undecided under the rule (the rows for G = 1 and 2 were not part of it). A blind look at its 18 low-agreement images, by an
 AI reviewer: reference clearly better in 4, one-pass clearly better in 3, reference slightly better in 2, no real difference in 9. Similarity
 to the reference therefore overstates the pose errors, but 90 images cannot exclude a small real loss. No mode changes.
+
+**D-038 (2026-12-19) Rule for the one-pass test on new images, written before any were made.** This test judges modes by
+the requested pose, not by similarity to the 28-step image. 240 requests: 40 object types used nowhere before, 6 random poses each
+(`distill_data.py::make_fresh`). Candidates: `g0` (one-pass guidance in all six composition steps, the `g6h6` preset) and `g2` (two real
+steps first). Each is compared directly with `fast` on the same seeds. 95 % intervals come from a bootstrap over objects, not images.
+
+A candidate passes only if all hold:
+1. Judge control (`fast` at the requested pose against two of its other poses): at least 80 % right, else the test does not count.
+2. Pose: mean preference over `fast` minus 0.5 has its lower end above -0.05.
+3. Defects: defect probability minus `fast` (Qwen3-VL-32B) has its upper end below +0.05.
+4. Shuffled contact sheets of the images with the lowest pose preference and the highest defect scores show no new kind of damage.
+
+The set is used once. If both pass, `g0` is preferred because it is faster.

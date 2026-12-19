@@ -26,7 +26,7 @@ POSES_PER_SUBJECT = 6
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3600)
-def make_subjects(start: int, end: int, confirm: bool = False) -> dict:
+def make_subjects(start: int, end: int, split: str = "train") -> dict:
     import math
     import os
 
@@ -35,8 +35,9 @@ def make_subjects(start: int, end: int, confirm: bool = False) -> dict:
     from PIL import Image
     sys.path.insert(0, "/root/repo")
     from bench.inputs import SIZE, canvas_prompt
-    from distill.subjects import confirm_subjects, subjects
+    from distill.subjects import confirm_subjects, fresh_subjects, subjects
     from engine.ref import BASE_ID, LIGHTNING_ID
+    names, seed0 = {"train": (subjects, 5000), "confirm": (confirm_subjects, 9000), "fresh": (fresh_subjects, 13000)}[split]
     t0 = time.time()
     pipe = QwenImageEditPlusPipeline.from_pretrained(BASE_ID, torch_dtype=torch.bfloat16)
     pipe.load_lora_weights(LIGHTNING_ID, adapter_name="lightning",
@@ -52,13 +53,37 @@ def make_subjects(start: int, end: int, confirm: bool = False) -> dict:
     pipe.set_progress_bar_config(disable=True)
     os.makedirs(f"{DATA}/distill/subjects", exist_ok=True)
     canvas = Image.new("RGB", (SIZE, SIZE), (235, 235, 235))
-    for k, (name, desc) in enumerate((confirm_subjects if confirm else subjects)()[start:end]):
-        g = torch.Generator(device="cuda").manual_seed((9000 if confirm else 5000) + start + k)
+    for k, (name, desc) in enumerate(names()[start:end]):
+        g = torch.Generator(device="cuda").manual_seed(seed0 + start + k)
         img = pipe(image=[canvas], prompt=canvas_prompt(desc), negative_prompt=" ", true_cfg_scale=1.0,
                    guidance_scale=1.0, num_inference_steps=4, generator=g).images[0]
         img.save(f"{DATA}/distill/subjects/{name}.png")
     VOLUMES[DATA].commit()
     return {"n": end - start, "seconds": time.time() - t0}
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3600)
+def make_fresh(poses_per_subject: int = 6) -> dict:
+    """The `fresh` split: new subject images and random pose requests; no 28-step references."""
+    import json
+    import os
+    import random
+    import shutil
+    sys.path.insert(0, "/root/repo")
+    from distill.subjects import fresh_subjects
+    from engine.prompts import all_poses, pose_prompt
+    subj = fresh_subjects()
+    r = make_subjects.local(0, len(subj), "fresh")
+    rng = random.Random(31)
+    rdir, keep = f"{DATA}/distill/fresh", f"{DATA}/out/fresh_input"
+    os.makedirs(rdir, exist_ok=True)
+    os.makedirs(keep, exist_ok=True)
+    for name, _ in subj:
+        shutil.copy(f"{DATA}/distill/subjects/{name}.png", keep)
+        for p in rng.sample(all_poses(), poses_per_subject):
+            with open(f"{rdir}/{name}_{p[0]}_{p[1]}_{p[2]}".replace(".", "p") + ".json", "w") as f:
+                json.dump({"subject": name, "pose": list(p), "seed": rng.randrange(1 << 30), "prompt": pose_prompt(*p)}, f)
+    return {**r, "requests": len(os.listdir(rdir))}
 
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
@@ -283,7 +308,7 @@ def confirm(shards: int = 4, poses_per_subject: int = 3):
     from distill.subjects import confirm_subjects
     from engine.prompts import all_poses
     subj = confirm_subjects()
-    r = make_subjects.remote(0, len(subj), True)
+    r = make_subjects.remote(0, len(subj), "confirm")
     rng = random.Random(23)
     js = [(name, tuple(p), rng.randrange(1 << 30)) for name, _ in subj
           for p in rng.sample(all_poses(), poses_per_subject)]

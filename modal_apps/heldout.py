@@ -5,6 +5,7 @@ benchmark set; this set is only used to confirm the chosen ones.
   modal run modal_apps/heldout.py::refs
   modal run modal_apps/heldout.py::main --preset hybrid-h4r64-step3000-h4 --tag k5s --fast-cfg "..."
   modal run modal_apps/judge.py::score --ref heldout_ref --cands heldout_<tag>
+  --split fresh: 240 requests for 40 further unseen objects, no references (distill_data.py::make_fresh)
   --split confirm: the 144 confirmation requests (objects in neither the training nor the benchmark categories)
 """
 
@@ -102,10 +103,11 @@ def run(preset: str, tag: str, fast_cfg: str, split: str = "heldout") -> dict:
         walls.append(round(time.perf_counter() - t, 3))
         out.save(f"{odir}/{fname}")
     VOLUMES[DATA].commit()
+    rdir = f"{DATA}/out/{split}_ref"
     del pipe
     torch.cuda.empty_cache()
     return {"env": remote_env(), "preset": preset, "fast_cfg": fast_cfg, "walls": walls, "out_dir": odir,
-            "median_wall_s": sorted(walls)[len(walls) // 2], "quality": compare(f"{DATA}/out/{split}_ref", odir)}
+            "median_wall_s": sorted(walls)[len(walls) // 2], "quality": compare(rdir, odir) if os.path.isdir(rdir) else None}
 
 
 @app.local_entrypoint()
