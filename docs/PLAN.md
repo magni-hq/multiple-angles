@@ -46,3 +46,9 @@ them. Throughput row: "N poses of one image" wall time.
 fal (no latency published), WaveSpeed ~12-15 s, SGLang 1xB200 35.3 s (default steps),
 vLLM-Omni H100 13.8 s / 3.6 s with Cache-DiT (512², 20 steps). We also measure SGLang Diffusion and diffusers
 + torch.compile ourselves on the same RTX PRO 6000 with identical settings.
+
+## Next
+
+Shipped modes are unchanged. Real guidance for the first 1-3 steps with the `g6r64` LoRA after it lost on pose or defects (D-035).
+One-pass guidance in all six steps is clean and takes 4.49 s, so the remaining problem is pose: reduce the LoRA's error in steps 0-2
+(a LoRA trained on those steps only, with more data), then distribution-matching training if regression falls short.

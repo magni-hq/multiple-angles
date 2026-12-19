@@ -246,3 +246,18 @@ CFG velocities of teacher steps 0-5) replaces the 12 forwards of the six CFG ste
 (`fast` 7.47 s), defects 2.2 % (-0.019 [-0.069, +0.029] vs `fast`), but pose 80.0 % (-0.155 [-0.225, -0.091]) and LPIPS 0.150
 (+0.086 [+0.069, +0.105]). Validation error is 4.7 % / 4.5 % / 3.4 % at steps 0-2 and 1-2 % after. Next: real CFG for the
 first 1-3 steps, the LoRA after that (`engine/loop.py`, preset suffix `-g<tag>.<step>.<G>`).
+
+**D-035 (2026-12-19) Mixing real and one-pass guidance does not beat the shipped modes.** Real CFG for the first G of the six
+composition steps, `g6r64` for the rest; held-out pairs (90), on a second RTX PRO 6000 machine (G = 0: Modal), differences against `fast` (7.47 s
+on Modal, 7.52 s on the second machine; 3.3 % defects, 94.4 % pose):
+
+| G | s | defects | pose | LPIPS |
+|---|---|---|---|---|
+| 0 (D-034) | 4.49 | 2.2 %, -0.019 [-0.069, +0.029] | 80.0 %, -0.155 [-0.225, -0.091] | +0.086 [+0.069, +0.105] |
+| 1 | 5.42 | 3.3 %, -0.011 [-0.061, +0.037] | 85.6 %, -0.110 [-0.180, -0.044] | +0.065 [+0.048, +0.082] |
+| 2 | 5.85 | 3.3 %, -0.008 [-0.053, +0.037] | 90.0 %, -0.068 [-0.117, -0.023] | +0.031 [+0.023, +0.041] |
+| 3 | 6.27 | 8.9 %, +0.025 [-0.027, +0.076] | 94.4 %, -0.019 [-0.059, +0.019] | +0.013 [+0.007, +0.019] |
+
+G = 1 and 2 measurably lose pose agreement. G = 3 keeps it, but contact sheets confirm broken images (torn board, shattered watch
+face) and it is only 0.2 s faster than `fast-max`. No mode changes. Pose agreement rises with every real step, so the LoRA's error in
+steps 0-2 is what has to shrink.
