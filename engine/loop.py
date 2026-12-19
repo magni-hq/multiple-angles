@@ -72,7 +72,7 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
     cond_img = pipe.image_processor.resize(image, ch, cw)
     width, height = vw, vh                      # output size = condition VAE size (pipeline default)
 
-    cfg = preset.true_cfg > 1
+    cfg = preset.true_cfg > 1 and not getattr(preset, "guide", "")
     pe, pm = pipe.encode_prompt(image=[cond_img], prompt=prompt, device=dev)
     if cfg:
         ne, nm = pipe.encode_prompt(image=[cond_img], prompt=" ", device=dev)

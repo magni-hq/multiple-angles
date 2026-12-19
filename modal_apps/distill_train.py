@@ -18,6 +18,11 @@ distill_data.py::early) plus the 4-step jumps from step 8 on. The model only see
 step has exactly one jump size. It starts from the weights of --init-from with a new optimizer and schedule:
 
   modal run --detach modal_apps/distill_train.py --steps 1500 --tag m4r64 --mixed --init-from h4r64
+
+--guided trains a different LoRA: the CFG velocity of one composition step (teacher steps 0-5) from a single forward,
+i.e. guidance distillation without skipping steps (data: distill_data.py::guided). Merged into the BF16 copies:
+
+  modal run --detach modal_apps/distill_train.py --steps 1500 --tag g6r64 --guided --init-from h4r64
 """
 
 import sys
@@ -34,6 +39,7 @@ image = with_repo(sage).add_local_dir(Path(__file__).resolve().parent.parent / "
 JUMP = 4
 K_WEIGHTS = (3, 2, 1, 1, 1, 1, 1)
 MIXED = {(4, 6): 2, (5, 8): 2, (6, 8): 2, (8, 12): 1, (12, 16): 1, (16, 20): 1, (20, 24): 1, (24, 28): 1}
+GUIDED_STEPS = 6
 TARGETS = ["to_q", "to_k", "to_v", "add_q_proj", "add_k_proj", "add_v_proj", "to_out.0", "to_add_out",
            "img_mlp.net.0.proj", "img_mlp.net.2", "txt_mlp.net.0.proj", "txt_mlp.net.2"]
 
@@ -42,7 +48,7 @@ TARGETS = ["to_q", "to_k", "to_v", "add_q_proj", "add_k_proj", "add_v_proj", "to
               retries=2)                     # a retry resumes from the last saved state
 def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
           save_every: int = 1000, state_every: int = 200,
-          first_jump: int = 0, init_from: str = "", mixed: bool = False) -> dict:
+          first_jump: int = 0, init_from: str = "", mixed: bool = False, guided: bool = False) -> dict:
     import json
     import math
     import os
@@ -74,19 +80,21 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
     # hybrid student (first_jump > 0: the teacher runs the composition jumps): cosine decay over the continued run
     def lr_at(s):
         up = min(1.0, (s + 1) / 200)
-        return up * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps)))) if first_jump or mixed else up
+        return up * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(1.0, s / steps)))) if first_jump or mixed or guided else up
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_at)
 
     from distill.split import split_files
     tr_files, va_files = split_files(f"{DATA}/distill/teacher")
-    early = f"{DATA}/distill/early"
-    if mixed:
+    early = f"{DATA}/distill/{'guided' if guided else 'early'}"
+    if mixed or guided:
         have = set(os.listdir(early))
         tr_files = [f for f in tr_files if os.path.basename(f) in have]
     rng = random.Random(0)
 
     def load_rec(f):
         r = torch.load(f, weights_only=False)
+        if guided:
+            r.update(torch.load(f"{early}/{os.path.basename(f)}", weights_only=False), states=None)
         if mixed:
             e = torch.load(f"{early}/{os.path.basename(f)}", weights_only=False)
             r["end8"] = e.pop(8)                       # same rerun as the latents before steps 5-7
@@ -108,7 +116,10 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
     while len(loaded_tr) < 50:
         time.sleep(1)
     print(f"{len(tr_files)} train / {len(va_files)} val records; loading in background", flush=True)
-    if mixed:
+    if guided:
+        pairs = [(i, i + 1) for i in range(GUIDED_STEPS)]
+        kw = [1] * GUIDED_STEPS
+    elif mixed:
         pairs, kw = list(MIXED), list(MIXED.values())
     else:
         pairs = [(i, i + JUMP) for i in range(0, 28, JUMP)]
@@ -117,6 +128,10 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
 
     def batch(rec, k):
         (a, b), st, sg = pairs[k], rec["states"], rec["sigmas"]
+        if guided:
+            x = rec["x"][a].cuda()
+            hs = torch.cat([x, rec["img_lat"].cuda()], 1)
+            return hs, rec["pe"].cuda(), rec["shapes"], sg[a].item(), rec["v"][a].cuda().float(), x.shape[1]
         x, x2 = st[a].cuda(), (rec["end8"] if mixed and b == 8 else st[b]).cuda()
         s, s2 = sg[a].item(), sg[b].item()
         target = (x2.float() - x.float()) / (s2 - s)
@@ -167,7 +182,7 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
         with torch.no_grad():
             for n, p in zip(names, params):
                 p.copy_(st["lora"][n])
-        if mixed and src != state_path:               # new jump sizes: keep only the weights
+        if (mixed or guided) and src != state_path:               # new jump sizes: keep only the weights
             hist["val"].append((0, val()))
         else:
             opt.load_state_dict(st["opt"])
@@ -216,7 +231,7 @@ def train(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64
 @app.local_entrypoint()
 def main(steps: int = 6000, rank: int = 64, lr: float = 1e-4, tag: str = "s7r64", val_every: int = 500,
          save_every: int = 1000, state_every: int = 200, first_jump: int = 0, init_from: str = "",
-         mixed: bool = False):
+         mixed: bool = False, guided: bool = False):
     import json
-    r = train.remote(steps, rank, lr, tag, val_every, save_every, state_every, first_jump, init_from, mixed)
+    r = train.remote(steps, rank, lr, tag, val_every, save_every, state_every, first_jump, init_from, mixed, guided)
     print(json.dumps({k: v for k, v in r.items() if k != "hist"}), r["hist"]["val"])

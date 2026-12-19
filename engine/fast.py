@@ -204,13 +204,16 @@ def quantize_fp8(transformer, fp4: str = "", fused: bool = False, keep: frozense
 
 
 @torch.no_grad()
-def merge_student_fp8(transformer, student_dir: str):
+def merge_student_fp8(transformer, student_dir: str, guide_dir: str = ""):
     """Hybrid presets: the BF16 copy of each SwitchLinear keeps the teacher's weights (CFG steps), the FP8 copy gets
-    teacher + distilled LoRA (the jumps), so switching precision also switches the weights at no runtime cost."""
+    teacher + distilled LoRA (the jumps), so switching precision also switches the weights at no runtime cost.
+    guide_dir: a one-pass guidance LoRA, merged into the BF16 copies afterwards."""
     from safetensors.torch import load_file
-    sd = load_file(f"{student_dir}/pytorch_lora_weights.safetensors", device="cuda")
+    def read(d):
+        return load_file(f"{d}/pytorch_lora_weights.safetensors", device="cuda")
+    sd = read(student_dir)
 
-    def delta(bi, name):
+    def delta(bi, name, sd=sd):
         k = f"transformer.transformer_blocks.{bi}.{name}"
         return sd.pop(f"{k}.lora_B.weight").float() @ sd.pop(f"{k}.lora_A.weight").float()
     fused = {"attn.img_qkv": ("attn.to_q", "attn.to_k", "attn.to_v"),
@@ -226,6 +229,13 @@ def merge_student_fp8(transformer, student_dir: str):
                 tmp.bias.copy_(sw.lin.bias)
             sw.f8 = FP8Linear(tmp)
     assert not sd, f"unused LoRA keys: {list(sd)[:3]}"
+    if guide_dir:
+        sd = read(guide_dir)
+        for bi, blk in enumerate(transformer.transformer_blocks):
+            for p in FUSED_LINEARS:
+                w = blk.get_submodule(p).lin.weight
+                w.copy_(w.float() + torch.cat([delta(bi, n, sd) for n in fused.get(p, (p,))], 0))
+        assert not sd, f"unused LoRA keys: {list(sd)[:3]}"
     torch.cuda.empty_cache()
 
 
@@ -254,7 +264,7 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
         quantize_fp8(tr, cfg.fp4, cfg.fused, keep, switch=bool(cfg.fp8_from_step))
     if hybrid_student:
         assert cfg.fused and cfg.fp8_from_step == str(preset.cfg_until), "student weights live in the FP8 copies"
-        merge_student_fp8(tr, hybrid_student)
+        merge_student_fp8(tr, hybrid_student, preset.guide)
     lo, _, hi = (cfg.early8_blocks or "0-1000").partition("-")
     groups = set(filter(None, cfg.early8.split(".")))
     for m in tr.modules():

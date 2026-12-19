@@ -3,6 +3,7 @@
   modal run modal_apps/distill_data.py::subjects                  # ~300 subject images (blank canvas -> base model)
   modal run modal_apps/distill_data.py::teacher --shards 12        # fal-preset (28 steps, CFG 4.5) trajectories
   modal run --detach modal_apps/distill_data.py::early --n 900     # latents before steps 5, 6, 7, resumed from the saved step 4
+  modal run --detach modal_apps/distill_data.py::guided --n 400    # CFG velocities of teacher steps 0-5 (one-pass guidance)
 
 Teacher = this engine's `exact` mode (BF16 math) through engine/loop.py, recording the latents before steps
 0, 4, ..., 24 and the final latents, plus the prompt embedding, condition-image latents and sigma schedule.
@@ -186,6 +187,66 @@ def early_steps(shard: int, shards: int, n: int) -> dict:
     VOLUMES[DATA].commit()
     return {"done": len(errs), "err_median": sorted(errs)[len(errs) // 2] if errs else None,
             "err_max": max(errs, default=None), "seconds": time.time() - t0}
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=4 * 3600, retries=1)
+def guided_steps(shard: int, shards: int, n: int, n_steps: int = 6) -> dict:
+    """Teacher steps 0 .. n_steps-1 rerun from the recorded noise: the latents before each step and the combined CFG
+    velocity itself (distill/guided/). Velocities are recorded, not differenced from latents: bf16 latents one step
+    apart differ by so little that their rounding alone is 1-6 % relative error on the difference."""
+    import os
+
+    import torch
+    from diffusers.pipelines.qwenimage.pipeline_qwenimage_edit_plus import CONDITION_IMAGE_SIZE, calculate_dimensions
+    from PIL import Image
+    sys.path.insert(0, "/root/repo")
+    from distill.split import split_files
+    from engine import api
+    t0 = time.time()
+    tr_files, va_files = split_files(f"{DATA}/distill/teacher")
+    files = (va_files[:12] + tr_files[:n])[shard::shards]
+    eng = api.Engine("exact", prewarm=False)
+    pipe, g = eng.pipe, eng.preset.true_cfg
+    os.makedirs(f"{DATA}/distill/guided", exist_ok=True)
+    errs = []
+    for k, f in enumerate(files):
+        path = f"{DATA}/distill/guided/{os.path.basename(f)}"
+        if os.path.exists(path):
+            continue
+        r = torch.load(f, weights_only=False)
+        img = Image.open(f"{DATA}/distill/subjects/{r['subject']}.png").convert("RGB")
+        cw, ch = calculate_dimensions(CONDITION_IMAGE_SIZE, img.width / img.height)
+        cond, sg, xs, vs = pipe.image_processor.resize(img, ch, cw), r["sigmas"].cuda(), {}, {}
+        with torch.no_grad():
+            ne, nm = pipe.encode_prompt(image=[cond], prompt=" ", device="cuda")
+            x, il, pe = r["states"][0].cuda(), r["img_lat"].cuda(), r["pe"].cuda()
+            for i in range(n_steps):
+                if i == 4:
+                    ref4 = r["states"][4].float()
+                    errs.append(((x.cpu().float() - ref4).norm() / (ref4 - r["states"][0].float()).norm()).item())
+                kw = dict(hidden_states=torch.cat([x, il], 1), timestep=sg[i].expand(1).to(x.dtype), guidance=None,
+                          img_shapes=r["shapes"], attention_kwargs={}, return_dict=False)
+                v = pipe.transformer(encoder_hidden_states=pe, encoder_hidden_states_mask=None, **kw)[0]
+                v = v[:, :x.size(1)].clone()
+                nv = pipe.transformer(encoder_hidden_states=ne, encoder_hidden_states_mask=nm, **kw)[0][:, :x.size(1)]
+                comb = nv + g * (v - nv)
+                v = comb * (torch.norm(v, dim=-1, keepdim=True) / torch.norm(comb, dim=-1, keepdim=True))
+                xs[i], vs[i] = x.cpu(), v.to(torch.bfloat16).cpu()
+                x = (x.float() + (sg[i + 1] - sg[i]) * v.float()).to(x.dtype)
+        torch.save({"x": xs, "v": vs}, path + ".tmp")
+        os.replace(path + ".tmp", path)
+        if len(errs) % 25 == 0 or len(errs) == 3:
+            VOLUMES[DATA].commit()
+            print(shard, k, "median rel. error at step 4", sorted(errs)[len(errs) // 2], round(time.time() - t0), "s", flush=True)
+    VOLUMES[DATA].commit()
+    return {"done": len(errs), "err_median": sorted(errs)[len(errs) // 2] if errs else None,
+            "err_max": max(errs, default=None), "seconds": time.time() - t0}
+
+
+@app.local_entrypoint()
+def guided(n: int = 400, shards: int = 2):
+    res = list(guided_steps.starmap([(i, shards, n) for i in range(shards)]))
+    print(res)
 
 
 @app.local_entrypoint()

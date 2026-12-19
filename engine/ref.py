@@ -31,6 +31,7 @@ class Preset:
     student_scale: float = 1.0          # 0 = control: the student's schedule without its trained weights
     cfg_until: int = 0                  # > 0: hybrid; this many teacher steps (CFG, no student), then 4-step jumps
     jumps: tuple = ()                   # hybrid: teacher steps covered by each jump (sum = steps - cfg_until); () = all 4
+    guide: str = ""                     # hybrid: LoRA dir that gives the first steps' CFG velocity in one forward
     student: str = ""                   # distilled few-step LoRA dir (modal_apps/distill_train.py), fused on top
 
 
@@ -103,11 +104,13 @@ def preset(name: str) -> Preset:
     data volume (sampled with its own sigma schedule through engine/loop.py)."""
     if name.startswith("hybrid-"):
         # "hybrid-<tag>-<step>-h<H>[j<a.b.c...>]" (jump sizes; default all 4), or "hybrid-off-x-h<H>" (no LoRA)
-        _, tag, step, h = name.split("-")
+        # optional "-g<tag>.<step>": one-pass guidance LoRA for the first H steps (no CFG anywhere)
+        _, tag, step, h, *g = name.split("-")
+        guide = "/".join([DISTILL_DIR, *g[0][1:].split(".")]) if g else ""
         h, _, j = h[1:].partition("j")
         h, jumps = int(h), tuple(int(x) for x in j.split(".") if x)
         off = tag == "off"
-        return Preset(name, steps=28, true_cfg=4.5, cfg_until=h, jumps=jumps, student_scale=0.0 if off else 1.0,
+        return Preset(name, steps=28, true_cfg=4.5, cfg_until=h, jumps=jumps, student_scale=0.0 if off else 1.0, guide=guide,
                       student="" if off else f"{DISTILL_DIR}/{tag}/{step}")
     if name.startswith("student-"):
         _, tag, step, *off = name.split("-")          # "student-<tag>-<step>-off": control without the LoRA
