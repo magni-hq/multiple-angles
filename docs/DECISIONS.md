@@ -275,3 +275,9 @@ rollout against the teacher after steps 0-2 (8 validation trajectories). The rul
 
 Neither LoRA was used to generate the held-out images, so pose and defects were not measured. This rules out a short continuation from
 `g6r64` at these settings, not every possible regression run. `o3r128` numbers come from its log (no result file).
+
+**D-037 (2026-12-19) Rule for the requested-pose check, written before the run.** Question: does one-pass guidance (`g6h6`, 80 % pose
+agreement with the reference) show the wrong camera, or a different but equally valid one? Qwen3-VL-32B picks which of two images matches the
+requested pose better, both orders averaged. The check counts only if the judge is right on at least 80 % of controls (reference at the
+requested pose against the same subject's other poses). `g6h6` minus `fast`, preference over the reference, paired 95 % interval:
+entirely below 0 = really worse; lower end above -0.05 = only different; otherwise undecided. Diagnostic only: the shipping bar stays the same.

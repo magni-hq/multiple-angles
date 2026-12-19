@@ -137,6 +137,68 @@ def azimuth_accuracy(judge: "Judge", inputs_dir: str, cand_dir: str, poses: list
             "p_requested_mean": round(sum(r["p_requested"] for r in rows) / max(n, 1), 4), "rows": rows}
 
 
+AZ_WORDS = {0: "from the front, the same side as in the input image", 45: "from the front-right", 90: "from its right side",
+            135: "from the back-right", 180: "from behind", 225: "from the back-left", 270: "from its left side",
+            315: "from the front-left"}
+EL_WORDS = {-30: "from a low camera looking up", 0: "from a camera at the object's own height",
+            30: "from a slightly raised camera looking down", 60: "from a high camera looking steeply down"}
+DIST_WORDS = {0.6: "as a close-up", 1.0: "at a medium distance", 1.8: "as a wide shot from far away"}
+
+
+def pose_of(file: str) -> tuple[int, int, float]:
+    """s000_90_-30_0p6.png -> (90, -30, 0.6)"""
+    _, az, el, dist = file[:-4].split("_")
+    return int(az), int(el), float(dist.replace("p", "."))
+
+
+def p_better(judge: "Judge", front, a, b, pose: tuple) -> float:
+    """P(image b shows the requested pose better than image a), averaged over both orders to cancel position bias."""
+    import torch
+    az, el, dist = pose
+    text = (f"The input image shows an object from the front. The requested new photo shows it {AZ_WORDS[az]}, "
+            f"{EL_WORDS[el]}, {DIST_WORDS[dist]}. Left and right are from the viewer's perspective of the input image. "
+            "Ignore image quality and small details. Which candidate matches the requested camera position better? "
+            "Answer with one letter: A or B.")
+    tok = judge.proc.tokenizer
+    ids = [tok.encode(k, add_special_tokens=False)[0] for k in ("A", "B")]
+    out = []
+    for x, y in ((a, b), (b, a)):
+        msgs = [{"role": "user", "content": [
+            {"type": "text", "text": "Input image:"}, {"type": "image", "image": front.resize((640, 640))},
+            {"type": "text", "text": "Candidate A:"}, {"type": "image", "image": x.resize((640, 640))},
+            {"type": "text", "text": "Candidate B:"}, {"type": "image", "image": y.resize((640, 640))},
+            {"type": "text", "text": text}]}]
+        inputs = judge.proc.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True, return_dict=True,
+                                                return_tensors="pt").to(judge.device)
+        with torch.no_grad():
+            out.append(torch.softmax(judge.model(**inputs).logits[0, -1].float()[ids], 0).tolist())
+    return (out[0][1] + out[1][0]) / 2
+
+
+def requested_pose(judge: "Judge", subj_dir: str, ref_dir: str, cand_dirs: list[str]) -> dict:
+    """Each candidate against the reference output, judged by the requested pose instead of by similarity.
+    Control: the reference output of the requested pose against reference outputs of the subject's other poses."""
+    from PIL import Image
+
+    def load(d, f):
+        return Image.open(os.path.join(d, f)).convert("RGB")
+    files = sorted(f for f in os.listdir(ref_dir) if f.endswith(".png"))
+    control, cands = [], {os.path.basename(d): [] for d in cand_dirs}
+    for f in files:
+        s, pose = f.split("_")[0], pose_of(f)
+        front, ref = load(subj_dir, f"{s}.png"), load(ref_dir, f)
+        for g in files:
+            if g != f and g.split("_")[0] == s:
+                control.append({"file": f, "other": g, "p_correct": round(p_better(judge, front, load(ref_dir, g), ref, pose), 4)})
+        for d in cand_dirs:
+            cands[os.path.basename(d)].append(
+                {"file": f, "p_cand_better": round(p_better(judge, front, ref, load(d, f), pose), 4)})
+    return {"judge": judge.model_id, "n": len(files),
+            "control_accuracy": round(sum(r["p_correct"] > 0.5 for r in control) / len(control), 4),
+            "control": control, "cands": cands,
+            "p_cand_better_mean": {c: round(sum(r["p_cand_better"] for r in v) / len(v), 4) for c, v in cands.items()}}
+
+
 DEFECT_QUESTION = ("Look closely at this image, including the edges of the object. Does it contain image-generation "
                    "defects: smoky or smeared regions, ghosted or half-transparent parts, melted or broken "
                    "geometry, or duplicated parts? A normal blurred background, soft shadows and an unusual crop are "

@@ -110,3 +110,14 @@ def defects(cands: str, model: str = "Qwen/Qwen3-VL-32B-Instruct"):
     for c, v in r.items():
         print(c, {k: x for k, x in v.items() if k != "rows"})
     print(write_result("judge_defects", {"results": r, "git": git_state()}))
+
+
+@app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3 * 3600)
+def run_requested(ref: str, cands: str, model: str = "Qwen/Qwen3-VL-32B-Instruct") -> dict:
+    """Which output shows the requested pose better: the candidate or the reference? (held-out set file names)"""
+    sys.path.insert(0, "/root/repo")
+    from bench import pose_judge as pj
+    r = pj.requested_pose(pj.Judge(models=(model,)), f"{DATA}/distill/subjects", f"{DATA}/out/{ref}",
+                          [f"{DATA}/out/{c}" for c in cands.split(",")])
+    print({k: v for k, v in r.items() if k not in ("control", "cands")}, flush=True)
+    return r
