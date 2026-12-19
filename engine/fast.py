@@ -129,13 +129,19 @@ class SwitchLinear(nn.Module):
         self.f8 = FP8Linear(lin)
         self.group, self.block = group, bidx
 
+        self.ga = self.gb = None     # guidance LoRA applied next to the BF16 copy while PREC["guide"] (attach_guide)
         self.early = False   # resolved once in load(): a bool guard, not a per-block int (60 recompiles)
 
     def use_fp8(self) -> bool:
         return PREC["fp8"] or self.early
 
     def forward(self, x):
-        return self.f8(x) if self.use_fp8() else self.lin(x)
+        if self.use_fp8():
+            return self.f8(x)
+        y = self.lin(x)
+        if PREC["guide"] and self.ga is not None:
+            y = y + (x @ self.ga) @ self.gb
+        return y
 
 
 class GeluProj(nn.Module):
@@ -149,7 +155,7 @@ class GeluProj(nn.Module):
     def forward(self, x):
         p = self.proj
         lin = p if isinstance(p, nn.Linear) else (p.lin if isinstance(p, SwitchLinear) and not p.use_fp8() else None)
-        if lin is not None:
+        if lin is not None and not PREC["guide"]:
             shp = x.shape
             y = torch._addmm_activation(lin.bias, x.reshape(-1, shp[-1]), lin.weight.t(), use_gelu=True)
             return y.reshape(*shp[:-1], y.shape[-1])
@@ -204,10 +210,11 @@ def quantize_fp8(transformer, fp4: str = "", fused: bool = False, keep: frozense
 
 
 @torch.no_grad()
-def merge_student_fp8(transformer, student_dir: str, guide_dir: str = ""):
+def merge_student_fp8(transformer, student_dir: str, guide_dir: str = "", guide_merged: bool = True):
     """Hybrid presets: the BF16 copy of each SwitchLinear keeps the teacher's weights (CFG steps), the FP8 copy gets
     teacher + distilled LoRA (the jumps), so switching precision also switches the weights at no runtime cost.
-    guide_dir: a one-pass guidance LoRA, merged into the BF16 copies afterwards."""
+    guide_dir: a one-pass guidance LoRA, merged into the BF16 copies afterwards, or (guide_merged False: the
+    first steps still need the teacher's weights) kept as low-rank factors next to them."""
     from safetensors.torch import load_file
     def read(d):
         return load_file(f"{d}/pytorch_lora_weights.safetensors", device="cuda")
@@ -233,6 +240,13 @@ def merge_student_fp8(transformer, student_dir: str, guide_dir: str = ""):
         sd = read(guide_dir)
         for bi, blk in enumerate(transformer.transformer_blocks):
             for p in FUSED_LINEARS:
+                if not guide_merged:
+                    ks = [f"transformer.transformer_blocks.{bi}.{n}" for n in fused.get(p, (p,))]
+                    sw = blk.get_submodule(p)
+                    sw.ga = torch.cat([sd.pop(f"{k}.lora_A.weight") for k in ks], 0).t().contiguous().to(sw.lin.weight)
+                    sw.gb = torch.block_diag(*[sd.pop(f"{k}.lora_B.weight").float() for k in ks]).t().contiguous().to(
+                        sw.lin.weight)
+                    continue
                 w = blk.get_submodule(p).lin.weight
                 w.copy_(w.float() + torch.cat([delta(bi, n, sd) for n in fused.get(p, (p,))], 0))
         assert not sd, f"unused LoRA keys: {list(sd)[:3]}"
@@ -264,7 +278,7 @@ def load(preset: ref.Preset, cfg: FastCfg = FastCfg()):  # noqa: C901
         quantize_fp8(tr, cfg.fp4, cfg.fused, keep, switch=bool(cfg.fp8_from_step))
     if hybrid_student:
         assert cfg.fused and cfg.fp8_from_step == str(preset.cfg_until), "student weights live in the FP8 copies"
-        merge_student_fp8(tr, hybrid_student, preset.guide)
+        merge_student_fp8(tr, hybrid_student, preset.guide, preset.guide_from == 0)
     lo, _, hi = (cfg.early8_blocks or "0-1000").partition("-")
     groups = set(filter(None, cfg.early8.split(".")))
     for m in tr.modules():

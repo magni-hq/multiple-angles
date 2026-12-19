@@ -240,3 +240,9 @@ with `h4r64`: H = 4 (2.2.4...) defects 5.6 % (-0.005 [-0.043, +0.034]), LPIPS +0
 [-0.072, +0.029]); H = 5 (3.4...) defects 5.6 % (+0.002 [-0.050, +0.053]), LPIPS -0.010 [-0.020, -0.002], pose 94.4 %
 (+0.026 [-0.027, +0.080]). The goal was fewer defects, so no mode changes; H = 6 was not run. The lower H = 5 LPIPS is a
 candidate only, not yet confirmed on unseen images. Next: one forward per composition step (guidance distillation).
+
+**D-034 (2026-12-18) One-pass guidance: clean and fast, but the first steps decide the pose.** `g6r64` (1,500 steps, recorded
+CFG velocities of teacher steps 0-5) replaces the 12 forwards of the six CFG steps of `fast` by 6. Held-out pairs: 4.49 s
+(`fast` 7.47 s), defects 2.2 % (-0.019 [-0.069, +0.029] vs `fast`), but pose 80.0 % (-0.155 [-0.225, -0.091]) and LPIPS 0.150
+(+0.086 [+0.069, +0.105]). Validation error is 4.7 % / 4.5 % / 3.4 % at steps 0-2 and 1-2 % after. Next: real CFG for the
+first 1-3 steps, the LoRA after that (`engine/loop.py`, preset suffix `-g<tag>.<step>.<G>`).

@@ -25,6 +25,8 @@ from diffusers.pipelines.qwenimage.pipeline_qwenimage_edit_plus import (
     retrieve_timesteps,
 )
 
+from engine.state import PREC
+
 
 def _unpack(lat, h, w, c):
     """packed [B, (h/2)(w/2), 4c] -> [B, c, 1, h, w] (h, w in latent pixels)."""
@@ -72,7 +74,8 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
     cond_img = pipe.image_processor.resize(image, ch, cw)
     width, height = vw, vh                      # output size = condition VAE size (pipeline default)
 
-    cfg = preset.true_cfg > 1 and not getattr(preset, "guide", "")
+    guide = getattr(preset, "guide", "")
+    cfg = preset.true_cfg > 1 and not (guide and preset.guide_from == 0)
     pe, pm = pipe.encode_prompt(image=[cond_img], prompt=prompt, device=dev)
     if cfg:
         ne, nm = pipe.encode_prompt(image=[cond_img], prompt=" ", device=dev)
@@ -128,6 +131,9 @@ def generate(pipe, preset, image, prompt: str, seed: int, low_steps: int = 0, lo
         reset()
     tr = pipe.transformer
     for i, t in enumerate(timesteps):
+        if guide and preset.guide_from:                  # guide_from = 0: the LoRA is merged into the BF16 copies
+            cfg = i < preset.guide_from
+            PREC["guide"] = preset.guide_from <= i < cfg_until
         if cfg_until and i == cfg_until:
             cfg = False
             if peft_student:
