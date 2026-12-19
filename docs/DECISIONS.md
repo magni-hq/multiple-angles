@@ -232,3 +232,11 @@ H = 6 then ran once on 144 images of unseen categories under a rule fixed before
 vLLM-Omni + cache-dit or the previous `fast` on defects, LPIPS or pose). Both passed, with measurably lower LPIPS than
 either. H = 6 takes the default name because H = 5's pose agreement on the 72-image set is borderline (-0.051 [-0.116,
 +0.005]). Every accelerated system, these included, still shows measurably more defects than the 28-step reference.
+
+**D-033 (2026-12-18) Training the first jump sizes does not reduce defects.** `m4r64`: 1,500 more steps from `h4r64` with the
+jumps the hybrid schedules start with (4->6, 5->8, 6->8). Validation error barely moved (0.0043 -> 0.0042), and on the short
+jumps it is close to the rounding of the recorded bf16 latents, so images decided. Held-out pairs (90), against the same schedule
+with `h4r64`: H = 4 (2.2.4...) defects 5.6 % (-0.005 [-0.043, +0.034]), LPIPS +0.001 [-0.007, +0.010], pose 91.1 % (-0.020
+[-0.072, +0.029]); H = 5 (3.4...) defects 5.6 % (+0.002 [-0.050, +0.053]), LPIPS -0.010 [-0.020, -0.002], pose 94.4 %
+(+0.026 [-0.027, +0.080]). The goal was fewer defects, so no mode changes; H = 6 was not run. The lower H = 5 LPIPS is a
+candidate only, not yet confirmed on unseen images. Next: one forward per composition step (guidance distillation).
