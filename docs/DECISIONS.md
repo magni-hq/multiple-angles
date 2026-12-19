@@ -261,3 +261,17 @@ on Modal, 7.52 s on the second machine; 3.3 % defects, 94.4 % pose):
 G = 1 and 2 measurably lose pose agreement. G = 3 keeps it, but contact sheets confirm broken images (torn board, shattered watch
 face) and it is only 0.2 s faster than `fast-max`. No mode changes. Pose agreement rises with every real step, so the LoRA's error in
 steps 0-2 is what has to shrink.
+
+**D-036 (2026-12-19) Live-teacher regression from `g6r64` does not fix the first steps; stopped.** `distill_online.py` compares the
+LoRA with the real CFG velocity on fresh noise, mostly along the LoRA's own trajectory. Drift is the coarse error of a LoRA-alone
+rollout against the teacher after steps 0-2 (8 validation trajectories). The rule, set before the second run: continue only if drift ends at least
+10 % below the start.
+
+| run | lr | rollouts per update | samples | drift, steps 0-2 | change of the sum |
+|---|---|---|---|---|---|
+| start (`g6r64`) | - | - | - | .2489 / .2178 / .2119 | - |
+| `o3r128` (stopped early) | 1e-4 | 1 | 657 | .2929 / .2625 / .2396 | +17 % |
+| `o3b` | 3e-5 | 4 | about 3000 | .2436 / .2179 / .2106 | -1.0 % |
+
+Neither LoRA was used to generate the held-out images, so pose and defects were not measured. This rules out a short continuation from
+`g6r64` at these settings, not every possible regression run. `o3r128` numbers come from its log (no result file).
