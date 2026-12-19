@@ -34,8 +34,9 @@ def requests(split: str) -> list[tuple[dict, str]]:
     """(request record, output file name) of the held-out split or of the confirmation set (distill_data.py::confirm)."""
     import glob
     import json
-    if split == "confirm":
-        return [(json.load(open(f)), f"{Path(f).stem}.png") for f in sorted(glob.glob(f"{DATA}/distill/confirm/*.json"))]
+    js = sorted(glob.glob(f"{DATA}/distill/{split}/*.json"))        # held-out split: only on machines without the .pt records
+    if js:
+        return [(json.load(open(f)), f"{Path(f).stem}.png") for f in js]
     import torch
     return [(torch.load(f, weights_only=False), name_of(f)) for f in records()]
 
