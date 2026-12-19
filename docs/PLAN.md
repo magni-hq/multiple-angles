@@ -51,6 +51,6 @@ vLLM-Omni H100 13.8 s / 3.6 s with Cache-DiT (512², 20 steps). We also measure 
 
 Shipped modes are unchanged. Real guidance for the first 1-3 steps with the `g6r64` LoRA after it lost on pose or defects (D-035).
 One-pass guidance in all six steps is clean and takes 4.49 s, so the remaining problem is pose, set by the LoRA's error in steps 0-2.
-Training those steps against the live teacher barely moved that error (D-036). Next: check the one-pass images against the requested
-pose to see whether they are wrong or only differ from the reference (a diagnostic; the bar stays the same), then
-distribution-matching training.
+Training those steps against the live teacher barely moved that error (D-036). Judged by the requested pose,
+one-pass guidance is not measurably worse than `fast` on 90 images, but a small loss cannot be excluded (D-037). Next: the same
+comparison on more, new images with a rule set beforehand, or distribution-matching training.

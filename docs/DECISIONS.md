@@ -281,3 +281,16 @@ agreement with the reference) show the wrong camera, or a different but equally 
 requested pose better, both orders averaged. The check counts only if the judge is right on at least 80 % of controls (reference at the
 requested pose against the same subject's other poses). `g6h6` minus `fast`, preference over the reference, paired 95 % interval:
 entirely below 0 = really worse; lower end above -0.05 = only different; otherwise undecided. Diagnostic only: the shipping bar stays the same.
+
+Result: the judge passes its control (83.1 % of 450 pairs). Preference over the reference, 0.5 = no preference:
+
+| system | s | mean preference | minus `fast` |
+|---|---|---|---|
+| `fast` | 7.5 | 0.431 | - |
+| `g6h6` (one-pass, G = 0) | 4.49 | 0.386 | -0.045 [-0.101, +0.015] |
+| G = 1 | 5.42 | 0.413 | -0.018 [-0.073, +0.039] |
+| G = 2 | 5.85 | 0.424 | -0.007 [-0.054, +0.042] |
+
+`g6h6` is undecided under the rule (the rows for G = 1 and 2 were not part of it). A blind look at its 18 low-agreement images, by an
+AI reviewer: reference clearly better in 4, one-pass clearly better in 3, reference slightly better in 2, no real difference in 9. Similarity
+to the reference therefore overstates the pose errors, but 90 images cannot exclude a small real loss. No mode changes.
