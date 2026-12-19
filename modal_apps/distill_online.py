@@ -7,7 +7,7 @@ there is still the teacher's velocity, which corrects the drift. The loss adds t
 that is the coarse layout, which decides the pose.
 
 Training stops after `train_s` seconds, with a cosine learning rate over that time:
-  modal run modal_apps/distill_online.py::train --tag o3r128 --init g6r64/step1500 --train-s 12000
+  modal run modal_apps/distill_online.py::train --tag o3b --init g6r64/step1500 --train-s 3000 --lr 3e-5 --accum 4
 """
 
 import sys
@@ -27,8 +27,10 @@ N_STEPS = 6                    # composition steps of the hybrid sampler
 
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=6 * 3600)
 def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4, focus: int = 3, p_long: float = 0.25,
-          p_own: float = 0.7, coarse: float = 1.0, poses: int = 4, n_val: int = 8, checks: int = 4) -> dict:
-    """init: LoRA directory under distill/ckpt to start from (smaller rank is embedded exactly)."""
+          p_own: float = 0.7, coarse: float = 1.0, poses: int = 4, n_val: int = 8, checks: int = 4,
+          accum: int = 4) -> dict:
+    """init: LoRA directory under distill/ckpt to start from (smaller rank is embedded exactly).
+    accum: trajectories walked side by side; one optimizer step per round, so its samples are independent."""
     import glob
     import json
     import math
@@ -191,38 +193,44 @@ def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4
     print("val at start", hist["val"][0][2], flush=True)
     tr.train()
     t0, run, next_check, stopped = time.time(), [], 1, False
+    norms, pool = [], [None] * accum
     while time.time() - t0 < train_s and not stopped:
-        r = rng.choice(data)
-        pos, x = rng.choice(r["pos"]), noise(r, rng.randrange(1 << 40) + (1 << 31))      # never an evaluation seed
-        own, length = rng.random() < p_own, N_STEPS if rng.random() < p_long else focus
-        for i in range(length):
-            vt = teacher(r, x, i, pos)
-            v = forward(r, x, i, pos)
+        for k, p in enumerate(pool):
+            if p is None or p["i"] == p["len"]:
+                r = rng.choice(data)
+                p = pool[k] = {"r": r, "pos": rng.choice(r["pos"]), "i": 0, "own": rng.random() < p_own,
+                               "x": noise(r, rng.randrange(1 << 40) + (1 << 31)),             # never an evaluation seed
+                               # first round: stagger, so one update mixes different steps
+                               "len": k % focus + 1 if p is None else N_STEPS if rng.random() < p_long else focus}
+            r, i = p["r"], p["i"]
+            vt = teacher(r, p["x"], i, p["pos"])
+            v = forward(r, p["x"], i, p["pos"])
             a, b = errors(r, v, vt)
-            (a + coarse * b).backward()
-            gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
-            u = min(1.0, (time.time() - t0) / train_s)
-            for grp in opt.param_groups:
-                grp["lr"] = lr * min(1.0, (n + 1) / 100) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * u)))
-            if torch.isfinite(gn):
-                opt.step()
-            opt.zero_grad(set_to_none=True)
-            n += 1
+            ((a + coarse * b) / accum).backward()
             run.append((i, a.item(), b.item()))
-            x = advance(x, v.detach() if own else vt, i)
+            p["x"], p["i"] = advance(p["x"], v.detach() if p["own"] else vt, i), i + 1
+        gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
+        norms.append(gn.item())
+        u = min(1.0, (time.time() - t0) / train_s)
+        for grp in opt.param_groups:
+            grp["lr"] = lr * min(1.0, (n + 1) / 20) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * u)))
+        if torch.isfinite(gn):
+            opt.step()
+        opt.zero_grad(set_to_none=True)
+        n += 1
         if len(run) >= 60:
             m = [[round(sum(q[j] for q in run if q[0] == i) / max(1, sum(q[0] == i for q in run)), 4) for i in range(focus)]
                  for j in (1, 2)]
             hist["train"].append((n, m))
             print(f"step {n} rel {m[0]} coarse {m[1]} {(time.time() - t0) / n:.2f} s/step "
-                  f"{torch.cuda.max_memory_allocated() / 1e9:.1f} GB", flush=True)
-            run = []
+                  f"{torch.cuda.max_memory_allocated() / 1e9:.1f} GB grad norm {sum(norms) / len(norms):.3f}", flush=True)
+            run, norms = [], []
         if next_check < checks and time.time() - t0 > train_s * next_check / checks:
             v = val()
             hist["val"].append((n, round(time.time() - t0), v))
             print("val", n, v, flush=True)
-            # no progress at all after half the time: stop early
-            stopped = next_check == checks // 2 and sum(v["drift"][:focus]) >= sum(hist["val"][0][2]["drift"][:focus])
+            # clearly worse than the start after half the time: stop early (the learning rate still falls after this)
+            stopped = next_check == checks // 2 and sum(v["drift"][:focus]) > 1.05 * sum(hist["val"][0][2]["drift"][:focus])
             if next_check == checks // 2:
                 save("half")
             next_check += 1
