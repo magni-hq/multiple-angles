@@ -356,3 +356,16 @@ thousand. Checks on the same 8 validation requests as D-036:
 
 Passing both leads to one confirmation on new images against `fast`. Failing either ends the search for a faster trained
 mode. No shipped mode changes here.
+
+Result: **fails check 1; no images were made.** 3352 samples in 419 updates. Drift over steps 0-2 (start, end, change of the sum):
+
+| measured at | start | end | change |
+|---|---|---|---|
+| 1024 px | .2489 / .2178 / .2119 | .2343 / .2271 / .2254 | +1.2 % |
+| 512 px | .2649 / .2801 / .2697 | .2026 / .2027 / .2066 | -24.9 % |
+
+The LoRA learned at 512 px, but this did not carry over: at 1024 px only step 0 improved and later steps got worse. Most of the 512 px gain
+came in the first quarter, so part of it may only be a LoRA trained at 1024 px adapting to the smaller size.
+
+This ends the search for a faster trained mode: one-pass guidance (D-034 to D-038), distribution matching (D-039) and more regression
+(D-036, D-040) did not give a mode that passes. `fast` and `fast-max` stay. Not ruled out: a much longer regression run at 1024 px.

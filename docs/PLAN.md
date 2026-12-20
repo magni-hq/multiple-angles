@@ -54,5 +54,8 @@ One-pass guidance in all six steps is clean and takes 4.49 s, so the remaining p
 Training those steps against the live teacher barely moved that error (D-036). On 240 new images judged by
 the requested pose, neither one-pass guidance in all six steps (pose, narrowly) nor after two real steps (splintered images) passed the
 rule set beforehand (D-038). Distribution-matching training
-stopped at its first check: the critic learned nothing measurable beyond the LoRA itself (D-039). Open: regression on the live teacher at
-512 px, which sees several times more samples per hour than the 604-sample run of D-036; whether that carries over to 1024 px is untested.
+stopped at its first check: the critic learned nothing measurable beyond the LoRA itself (D-039). Regression on the
+live teacher at 512 px learned there but did not carry over to 1024 px (D-040). The search for a faster trained mode is closed; a much
+longer regression run at 1024 px is the one variant not ruled out.
+
+Still untested for `fast` and `fast-max`: non-square inputs and restoring from a snapshot.
