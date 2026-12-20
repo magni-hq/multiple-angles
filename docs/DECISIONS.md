@@ -380,3 +380,17 @@ breakage tied to the shape, not small quality differences. A mode passes if:
 3. looking at all 18 outputs next to `exact` shows no distortion, stretching or border damage tied to the shape.
 
 The requested-pose preference against `exact` is reported, not used as a limit: with 18 images its interval is too wide.
+
+Result: **both modes pass; nothing changes.** All 18 requests per mode ran after warm-up at the stock pipeline's size (1344x768,
+896x1184).
+
+| mode | landscape s | portrait s | flagged defects (of 18) |
+|---|---|---|---|
+| `exact` (reference, not warmed) | - | - | 1 |
+| `fast` | 7.46-7.47 | 7.63-7.64 | 3 (limit: 3) |
+| `fast-max` | 6.47-6.48 | 6.61-6.62 | 1 |
+
+Portrait is 2 % slower (896x1184 = 1.01 MP; also 2 % more image tokens than 1024x1024). Warm-up for both sizes took 295 s (`fast`) and 185 s
+(`fast-max`). By eye: no stretching, cropping or border damage in any of the 54 outputs, and the poses match `exact`. The flagged `fast`
+images show small smears (coffee grinder, tractor edge). The requested-pose report did not run: its control needs several poses of
+one object, and this set has one, a mistake in the job, not a result.

@@ -58,4 +58,4 @@ stopped at its first check: the critic learned nothing measurable beyond the LoR
 live teacher at 512 px learned there but did not carry over to 1024 px (D-040). The search for a faster trained mode is closed; a much
 longer regression run at 1024 px is the one variant not ruled out.
 
-Still untested for `fast` and `fast-max`: non-square inputs and restoring from a snapshot.
+Non-square inputs pass for `fast` and `fast-max` (D-041). Still untested for them: restoring from a snapshot (measured for `turbo`).

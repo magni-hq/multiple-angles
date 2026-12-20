@@ -1,0 +1,244 @@
+{
+ "nonsquare_exact": {
+  "n": 18,
+  "defect_rate": 0.0556,
+  "p_defect_mean": 0.0421,
+  "rows": [
+   {
+    "file": "nl0_180_-30_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "nl1_135_30_0p6.png",
+    "p_defect": 0.7312
+   },
+   {
+    "file": "nl2_90_0_1p8.png",
+    "p_defect": 0.0001
+   },
+   {
+    "file": "nl3_45_60_0p6.png",
+    "p_defect": 0.0013
+   },
+   {
+    "file": "nl4_180_-30_1p0.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "nl5_270_-30_1p0.png",
+    "p_defect": 0.0001
+   },
+   {
+    "file": "nl6_315_0_1p0.png",
+    "p_defect": 0.0003
+   },
+   {
+    "file": "nl7_135_-30_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "nl8_225_60_1p0.png",
+    "p_defect": 0.0028
+   },
+   {
+    "file": "np0_45_60_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np1_90_30_1p8.png",
+    "p_defect": 0.011
+   },
+   {
+    "file": "np2_270_60_1p8.png",
+    "p_defect": 0.0052
+   },
+   {
+    "file": "np3_315_0_1p0.png",
+    "p_defect": 0.0001
+   },
+   {
+    "file": "np4_270_30_1p0.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np5_270_-30_1p8.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np6_0_30_1p0.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np7_45_0_0p6.png",
+    "p_defect": 0.0052
+   },
+   {
+    "file": "np8_270_0_0p6.png",
+    "p_defect": 0.0
+   }
+  ],
+  "judge": "Qwen/Qwen3-VL-32B-Instruct"
+ },
+ "nonsquare_fast": {
+  "n": 18,
+  "defect_rate": 0.1667,
+  "p_defect_mean": 0.1479,
+  "rows": [
+   {
+    "file": "nl0_180_-30_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "nl1_135_30_0p6.png",
+    "p_defect": 0.9047
+   },
+   {
+    "file": "nl2_90_0_1p8.png",
+    "p_defect": 0.0067
+   },
+   {
+    "file": "nl3_45_60_0p6.png",
+    "p_defect": 0.0003
+   },
+   {
+    "file": "nl4_180_-30_1p0.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "nl5_270_-30_1p0.png",
+    "p_defect": 0.018
+   },
+   {
+    "file": "nl6_315_0_1p0.png",
+    "p_defect": 0.0004
+   },
+   {
+    "file": "nl7_135_-30_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "nl8_225_60_1p0.png",
+    "p_defect": 0.0008
+   },
+   {
+    "file": "np0_45_60_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np1_90_30_1p8.png",
+    "p_defect": 0.8355
+   },
+   {
+    "file": "np2_270_60_1p8.png",
+    "p_defect": 0.8933
+   },
+   {
+    "file": "np3_315_0_1p0.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np4_270_30_1p0.png",
+    "p_defect": 0.0001
+   },
+   {
+    "file": "np5_270_-30_1p8.png",
+    "p_defect": 0.0015
+   },
+   {
+    "file": "np6_0_30_1p0.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np7_45_0_0p6.png",
+    "p_defect": 0.001
+   },
+   {
+    "file": "np8_270_0_0p6.png",
+    "p_defect": 0.0001
+   }
+  ],
+  "judge": "Qwen/Qwen3-VL-32B-Instruct"
+ },
+ "nonsquare_fast-max": {
+  "n": 18,
+  "defect_rate": 0.0556,
+  "p_defect_mean": 0.0592,
+  "rows": [
+   {
+    "file": "nl0_180_-30_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "nl1_135_30_0p6.png",
+    "p_defect": 0.1331
+   },
+   {
+    "file": "nl2_90_0_1p8.png",
+    "p_defect": 0.0059
+   },
+   {
+    "file": "nl3_45_60_0p6.png",
+    "p_defect": 0.0002
+   },
+   {
+    "file": "nl4_180_-30_1p0.png",
+    "p_defect": 0.0013
+   },
+   {
+    "file": "nl5_270_-30_1p0.png",
+    "p_defect": 0.0001
+   },
+   {
+    "file": "nl6_315_0_1p0.png",
+    "p_defect": 0.0008
+   },
+   {
+    "file": "nl7_135_-30_0p6.png",
+    "p_defect": 0.0002
+   },
+   {
+    "file": "nl8_225_60_1p0.png",
+    "p_defect": 0.0012
+   },
+   {
+    "file": "np0_45_60_0p6.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np1_90_30_1p8.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np2_270_60_1p8.png",
+    "p_defect": 0.9149
+   },
+   {
+    "file": "np3_315_0_1p0.png",
+    "p_defect": 0.0001
+   },
+   {
+    "file": "np4_270_30_1p0.png",
+    "p_defect": 0.0001
+   },
+   {
+    "file": "np5_270_-30_1p8.png",
+    "p_defect": 0.0046
+   },
+   {
+    "file": "np6_0_30_1p0.png",
+    "p_defect": 0.0
+   },
+   {
+    "file": "np7_45_0_0p6.png",
+    "p_defect": 0.0028
+   },
+   {
+    "file": "np8_270_0_0p6.png",
+    "p_defect": 0.0002
+   }
+  ],
+  "judge": "Qwen/Qwen3-VL-32B-Instruct"
+ },
+ "seconds_total": 21.4,
+ "host": "second machine"
+}

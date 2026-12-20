@@ -194,7 +194,9 @@ speed is unchanged (first one or two requests up to 0.2 s slower). Measured thro
 request: turbo 1.50 s, turbo-max 1.27 s, fast 7.46-7.48 s, fast-max 6.38-6.40 s; all 96 poses of the grammar through one warmed turbo
 container (before K/V reuse): min 1.593 s, max 1.610 s (`modal run modal_apps/serve.py::grammar`). Compiled graphs are
 specialised on image size: inputs are resized to ~1 MP keeping aspect, so warm the aspect ratios you expect with
-`Engine(mode, warm_sizes=Engine.COMMON_SIZES)`; an unwarmed ratio compiles once on first use.
+`Engine(mode, warm_sizes=Engine.COMMON_SIZES)`; an unwarmed ratio compiles once on first use. Checked on landscape (1344x768) and
+portrait (880x1184, which the pipeline makes 896x1184) inputs, 9 objects each, after warming both sizes: `fast` 7.46-7.64 s, `fast-max`
+6.47-6.62 s, no shape-related damage next to `exact` (D-041).
 
 ## Layout
 
