@@ -271,7 +271,7 @@ rollout against the teacher after steps 0-2 (8 validation trajectories). The rul
 |---|---|---|---|---|---|
 | start (`g6r64`) | - | - | - | .2489 / .2178 / .2119 | - |
 | `o3r128` (stopped early) | 1e-4 | 1 | 657 | .2929 / .2625 / .2396 | +17 % |
-| `o3b` | 3e-5 | 4 | about 3000 | .2436 / .2179 / .2106 | -1.0 % |
+| `o3b` | 3e-5 | 4 | 604 | .2436 / .2179 / .2106 | -1.0 % |
 
 Neither LoRA was used to generate the held-out images, so pose and defects were not measured. This rules out a short continuation from
 `g6r64` at these settings, not every possible regression run. `o3r128` numbers come from its log (no result file).
@@ -321,3 +321,18 @@ Rule 4 for `g2`, looked at by an AI reviewer on shuffled sheets: its worst image
 in either mode. Splintered material (rocking chair, hard hat) and a second rear half on a cow appear only in `g2`; `fast` has its own failures
 (torn dollhouse roof, mirrored ambulance). The flagged rates are level, so this rests on a few images and one viewer's judgement. No
 contact sheets were made for `g0` because it had already failed. The set is now used up.
+
+**Correction to D-036 (2026-12-19).** The `o3b` run was first recorded as about 3000 samples. That was its training time in seconds; it saw 604
+samples (151 updates of 4). It is therefore a much shorter test than stated, and weaker evidence against regression training.
+
+**D-039 (2026-12-19) Rule for the distribution-matching screen, written before the run.** `distill_dm.py` trains the one-pass LoRA on the
+difference between the teacher and a critic that learns what the generator really produces. With an untrained critic this equals the
+regression of D-036, so the method only helps if the critic learns something new. Training at 512 px (an hour of training at 1024 px gives only about
+600 samples), checks at 1024 px.
+
+1. Check 1, after the critic's warm-up: on 16 unseen requests its coarse prediction error is below the generator's own, 95 % interval
+   above zero. Otherwise the run stops.
+2. Check 2, after training: drift over steps 0-2 at least 10 % lower than at the start, or a mean requested-pose preference of at least
+   +0.03 over the old LoRA on the 90 held-out requests; and at most 2 more images flagged with defects than the old LoRA.
+
+Passing both only justifies a longer run. It changes no mode: the held-out set has been used for tuning.
