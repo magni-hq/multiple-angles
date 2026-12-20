@@ -369,3 +369,14 @@ came in the first quarter, so part of it may only be a LoRA trained at 1024 px a
 
 This ends the search for a faster trained mode: one-pass guidance (D-034 to D-038), distribution matching (D-039) and more regression
 (D-036, D-040) did not give a mode that passes. `fast` and `fast-max` stay. Not ruled out: a much longer regression run at 1024 px.
+
+**D-041 (2026-12-20) Rule for the non-square check of `fast` and `fast-max`, written before the run.** `modal_apps/nonsquare.py`: 9 objects at
+1344x768 and the same 9 at 880x1184, one random pose each, through `Engine(mode, warm_sizes=...)`, against `exact`. 18 images find
+breakage tied to the shape, not small quality differences. A mode passes if:
+
+1. every request works and returns the stock pipeline's size (about 1 MP, sides rounded to multiples of 32: 1344x768 stays, 880x1184
+   becomes 896x1216), and after warm-up none is more than 10 % slower than on square inputs (7.52 / 6.46 s);
+2. at most 2 more images than `exact` are flagged with defects;
+3. looking at all 18 outputs next to `exact` shows no distortion, stretching or border damage tied to the shape.
+
+The requested-pose preference against `exact` is reported, not used as a limit: with 18 images its interval is too wide.

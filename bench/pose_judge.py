@@ -20,6 +20,12 @@ QUESTION = ("The two images show the same object. Ignore small differences in de
             "Answer with one word: yes or no.")
 
 
+def fit(img, side: int):
+    """Resize to about side x side pixels, keeping the aspect ratio."""
+    r = (img.width / img.height) ** 0.5
+    return img.resize((round(side * r), round(side / r)))
+
+
 class Judge:
     def __init__(self, device: str = "cuda", models: tuple = JUDGE_MODELS):
         import torch
@@ -44,8 +50,8 @@ class Judge:
     def p_same(self, a, b) -> float:
         import torch
         msgs = [{"role": "user", "content": [
-            {"type": "text", "text": "Image 1:"}, {"type": "image", "image": a.resize((512, 512))},
-            {"type": "text", "text": "Image 2:"}, {"type": "image", "image": b.resize((512, 512))},
+            {"type": "text", "text": "Image 1:"}, {"type": "image", "image": fit(a, 512)},
+            {"type": "text", "text": "Image 2:"}, {"type": "image", "image": fit(b, 512)},
             {"type": "text", "text": QUESTION}]}]
         inputs = self.proc.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True, return_dict=True,
                                                return_tensors="pt").to(self.device)
@@ -164,9 +170,9 @@ def p_better(judge: "Judge", front, a, b, pose: tuple) -> float:
     out = []
     for x, y in ((a, b), (b, a)):
         msgs = [{"role": "user", "content": [
-            {"type": "text", "text": "Input image:"}, {"type": "image", "image": front.resize((640, 640))},
-            {"type": "text", "text": "Candidate A:"}, {"type": "image", "image": x.resize((640, 640))},
-            {"type": "text", "text": "Candidate B:"}, {"type": "image", "image": y.resize((640, 640))},
+            {"type": "text", "text": "Input image:"}, {"type": "image", "image": fit(front, 640)},
+            {"type": "text", "text": "Candidate A:"}, {"type": "image", "image": fit(x, 640)},
+            {"type": "text", "text": "Candidate B:"}, {"type": "image", "image": fit(y, 640)},
             {"type": "text", "text": text}]}]
         inputs = judge.proc.apply_chat_template(msgs, add_generation_prompt=True, tokenize=True, return_dict=True,
                                                 return_tensors="pt").to(judge.device)
