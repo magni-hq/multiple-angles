@@ -307,3 +307,17 @@ A candidate passes only if all hold:
 4. Shuffled contact sheets of the images with the lowest pose preference and the highest defect scores show no new kind of damage.
 
 The set is used once. If both pass, `g0` is preferred because it is faster.
+
+Result (240 images, 40 objects, second RTX PRO 6000 machine): judge control 83.8 % of 480 pairs, so the test counts. **Neither candidate passes; no
+mode changes.**
+
+| system | s | flagged defects | pose preference over `fast`, minus 0.5 | defect probability minus `fast` | verdict |
+|---|---|---|---|---|---|
+| `fast` | 7.52 | 11.2 % | - | - | - |
+| `g2` | 5.81 | 10.8 % | -0.016 [-0.037, +0.007] | -0.005 [-0.042, +0.032] | fails rule 4 |
+| `g0` | 4.47 | 10.4 % | -0.023 [-0.058, +0.012] | +0.002 [-0.034, +0.039] | fails rule 2 (limit -0.050) |
+
+Rule 4 for `g2`, looked at by an AI reviewer on shuffled sheets: its worst images (with some of `fast`'s mixed in), then every image flagged
+in either mode. Splintered material (rocking chair, hard hat) and a second rear half on a cow appear only in `g2`; `fast` has its own failures
+(torn dollhouse roof, mirrored ambulance). The flagged rates are level, so this rests on a few images and one viewer's judgement. No
+contact sheets were made for `g0` because it had already failed. The set is now used up.
