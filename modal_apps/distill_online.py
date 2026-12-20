@@ -28,9 +28,12 @@ N_STEPS = 6                    # composition steps of the hybrid sampler
 @app.function(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=6 * 3600)
 def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4, focus: int = 3, p_long: float = 0.25,
           p_own: float = 0.7, coarse: float = 1.0, poses: int = 4, n_val: int = 8, checks: int = 4,
-          accum: int = 4) -> dict:
+          accum: int = 4, size: int = 1024, pass_drift: float = 0.1) -> dict:
     """init: LoRA directory under distill/ckpt to start from (smaller rank is embedded exactly).
-    accum: trajectories walked side by side; one optimizer step per round, so its samples are independent."""
+    accum: trajectories walked side by side; one optimizer step per round, so its samples are independent.
+    size: training resolution in px; noise levels and validation stay those of 1024 px (below 1024, drift is also
+    measured at `size`, to tell "does not learn" from "does not carry over").
+    pass_drift: if drift over the focus steps ends this much below the start, the file <tag>/passed is written."""
     import glob
     import json
     import math
@@ -69,11 +72,11 @@ def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4
     assert len(names) > 200
 
     @torch.no_grad()
-    def encode(name, prompts):
+    def encode(name, prompts, px=1024):
         """Same conditioning as engine/loop.py: image latents, negative embedding, one embedding per prompt."""
         img = Image.open(f"{DATA}/distill/subjects/{name}.png").convert("RGB")
         cw, ch = calculate_dimensions(CONDITION_IMAGE_SIZE, img.width / img.height)
-        vw, vh = calculate_dimensions(VAE_IMAGE_SIZE, img.width / img.height)
+        vw, vh = calculate_dimensions(VAE_IMAGE_SIZE * px * px // 1024 ** 2, img.width / img.height)
         cond = pipe.image_processor.resize(img, ch, cw)
         te = [[None if x is None else x.cpu() for x in pipe.encode_prompt(image=[cond], prompt=p, device="cuda")]
               for p in [" ", *prompts]]
@@ -89,10 +92,11 @@ def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4
         n = torch.randn((1, 1, c, r["H"], r["W"]), generator=g, device="cuda", dtype=torch.bfloat16)
         return pipe._pack_latents(n, 1, c, r["H"], r["W"])
 
-    data = [encode(n, [pose_prompt(*p) for p in rng.sample(all_poses(), poses)]) for n in names]
+    data = [encode(n, [pose_prompt(*p) for p in rng.sample(all_poses(), poses)], size) for n in names]
     vdata = [(encode(r["subject"], [r["prompt"]]), r["seed"]) for r in val_req]
+    sdata = [(encode(r["subject"], [r["prompt"]], size), r["seed"]) for r in val_req] if size < 1024 else []
     sc = pipe.scheduler.config
-    mu = calculate_shift(noise(data[0], 0).shape[1], sc.get("base_image_seq_len", 256),
+    mu = calculate_shift(noise(vdata[0][0], 0).shape[1], sc.get("base_image_seq_len", 256),
                          sc.get("max_image_seq_len", 4096), sc.get("base_shift", 0.5), sc.get("max_shift", 1.15))
     retrieve_timesteps(pipe.scheduler, preset.steps, "cuda", sigmas=np.linspace(1.0, 1 / preset.steps, preset.steps), mu=mu)
     sg = [float(s) for s in pipe.scheduler.sigmas[:N_STEPS + 1]]
@@ -101,7 +105,8 @@ def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4
     torch.cuda.empty_cache()
 
     tr.set_attention_backend("_native_flash")
-    tr.enable_gradient_checkpointing()
+    if size > 512:
+        tr.enable_gradient_checkpointing()
     tr.requires_grad_(False)
     tr.add_adapter(LoraConfig(r=rank, lora_alpha=rank, init_lora_weights="gaussian", target_modules=TARGETS))
     named = [(n, p) for n, p in tr.named_parameters() if "lora_" in n]
@@ -152,18 +157,21 @@ def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4
     def advance(x, v, i):
         return (x.float() + (sg[i + 1] - sg[i]) * v.float()).to(x.dtype)
 
-    vtraj = []
-    for r, seed in vdata:                       # teacher trajectories of the validation requests
-        x, xs, vs = noise(r, seed), [], []
-        for i in range(N_STEPS):
-            v = teacher(r, x, i, r["pos"][0])
-            xs.append(x.cpu())
-            vs.append(v.to(torch.bfloat16).cpu())
-            x = advance(x, v, i)
-        vtraj.append((r, [*xs, x.cpu()], vs))
+    def trajectories(reqs):                     # teacher trajectories of the validation requests
+        out = []
+        for r, seed in reqs:
+            x, xs, vs = noise(r, seed), [], []
+            for i in range(N_STEPS):
+                v = teacher(r, x, i, r["pos"][0])
+                xs.append(x.cpu())
+                vs.append(v.to(torch.bfloat16).cpu())
+                x = advance(x, v, i)
+            out.append((r, [*xs, x.cpu()], vs))
+        return out
+    vtraj, straj = trajectories(vdata), trajectories(sdata)
 
     @torch.no_grad()
-    def val():
+    def val_on(vtraj):
         tr.eval()
         e, e4, drift = [0.0] * N_STEPS, [0.0] * N_STEPS, [0.0] * N_STEPS
         for r, xs, vs in vtraj:
@@ -179,6 +187,9 @@ def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4
         tr.train()
         return {"rel_mse": [round(q, 4) for q in e], "coarse": [round(q, 4) for q in e4],
                 "drift": [round(q, 4) for q in drift]}
+
+    def val():
+        return {**val_on(vtraj), **({f"drift_{size}": val_on(straj)["drift"]} if straj else {})}
 
     def save(name):
         out, tmp = f"{DATA}/distill/ckpt/{tag}/{name}", f"/tmp/{tag}_{name}"
@@ -237,4 +248,7 @@ def train(tag: str, init: str, train_s: float, rank: int = 128, lr: float = 1e-4
     hist["val"].append((n, round(time.time() - t0), val()))
     print("val at end", n, hist["val"][-1][2], "stopped early" if stopped else "", flush=True)
     save("final")
-    return {"hist": hist, "steps": n, "stopped": stopped, "seconds": time.time() - t_start}
+    a, b = (sum(hist["val"][k][2]["drift"][:focus]) for k in (0, -1))
+    if b <= (1 - pass_drift) * a:
+        open(f"{DATA}/distill/ckpt/{tag}/passed", "w").close()
+    return {"drift_change": b / a - 1, "samples": n * accum, "hist": hist, "steps": n, "stopped": stopped, "seconds": time.time() - t_start}

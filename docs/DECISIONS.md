@@ -345,3 +345,14 @@ Two things to keep:
 - The teacher's CFG velocity predicts the generator's outputs much worse (0.149). Real CFG is a steering field, not the field of any
   output distribution, so teacher minus critic would mostly have contained that difference, not errors of the LoRA.
 - Training at 512 px takes 0.45 s per sample for one forward and backward pass without a teacher.
+
+**D-040 (2026-12-19) Rule for the 512 px regression run, written before it.** Same method as D-036 (`distill_online.py`, start `g6r64`), trained
+at 512 px with the 1024 px noise levels, for 3000 s with 8 samples per update. D-036 saw only 604 samples; this should see several
+thousand. Checks on the same 8 validation requests as D-036:
+
+1. Drift at 1024 px over steps 0-2 ends at least 10 % below the start; otherwise no images are made. Drift more than 5 % above the start at
+   half time stops the run.
+2. On the 90 held-out requests: mean requested-pose preference over the old LoRA above zero, and at most 2 more images flagged with defects.
+
+Passing both leads to one confirmation on new images against `fast`. Failing either ends the search for a faster trained
+mode. No shipped mode changes here.
