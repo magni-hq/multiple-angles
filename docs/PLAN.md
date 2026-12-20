@@ -53,5 +53,6 @@ Shipped modes are unchanged. Real guidance for the first 1-3 steps with the `g6r
 One-pass guidance in all six steps is clean and takes 4.49 s, so the remaining problem is pose, set by the LoRA's error in steps 0-2.
 Training those steps against the live teacher barely moved that error (D-036). On 240 new images judged by
 the requested pose, neither one-pass guidance in all six steps (pose, narrowly) nor after two real steps (splintered images) passed the
-rule set beforehand (D-038). Next: distribution-matching training of the one-pass LoRA, small screening run first; a pass needs another
-new image set.
+rule set beforehand (D-038). Distribution-matching training
+stopped at its first check: the critic learned nothing measurable beyond the LoRA itself (D-039). Open: regression on the live teacher at
+512 px, which sees several times more samples per hour than the 604-sample run of D-036; whether that carries over to 1024 px is untested.

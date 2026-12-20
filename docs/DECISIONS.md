@@ -336,3 +336,12 @@ regression of D-036, so the method only helps if the critic learns something new
    +0.03 over the old LoRA on the 90 held-out requests; and at most 2 more images flagged with defects than the old LoRA.
 
 Passing both only justifies a longer run. It changes no mode: the held-out set has been used for tuning.
+
+Result: **check 1 failed, the run stopped itself before training the LoRA.** After 499 critic updates on 252 generator outputs (512 px), coarse
+error of predicting 16 unseen outputs: generator 0.0428, critic 0.0406, gain 0.0022 [-0.0038, +0.0083]. The critic may have learned a
+little at the two highest noise levels, but not measurably. Nothing was generated or judged, and no checkpoint exists.
+
+Two things to keep:
+- The teacher's CFG velocity predicts the generator's outputs much worse (0.149). Real CFG is a steering field, not the field of any
+  output distribution, so teacher minus critic would mostly have contained that difference, not errors of the LoRA.
+- Training at 512 px takes 0.45 s per sample for one forward and backward pass without a teacher.
