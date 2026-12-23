@@ -7,9 +7,9 @@ the early, full-sequence steps and, from step `from_step` on, runs only the nois
 blocks, attending to the recorded condition K/V. Linears, norms and attention queries then cover roughly half the
 tokens. An approximation: quality is measured, not assumed (docs/DECISIONS.md).
 
-Transformer and block forwards are copies of diffusers' QwenImageTransformer2DModel / QwenImageTransformerBlock
+Transformer and block forwards are modified copies of diffusers' QwenImageTransformer2DModel / QwenImageTransformerBlock
 forwards (no ControlNet, no gradient checkpointing, no text mask: `nomask` drops the all-true mask before this runs)
-with the K/V plumbing added. Requires engine/processor.py's fused processor. CFG branches (one transformer call each
+with the K/V plumbing added (Copyright 2025 Qwen-Image Team, The HuggingFace Team, Apache-2.0, see NOTICE). Requires engine/processor.py's fused processor. CFG branches (one transformer call each
 per step) keep separate records.
 """
 

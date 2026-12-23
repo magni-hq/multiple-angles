@@ -1,0 +1,26 @@
+multiple-angles
+Copyright 2026 Magni
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This repository contains code adapted from other projects:
+
+- Diffusers (https://github.com/huggingface/diffusers), Apache-2.0, Copyright 2025 Qwen-Image Team, The HuggingFace Team.
+  The transformer and block forwards in engine/ckv.py are modified copies of its QwenImageTransformer2DModel and
+  QwenImageTransformerBlock. engine/processor.py rewrites its QwenDoubleStreamAttnProcessor2_0, and engine/loop.py
+  follows the denoising loop of its QwenImageEditPlusPipeline.
+- Qwen-Image-Lightning (https://github.com/ModelTC/Qwen-Image-Lightning), Apache-2.0. The scheduler settings of the 4-step
+  preset in engine/ref.py come from its generate_with_diffusers.py.
+
+Methods reimplemented here, without copying their code:
+
+- The first-block step cache in engine/ckv.py follows the DBCache F1B0 rule of cache-dit
+  (https://github.com/vipshop/cache-dit), Apache-2.0.
+- Fusing QK norm, RoPE and the joint concat into one Triton kernel (engine/kernels/joint_qkv.py) is an idea we found while
+  profiling vLLM-Omni (https://github.com/vllm-project/vllm-omni), Apache-2.0.
+
+Result files under results/ include log lines, kernel tables and short source excerpts printed by vLLM-Omni and SGLang
+(https://github.com/sgl-project/sglang), both Apache-2.0.
+
+SageAttention (https://github.com/thu-ml/SageAttention), Apache-2.0, is built from source and is not part of this
+repository. Neither are the model weights.
