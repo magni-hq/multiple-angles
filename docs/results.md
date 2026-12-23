@@ -7,15 +7,25 @@ There are two presets, and they are different settings of the model: `fal` (28 s
 endpoint) and `lightning4` (4 steps with the Lightning LoRA, no guidance). Each table below stays inside one preset, and each
 preset has its own reference images. A time from one should not be compared with a time from the other.
 
-All input pictures, in the benchmark sets, the training set and the 96-angle runs, are AI-generated. The base model drew them from a blank
-canvas with fixed seeds (`bench/inputs.py`), so none of these numbers come from real photos.
+The input pictures in the benchmark and training sets are AI-generated. The base model drew them from a blank canvas with fixed seeds
+(`bench/inputs.py`), so the speed and quality tables do not come from real photos. The 96-angle runs were done on real photos
+([where they come from](photos.md)) and on three of the generated pictures.
 
 ## All 96 angles of one picture
 
-`turbo-max` (`lightning4` preset), 1024x1024, seed 0, all 96 poses one after the other on one RTX PRO 6000:
+`turbo-max` (`lightning4` preset), all 96 poses one after the other on one RTX PRO 6000. Real photos first, then the generated pictures
+(1024x1024, seed 0):
 
 | input | 96 images | median per image | slowest image | start-up before that | result |
 |---|---:|---:|---:|---:|---|
+| car, 1248x832, seed 0 | 121.7 s | 1.27 s | 1.27 s | 224 s | [json](../results/20261222-211133_all_angles_belair_turbo-max_RTXPRO6000.json) |
+| car, 1248x832, seed 1 | 120.5 s | 1.25 s | 1.27 s | 206 s | [json](../results/20261222-211048_all_angles_belair_turbo-max_RTXPRO6000.json) |
+| astronaut, 1024x1024, seed 0 | 121.3 s | 1.26 s | 1.28 s | 217 s | [json](../results/20261222-211138_all_angles_astronaut_turbo-max_RTXPRO6000.json) |
+| astronaut, 1024x1024, seed 1 | 121.5 s | 1.27 s | 1.28 s | 254 s | [json](../results/20261222-211144_all_angles_astronaut_turbo-max_RTXPRO6000.json) |
+| old sneakers, 1024x1024, seed 0 | 120.8 s | 1.26 s | 1.27 s | 224 s | [json](../results/20261222-211136_all_angles_boots_turbo-max_RTXPRO6000.json) |
+| old sneakers, 1024x1024, seed 1 | 120.6 s | 1.26 s | 1.26 s | 233 s | [json](../results/20261222-211115_all_angles_boots_turbo-max_RTXPRO6000.json) |
+| dog, 1248x832, seed 0 | 120.3 s | 1.25 s | 1.26 s | 234 s | [json](../results/20261222-211130_all_angles_dog_turbo-max_RTXPRO6000.json) |
+| dog, 1248x832, seed 1 | 120.7 s | 1.26 s | 1.26 s | 221 s | [json](../results/20261222-211045_all_angles_dog_turbo-max_RTXPRO6000.json) |
 | robot | 122.0 s | 1.27 s | 1.28 s | 220 s | [json](../results/20261222-205425_all_angles_robot_turbo-max_RTXPRO6000.json) |
 | sneaker | 120.2 s | 1.25 s | 1.27 s | 240 s | [json](../results/20261222-205427_all_angles_sneaker_turbo-max_RTXPRO6000.json) |
 | car | 120.9 s | 1.26 s | 1.26 s | 243 s | [json](../results/20261222-205429_all_angles_car_turbo-max_RTXPRO6000.json) |
@@ -23,9 +33,9 @@ canvas with fixed seeds (`bench/inputs.py`), so none of these numbers come from 
 * The time runs from the first request to the last finished image. The input is already decoded, the images stay in memory, and saving
   them comes afterwards.
 * Start-up is separate and not included. It loads the model, compiles it and warms up every prompt length, once per process.
-* Each input ran once, in its own container (`modal_apps/all_angles.py`).
+* Every row is one run in its own container (`modal_apps/all_angles.py`).
 
-What goes wrong, from looking through all 288 images (there is no result file for this):
+What goes wrong, from looking through the 288 images of the three generated pictures (there is no result file for this):
 
 * The input shows one sneaker, and 6 of its 12 front views show a pair.
 * Several views of the sneaker carry invented lettering, mostly on the sole at the back, and it differs from view to view.

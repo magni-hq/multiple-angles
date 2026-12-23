@@ -1,27 +1,26 @@
 # multiple-angles
 
-**Every camera angle of a picture, all 96 of them, in about two minutes on one GPU.**
+**One photo into 96 camera angles in two minutes, on one GPU.**
 
-Give it one picture and it draws the same subject from anywhere around it: 8 directions, 4 camera heights and 3 distances. The model is
+Give it one photo and it draws the same subject from anywhere around it: 8 directions, 4 camera heights and 3 distances. The model is
 [Qwen-Image-Edit-2511](https://huggingface.co/Qwen/Qwen-Image-Edit-2511) with fal's
 [Multiple Angles LoRA](https://huggingface.co/fal/Qwen-Image-Edit-2511-Multiple-Angles-LoRA), and this is an engine that runs it on one
 RTX PRO 6000 at 1.26 s per 1024x1024 image.
 
-<!-- TODO(media): add docs/demo.jpg (one input picture and a grid of its generated angles), then uncomment the next line.
-![One picture and the camera angles generated from it](docs/demo.jpg)
--->
+![One photo of a car and 24 of the 96 camera angles generated from it](docs/demo.jpg)
 
 ## Results
 
-All 96 angles of one picture, one after the other, in the fastest mode (`turbo-max`):
+All 96 angles of one real photo, one after the other, in the fastest mode (`turbo-max`):
 
-| Picture | All 96 angles | One angle (median) |
-|---|---:|---:|
-| Toy robot | 122.0 s | 1.27 s |
-| Sneaker | 120.2 s | 1.25 s |
-| Car | 120.9 s | 1.26 s |
+| Photo | Run 1 | Run 2 | One angle (median) |
+|---|---:|---:|---:|
+| Car | 121.7 s | 120.5 s | 1.26 s |
+| Astronaut | 121.3 s | 121.5 s | 1.27 s |
+| Old sneakers | 120.8 s | 120.6 s | 1.26 s |
+| Dog | 120.3 s | 120.7 s | 1.26 s |
 
-The clock starts at the first request. Before that the engine needs 220 to 243 s to load, compile and warm up, once per start.
+The clock starts at the first request. Before that the engine needs 206 to 254 s to load, compile and warm up, once per start.
 
 The model can run in two settings, and they don't give the same images, so each table below has its own reference and the times
 shouldn't be compared between them.
@@ -59,8 +58,8 @@ A lower LPIPS is closer to what Diffusers draws. One image is 1.4 points in the 
   request at a time. Times are the median over 72 images (6 pictures from 12 angles each), from the request to the decoded image, after
   warm-up.
 - "Same angle" is a vision model (Qwen3-VL-8B) comparing each image with the one Diffusers makes for the same request.
-- The test pictures are AI-generated, not photos.
-- Each of the three 96-angle runs was done once.
+- Those 72 images start from AI-generated pictures. The 96-angle runs start from real photos, two runs each with different seeds, at
+  1024x1024 or 1248x832. [docs/photos.md](docs/photos.md) lists where they come from.
 
 The confidence intervals, a check for visible damage and a test on 48 kinds of object that `fast` was never trained or tuned on are in
 [docs/results.md](docs/results.md), and every raw run is in [`results`](results).
