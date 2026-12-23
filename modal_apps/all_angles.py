@@ -30,8 +30,8 @@ def sweep(png: bytes, mode: str, seed: int) -> dict:
     from engine.api import Engine
     from engine.prompts import all_poses
     t_start = time.perf_counter()
-    eng = Engine(mode)
     photo = Image.open(io.BytesIO(png)).convert("RGB")
+    eng = Engine(mode, warm_sizes=(photo.size,))      # warm at the photo's own shape
     outs, secs = [], []
     torch.cuda.synchronize()
     t0 = time.perf_counter()
