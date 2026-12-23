@@ -40,7 +40,7 @@ subjects/poses/seeds (`bench/quality.py`).
 | 2026-12-17 | fused + compiled VAE encoder/decoder (81->44 / 107->70 ms) + compiled text encoder (56->41 ms), smoke set: LPIPS 0.016 vs BF16 lightning ref | 1.73 | 384 | 4 | - | - | `results/20261217-054536_fast_lightning4_RTXPRO6000_vtc.json` |
 | 2026-12-17 | fast v1 + lightx2v 4-step Lightning LoRA stacked with the angles LoRA, CFG-free (text encoder 56 ms, VAE 188 ms) | **1.87** | 387 | 4 | 0.081 (max 0.149) | 0.985 | `results/20261217-045813_fast_lightning4_RTXPRO6000_v1.json` |
 
-## 72-image set (6 subjects x 12 poses), pose agreement by VLM judge (see README)
+## 72-image set (6 subjects x 12 poses), pose agreement by VLM judge (see [docs/results.md](docs/results.md))
 
 | date | mode / change | preset | s / image | pose agree | LPIPS mean | DINO | result |
 |---|---|---|---:|---:|---:|---:|---|
