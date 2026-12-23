@@ -1,7 +1,7 @@
 """Training data for the few-step student (distill/).
 
   modal run modal_apps/distill_data.py::subjects                  # ~300 subject images (blank canvas -> base model)
-  modal run modal_apps/distill_data.py::teacher --shards 12        # fal-preset (28 steps, CFG 4.5) trajectories
+  modal run modal_apps/distill_data.py::teacher_main --shards 12   # fal-preset (28 steps, CFG 4.5) trajectories
   modal run --detach modal_apps/distill_data.py::early --n 900     # latents before steps 5, 6, 7, resumed from the saved step 4
   modal run --detach modal_apps/distill_data.py::guided --n 400    # CFG velocities of teacher steps 0-5 (one-pass guidance)
 

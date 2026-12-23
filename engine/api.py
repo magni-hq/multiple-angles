@@ -4,7 +4,7 @@
     eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max"
     img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 
-Modes (settings and measured numbers in README.md / CHANGELOG.md):
+Modes (settings and measured numbers in docs/results.md / CHANGELOG.md):
   exact : fal preset (28 steps, true CFG 4.5), BF16 math, fused QKV + cuDNN attention + compile.
   quality : fal preset, BF16 math; condition-image K/V reuse from step 13 (engine/ckv.py) and a first-block residual
           step cache (rdt 0.14, warm-up 8, <= 3 consecutive cached steps).

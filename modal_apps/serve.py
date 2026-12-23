@@ -1,9 +1,9 @@
 """Serving wrapper: one RTX PRO 6000 container per mode, engine loaded and pre-warmed at container start.
 
-  modal run modal_apps/serve.py --mode fast             # smoke: load, pre-warm, 4 timed requests, save outputs
-  modal deploy modal_apps/serve.py                       # (not done by default) exposes POST /generate
+  modal run modal_apps/serve.py::main --mode fast       # smoke: load, pre-warm, 4 timed requests, save outputs
+  modal deploy modal_apps/serve.py                       # (not done by default) exposes one POST endpoint
 
-POST /generate (multipart): image=<file>, azimuth, elevation, distance, seed, mode -> image/png
+POST <url>?mode=turbo-max (multipart): image=<file>, azimuth, elevation, distance, seed -> image/png
 """
 
 

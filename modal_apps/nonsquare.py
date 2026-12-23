@@ -1,7 +1,10 @@
 """Shipped modes on landscape and portrait inputs, through engine/api.py.
 
 `inputs` makes 9 photos in each size, `run` generates all 18 requests with one mode. `fast` and `fast-max` warm both
-sizes first, as README.md tells users to; `exact` is the quality reference and is not timed.
+sizes first, as docs/results.md tells users to; `exact` is the quality reference and is not timed.
+
+  modal run modal_apps/nonsquare.py::inputs
+  modal run modal_apps/nonsquare.py::run --mode fast
 """
 
 import sys

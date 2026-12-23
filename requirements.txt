@@ -1,3 +1,5 @@
+# The exact versions of the runs on the second RTX PRO 6000 machine (Linux, Python 3.12, CUDA 13.0 toolkit). SageAttention is built
+# from source, see docs/running.md. The Modal images in modal_apps/common.py install the same main packages without pins.
 accelerate==1.16.0
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5

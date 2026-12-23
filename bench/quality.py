@@ -1,7 +1,7 @@
 """Quality gate (D-003): compare a candidate output dir against the reference output dir, file by file.
 
 Same subject, pose and seed in both dirs (names `<subject>_<k>.png`). Metrics per pair: LPIPS (alex),
-PSNR, and DINOv2 CLS cosine similarity. Run inside a GPU container (see modal_apps/quality.py).
+PSNR, and DINOv2 CLS cosine similarity. Run inside a GPU container (modal_apps/baseline.py::gate).
 """
 
 from __future__ import annotations
