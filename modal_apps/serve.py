@@ -1,6 +1,6 @@
 """Serving wrapper: one RTX PRO 6000 container per mode, engine loaded and pre-warmed at container start.
 
-  modal run modal_apps/serve.py::main --mode fast       # smoke: load, pre-warm, 4 timed requests, save outputs
+  modal run modal_apps/serve.py::main --mode turbo-max       # smoke: load, pre-warm, 4 timed requests, save outputs
   modal deploy modal_apps/serve.py                       # (not done by default) exposes one POST endpoint
 
 POST <url>?mode=turbo-max (multipart): image=<file>, azimuth, elevation, distance, seed -> image/png
@@ -34,7 +34,7 @@ image = with_repo(sage.pip_install("fastapi[standard]", "python-multipart")
 @app.cls(image=image, gpu=GPU, volumes=VOLUMES, secrets=[hf_secret], timeout=3600, scaledown_window=300,
          enable_memory_snapshot=True, experimental_options={"enable_gpu_snapshot": True})
 class AnglesEngine:
-    mode: str = modal.parameter(default="fast")
+    mode: str = modal.parameter(default="turbo-max")
 
     @modal.enter(snap=True)
     def start(self):
@@ -74,7 +74,7 @@ class AnglesEngine:
 
 
 @app.local_entrypoint()
-def main(mode: str = "fast"):
+def main(mode: str = "turbo-max"):
     from engine.prompts import BENCH_POSES
     with Timer() as t:
         e = AnglesEngine(mode=mode)

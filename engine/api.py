@@ -1,7 +1,7 @@
 """Public engine API.
 
     from engine.api import Engine
-    eng = Engine("fast")      # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max"
+    eng = Engine("turbo-max")      # "exact" | "quality" | "balanced" | "fast" | "fast-max" | "turbo" | "turbo-max"
     img = eng.generate(pil_image, azimuth=90, elevation=30, distance=1.0, seed=0)
 
 Modes (settings and measured numbers in docs/results.md / CHANGELOG.md):
@@ -65,9 +65,17 @@ class Engine:
     # graphs are specialised on the resulting token count)
     COMMON_SIZES = ((1024, 1024), (1184, 880), (880, 1184), (1344, 768), (768, 1344), (1248, 832), (832, 1248))
 
-    def __init__(self, mode: str = "fast", warm_sizes: tuple = ((1024, 1024),), prewarm: bool = True):
+    def __init__(self, mode: str = "turbo-max", warm_sizes: tuple = ((1024, 1024),), prewarm: bool = True):
         if Engine._instances:
             raise RuntimeError("one Engine per process (shared per-step precision state); start another process")
+        if mode in ("fast", "fast-max"):
+            from pathlib import Path
+            checkpoint = Path(ref.DISTILL_DIR) / "h4r64" / "step3000"
+            if not all((checkpoint / f).is_file() for f in ("meta.json", "pytorch_lora_weights.safetensors")):
+                raise FileNotFoundError(
+                    f"{mode} requires a locally trained LoRA at {checkpoint}. "
+                    "Use turbo-max for public weights or follow docs/running.md to train it."
+                )
         Engine._instances += 1
         preset_name, cfg = MODES[mode]
         self.mode, self.preset, self.cfg = mode, ref.preset(preset_name), cfg

@@ -37,7 +37,7 @@ modal deploy modal_apps/serve.py                         # an HTTP endpoint, ope
 ```
 
 The endpoint takes a POST form with `image`, `azimuth`, `elevation`, `distance` and `seed`, and returns a PNG. The mode is a parameter of the
-Modal class, so it goes in the URL: `?mode=turbo-max`. Without it you get `fast`, which needs the unpublished LoRA.
+Modal class, so it goes in the URL: `?mode=turbo-max`. The default is `turbo-max`, which uses public weights. Only select `fast` or `fast-max` after training your own adapter.
 
 ## On your own machine
 

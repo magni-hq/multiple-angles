@@ -94,7 +94,7 @@ engine = Engine("turbo-max")
 image = engine.generate(Image.open("photo.png"), azimuth=90, elevation=30, distance=1.0)
 ```
 
-`fast` and `fast-max` need a LoRA we trained, and its weights are not published. The training scripts are in
+The Python API and Modal service default to `turbo-max` with public weights. The optional training experiments `fast` and `fast-max` need a LoRA we trained, and its weights are not published. The training scripts are in
 [`modal_apps`](modal_apps). The other modes only need public weights.
 
 ## How it works
